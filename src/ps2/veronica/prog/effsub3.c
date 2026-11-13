@@ -151,6 +151,12 @@ int bhSetBloodPoolLnk(BH_PWORK* ewP, NJS_POINT3* posP, int ay, BP_WORK* tabP, in
     int eff_no;     
     E17_WORK* e17P; 
     
+#ifdef TARGET_PC
+    if (coop_on)
+    {
+        coop_fx_pool(ewP, posP, ay, tabP, pal_bnk);   /* co-op: to the partner too (EV_FX) */
+    }
+#endif
     if ((o0P = AllocOworkOne()) != NULL) 
     {
         if ((o1P = AllocOworkOne()) != NULL)
