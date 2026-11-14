@@ -167,6 +167,8 @@ int pc_enemy_added;
 static JumpEnemy_proc pc_helper[100][8];   /* [creator type][id - 31] */
 static unsigned char pc_owner[PC_ENE_SLOTS];        /* slot -> creator type + 1; 0: made outside an enemy's code (room load, spawner) */
 static unsigned char pc_retail[PC_ENE_SLOTS];       /* slot made while the room had no added enemies (children only: o != 0) */
+signed char pc_slot_sound[PC_ENE_SLOTS];           /* slot -> the extra bank its sounds play from (spawn_glue.c: an enemy it
+                                                      spawned, its look's own); 0: by its type (spawn_sound_bank) */
 static JumpEnemy_proc pc_snap[8];          /* bhJumpEnemy[31..38] when the room got added enemies */
 static BH_PWORK* pc_running;               /* the enemy whose code runs (bhControlEnemy) */
 
@@ -234,6 +236,15 @@ int pc_enemy_sound_type(int slot)
     ep = pc_root(ep);
     o = pc_owner[ep - ene];
     return o ? o - 1 : ep->id;
+}
+
+/* the extra bank the enemy spawn_glue.c spawned plays a request of enemy `slot` from (its part or child linked to it
+   too, as pc_enemy_sound_type), 0: none (an effect's request, a record of the room, a child made by its code) */
+int pc_enemy_slot_sound(int slot)
+{
+    BH_PWORK* ep = pc_running ? pc_running : slot >= 0 && slot < PC_ENE_SLOTS ? &ene[slot] : NULL;
+    if (!ep || !(ep->flg & 0x1)) return 0;
+    return pc_slot_sound[pc_root(ep) - ene];
 }
 
 static void pc_call_enemy(BH_PWORK* ep, int slot)
@@ -398,6 +409,7 @@ BH_PWORK* bhSetEnemy(EGG_WORK* etp, int unused) // second parameter is not prese
             epp->idx_ct = i;
 #ifdef TARGET_PC
             pc_owner[i] = pc_running && pc_running->id < 100 ? pc_running->id + 1 : 0;
+            pc_slot_sound[i] = 0;
             pc_retail[i] = !pc_enemy_added;
 #endif
             

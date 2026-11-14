@@ -1811,6 +1811,7 @@ void CallDoorSe(unsigned int No)
 static signed char pc_enemy_se_bank[2][PC_ENE_SLOTS + 1];
 int spawn_sound_bank(int enemy_no);
 extern int pc_se_xbank;
+int pc_enemy_sound_type(int slot);
 #endif
 
 // 100% matching!
@@ -1827,6 +1828,11 @@ void RequestEnemySeBasic(int EnemyNo, NJS_POINT3* pPos, int SeNo, int Flag, int 
     if (pc_variant_n)   /* an enemy variant's own sounds for some of its base's (pc/glue/variant_glue.c) */
     {
         SeNo = pc_variant_sound(EnemyNo, SeNo, &pc_enemy_se_bank[(SeNo & 0xF000000) != 0][EnemyNo & 255]);
+    }
+    {
+        static int tr = -1;
+        if (tr < 0) tr = getenv("RECVX_TRACE_SND") != NULL;
+        if (tr) printf("tsnd: ene req enemy %d type %d se 0x%x (bank %d prog %d) xbank %d\n", EnemyNo, pc_enemy_sound_type(EnemyNo), SeNo, (SeNo >> 8) & 15, SeNo & 255, pc_enemy_se_bank[(SeNo & 0xF000000) != 0][EnemyNo & 255]);
     }
 #endif
     
