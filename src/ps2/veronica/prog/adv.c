@@ -2798,10 +2798,17 @@ void DisplayOptionBg(int Level, int Flag)
     case 3:
         return;
     }
-    
+
+#ifdef TARGET_PC
+    if (pc_new_menu_on())   /* the new menu (pc/glue/pause_glue.c): no scrolling image bands, the picture only */
+    {
+        goto picture;
+    }
+
+#endif
     for (i = 0; i < 2; i++)
     {
-        for (j = 0; j < 2; j++) 
+        for (j = 0; j < 2; j++)
         {
             DisplayOptionScrollPlate(ap->ScrollPlatePosX[i][j], y[i]);
 #ifdef TARGET_PC
@@ -2835,10 +2842,13 @@ void DisplayOptionBg(int Level, int Flag)
         }
     }  
     
-    if (Flag != 0) 
+#ifdef TARGET_PC
+picture:
+#endif
+    if (Flag != 0)
     {
         njTextureFilterMode(1);
-        
+
         SetQuadPos(0, 96.0f, 322.0f, 288.0f, qp);
         SetQuadUv2(24.0f, 0, 298.0f, 256.0f, 2, qp);
         
@@ -2871,9 +2881,14 @@ int DisplayOptionPlateLevel0(int PortId, int Flag)
     ReturnCode = 0;
     
     ForceCursorMoveFlag = 0;
-    
+
 #ifdef TARGET_PC
-    if (Flag != 0) 
+    if (pc_new_menu_on() && pc_in_game())   /* the new menu: PAUSE in level 0's place (pc/glue/pause_glue.c) */
+    {
+        return pc_pause(PortId, Flag);
+    }
+
+    if (Flag != 0)
     {
         int Quit = pc_options_quit(PortId);   /* RETURN TO TITLE's question takes the input while it is up */
         
@@ -3248,11 +3263,15 @@ int DisplayOptionPlateLevel1(int PortId, int Flag)
 #ifdef TARGET_PC
         pc_options_mouse_back(PortId, 1);   /* right click: back */
 #endif
-        if ((Pad[PortId].press & 0x8F0)) 
+        if ((Pad[PortId].press & 0x8F0))
         {
             CallSystemSe(0, 3);
-            
+
+#ifndef TARGET_PC
             ReturnCode = 0;
+#else
+            ReturnCode = pc_options_back_level();   /* (the new menu's SETTINGS opened it) */
+#endif
         }
         
         if ((Pad[PortId].press & 0x8000)) 
@@ -3393,12 +3412,16 @@ int DisplayOptionPlateLevel2(int PortId, int Flag)
 #ifdef TARGET_PC
         pc_options_mouse_back(PortId, 2);   /* right click: back */
 #endif
-        if ((Pad[PortId].press & 0xF0)) 
+        if ((Pad[PortId].press & 0xF0))
         {
             CallSystemSe(0, 0);
-            
+
+#ifndef TARGET_PC
             ReturnCode = 0;
-        } 
+#else
+            ReturnCode = pc_options_back_level();   /* (the new menu's SETTINGS opened it) */
+#endif
+        }  
         else if ((Pad[PortId].press & 0x800)) 
         {
             ap->OptScrX = ap->OptScrY = 0;
@@ -3601,11 +3624,15 @@ int DisplayOptionPlateLevel3(int PortId, int Flag)
 #ifdef TARGET_PC
     if (Flag != 0) pc_options_mouse_back(PortId, 3);   /* right click: back */
 #endif
-    if ((Flag != 0) && ((Pad[PortId].press & 0x8F0))) 
+    if ((Flag != 0) && ((Pad[PortId].press & 0x8F0)))
     {
         CallSystemSe(0, 0);
-        
+
+#ifndef TARGET_PC
         ReturnCode = 0;
+#else
+        ReturnCode = pc_options_back_level();   /* (the new menu's SETTINGS opened it) */
+#endif
     }
     
     qp = &Qtex[1];
@@ -3744,7 +3771,12 @@ int Adv_GameOptionScreen()
     case 0:
         ResetAdvSystem();
         ResetOptionMenuParam(0);
-        
+
+#ifdef TARGET_PC
+        ap->OptLevel = pc_new_menu_entry();   /* the new menu: SETTINGS (4) at the title; else 0 as set */
+
+#endif
+                
         ap->Mode2 = (ap->AppMode == 0) ? 3 : 6;
         break;
     case 3:
