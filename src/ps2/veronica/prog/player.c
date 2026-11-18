@@ -1753,8 +1753,13 @@ void bhControlPlayer()
             tps_calc_model();   /* bhCalcModel with the free-aim pitch on the upper body */
         }
         else
-#endif
+        {
+            bhCalcModel(plp);
+            tps_legs(plp, plp->mnwPb, &tps_legs_me);   /* "Move While Aiming (Fixed Cameras)": the legs walking under the aim */
+        }
+#else
         bhCalcModel(plp);
+#endif
         
         if (((plp->mode0 == 1) && (plp->mode1 == 1) && (plp->mode2 == 0x45) && (plp->mode3 == 1)) && ((WpnTab[plp->wpnr_no].flg & 0x40000000))) 
         {
@@ -4745,7 +4750,11 @@ void bhCPM2_act_suw()
             plp->at_flg &= ~0x1;
         }
         
+#ifdef TARGET_PC
+        if (pc_scoped(plp->wpnr_no))   /* (not with "Aim Scoped Weapons Normally": the aim as the others', below) */
+#else
         if ((WpnTab[plp->wpnr_no].flg & 0x20))
+#endif
         {
             if ((plp->mnwP[plp->mtn_no].frm_num - 1) <= (plp->frm_no / 65536))
             {
@@ -5286,7 +5295,12 @@ void bhCPM2_act_wre()
     switch (plp->mode3)
     { 
     case 0:
+#ifdef TARGET_PC
+        if (pc_scoped(plp->wpnr_no) || (sys->st_flg & 0x800000))   /* (the cut camera set up again after the scope; also
+                                                                       when the setting changed in it, F1) */
+#else
         if ((WpnTab[plp->wpnr_no].flg & 0x20)) 
+#endif
         {
             sys->pt_flg |= 0x1;
         }
@@ -5468,6 +5482,9 @@ void bhCPM2_act_atk()
                 (void*)&gap.vx; // FAKE
                 njCalcVector(NULL, (NJS_VECTOR*)&ps, (NJS_VECTOR*)&gap.vx);
                 
+#ifdef TARGET_PC
+                pc_scoped_aim(&gap);   /* "Aim Scoped Weapons Normally": the thin ray to the enemy locked on (tps_glue.c) */
+#endif
                 bhCheckGunAtari(&gap);
                 
                 bhCountBullet();
@@ -6199,7 +6216,11 @@ void bhCPM2_act_rld()
         
         if (frm_no >= (plp->mnwP[plp->mtn_no].frm_num - 1))
         {
+#ifdef TARGET_PC
+            if (pc_scoped(plp->wpnr_no))   /* (back into the scope) */
+#else
             if ((WpnTab[plp->wpnr_no].flg & 0x20))
+#endif
             {
                 plp->mtn_add = 0;
                 
