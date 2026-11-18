@@ -379,7 +379,8 @@ void Ps2AddPrim(unsigned long prim, void* dp, unsigned int num, unsigned int cli
         unsigned int h = t >= 3 && t <= 5
             ? pc_native_prim((unsigned int)((prim >> 47) & 0x7FF), (const unsigned int*)dp, (int)num, (int)clip_3d_on,
                              (prim & 0x20000000000000) != 0, &key)
-            : pc_native_prim_raw((unsigned int)((prim >> 47) & 0x7FF), (const unsigned int*)dp, (int)num, (int)clip_3d_on, &key);
+            : pc_native_prim_raw((unsigned int)((prim >> 47) & 0x7FF), (const unsigned int*)dp, (int)num, (int)clip_3d_on,
+                                 (prim & 0x20000000000000) != 0, &key);
         pc_native_packet_test(h, SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2));
         if ((prim & 0x20000000000000)) 
         {
