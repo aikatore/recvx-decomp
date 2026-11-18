@@ -2282,6 +2282,12 @@ static void bhEne19_Mv10(BH_PWORK* ewP, FW_WORK* fwP, int count)
         bhSetEffSpark(&pos, &dir, -1, 0x40F04000, 1);
         
         bhSetRapEff(310, &fwP->e0aP[1], 8);
+#ifdef TARGET_PC
+        if (coop_on)
+        {
+            coop_fx_call(FXN_SHAKE, ewP, NULL, 1, 0, NULL, NULL);   /* co-op: the partner's screen shakes too (EV_FX) */
+        }
+#endif
         
         fwP->snd_no = 19;
     }
@@ -4293,6 +4299,12 @@ static void bhEne19_PlyDmg052_053(BH_PWORK* plP, FW_WORK* fwP)
             if (fwP->ewP->type == 1)
             {
                 bhSetRapEff(310, &fwP->e0aP[2], 8);
+#ifdef TARGET_PC
+                if (coop_on)
+                {
+                    coop_fx_call(FXN_SHAKE, fwP->ewP, NULL, 2, 0, NULL, NULL);   /* co-op: the partner's screen shakes too (EV_FX) */
+                }
+#endif
             }
                 
             fwP->snd_no = 9;
@@ -4852,5 +4864,72 @@ static void bhEne19_SetClawPlane(BH_PWORK* ewP, NJS_MATRIX* mtxP, int col, int t
 
     Dat307.mtxP = mtxP;
 	
+#ifdef TARGET_PC
+    if (coop_on)
+    {
+        float v[2] = { src_x, dst_x };
+
+        coop_fx_call(FXN_CLAW, ewP, mtxP, col, tim, v, NULL);   /* co-op: to the partner too (EV_FX) */
+    }
+#endif
     bhSetRapEff(307, &Dat307, 12);
 }
+
+#ifdef TARGET_PC
+/* co-op (pc/glue/coop_glue.c): the partner's Tyrant's claw plane on node `node` of ours (EV_FX FX_CALL) */
+void pc_en19_claw(BH_PWORK* ewP, int node, int col, int tim, float src_x, float dst_x)
+{
+    bhEne19_SetClawPlane(ewP, &ewP->mlwP->owP[node].mtx, col, tim, src_x, dst_x);
+}
+
+/* ... its camera shake (row 1 or 2 of its Eff30a table) */
+void pc_en19_shake(BH_PWORK* ewP, int row)
+{
+    bhSetRapEff(310, &((FW_WORK*)ewP->exp0)->e0aP[row], 8);
+}
+
+/* A puppet of the partner's Tyrant (its step does not run here): what bhEne19's first step after its Init starts - its
+   camera's effect (310), the driver of the blood it drips (349: bhEne19_TyBloodSet starts 303 here), its long claws (312:
+   drawn as effects on its arm). Without them the partner's Tyrant dripped no blood and had no claws on this screen. */
+void pc_en19_first(BH_PWORK* ewP)
+{
+    FW_WORK* fwP;
+    int sts;
+    R49_WORK* r49P;
+    EB_WORK* ebP;
+    ML_WORK* mlwP;
+    OR_WORK* orP;
+
+    if ((ewP->mode0 == 0) || (ewP->exp0 == NULL) || (ewP->exp2 != NULL) || (sys->gm_flg & 0x1))
+    {
+        return;
+    }
+
+    fwP = (FW_WORK*)ewP->exp0;
+    sts = fwP->status;
+    ewP->exp2 = (unsigned char*)-1;
+
+    if ((sts & 0x20000000) && ((orP = bhSetRapEff(310, fwP->e0aP, 8)) != NULL))   /* (the original takes them for granted) */
+    {
+        fwP->cam_clrP = (R0A_WORK*)orP->free4;
+    }
+
+    if ((sts & 0x10000000) && ((orP = bhSetRapEff(349, NULL, 0)) != NULL))
+    {
+        r49P = (R49_WORK*)orP->free4;
+        r49P->fnc_prcP = (void*)bhEne19_TyBloodSet;
+        ebP = (EB_WORK*)r49P->free;
+        ebP->ewP = ewP;
+        ebP->fwP = fwP;
+        ebP->time = 0;
+    }
+
+    if ((sts & 0x80000000))
+    {
+        mlwP = ewP->mlwP;
+        fwP->clw0P = bhEne19_SetLeftClaw(mlwP, TY_OBJ_ARM_L2, TY_OBJ_CLAW0);
+        bhEne19_SetLeftClaw(mlwP, TY_OBJ_ARM_L2, TY_OBJ_CLAW1);
+        fwP->clw2P = bhEne19_SetLeftClaw(mlwP, TY_OBJ_ARM_L2, TY_OBJ_CLAW2);
+    }
+}
+#endif

@@ -24,6 +24,13 @@ void bhEff_SetPtcl(BH_PWORK* epw, NJS_POINT3* pos, int tex_id)
     int i;
     int time; 
 
+#ifdef TARGET_PC
+    if (coop_on)
+    {
+        coop_fx_call(FXN_PTCL, epw, NULL, tex_id, 0, pos, NULL);   /* co-op: to the partner too (EV_FX) */
+    }
+#endif
+
     time = (rand() % 4) * 4; 
 
     for (i = 0; i < 3; i++) 
@@ -141,6 +148,12 @@ void bhEff_SetPtcl2(BH_PWORK* epw, NJS_POINT3* pos, NJS_MATRIX* mtx) // first pa
     ps.oy = 0;
     ps.oz = 0;
     
+#ifdef TARGET_PC
+    if (coop_on)
+    {
+        coop_fx_call(FXN_PTCL2, epw, mtx, 0, 0, pos, NULL);   /* co-op: to the partner too (EV_FX) */
+    }
+#endif
     if ((eff_no = bhSetEffect(366, &ps, NULL, 0)) != -1) 
     {
         effect = (EFFSUB366_WORK*)bhEff_AllocOwork();
@@ -223,6 +236,12 @@ void bhEff_SetPtcl2V(BH_PWORK* epw, NJS_POINT3* pos, NJS_POINT3* dv, int wcnt) /
     ps.oy = 0;
     ps.oz = 0;
     
+#ifdef TARGET_PC
+    if (coop_on)
+    {
+        coop_fx_call(FXN_PTCL2V, NULL, NULL, wcnt, 0, pos, dv);   /* co-op: to the partner too (EV_FX) */
+    }
+#endif
     if ((eff_no = bhSetEffect(366, &ps, NULL, 0)) != -1) 
     {
         effect = (EFFSUB366_WORK*)bhEff_AllocOwork();

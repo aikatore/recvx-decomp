@@ -2805,6 +2805,12 @@ OR_WORK* rySetEffBlood(NJS_MATRIX* mtxP, NJS_POINT3* posP, NJS_POINT3* dirP, int
 
 	typ_no &= 0x3FFFFFFF;
     
+#ifdef TARGET_PC
+    if (coop_on)
+    {
+        coop_fx_call(FXN_BLOOD, NULL, mtxP, (int)(typ_no | ((mode & 1) ? 0x80000000u : 0) | ((mode & 2) ? 0x40000000u : 0)), 0, posP, dirP);   /* co-op: to the partner too (EV_FX) */
+    }
+#endif
     orP = bhSetRapEff(309, (void*)&Eff309Prm[typ_no], 12);
     
     if (orP != NULL)
@@ -3307,6 +3313,12 @@ OR_WORK* rySetEffBlood2(NJS_MATRIX* mtxP, NJS_POINT3* posP, NJS_POINT3* dirP, in
 
 	typ_no &= 0x3FFFFFFF;
     
+#ifdef TARGET_PC
+    if (coop_on)
+    {
+        coop_fx_call(FXN_BLOOD2, NULL, mtxP, (int)(typ_no | ((mode & 1) ? 0x80000000u : 0) | ((mode & 2) ? 0x40000000u : 0)), 0, posP, dirP);   /* co-op: to the partner too (EV_FX) */
+    }
+#endif
     orP = bhSetRapEff(311, (void*)&Eff30bPrm[typ_no], 12);
     
     if (orP != NULL)
