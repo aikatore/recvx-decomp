@@ -546,6 +546,7 @@ int bhCheckGunAtari(GA_WORK* gap)
     {
         wp_flg |= 0x80000000;
     }
+    pc_shot_ray(gap);   /* free aim at a wall: the shot to the crosshair's point (tps_glue.c) */
 #endif
     
     if (((gap->at_flg & 0x4)) && ((wp_flg & 0x5000))) 
@@ -602,6 +603,9 @@ int bhCheckGunAtari(GA_WORK* gap)
         }
         
         walhit = 1;
+#ifdef TARGET_PC
+        pc_shot_wall(&gline.px, &wps.x);   /* free aim: its effect at the crosshair's point (tps_glue.c) */
+#endif
     } 
     else 
     {
@@ -1048,6 +1052,9 @@ label_2:
         }
     }
     
+#ifdef TARGET_PC
+    pc_impact_trace(gap, &wps.x, (id == -1 || (wp_flg & 0x80000000)) && walhit && wp_hef && !watflg && bhCheckWallAttrB89(wlp));
+#endif
     if (((id == -1) && (walhit != 0) && (wp_hef != 0) && (watflg == 0)) || (((wp_flg & 0x80000000)) && (walhit != 0) && (wp_hef != 0) && (watflg == 0)))
     {
         igct++;
