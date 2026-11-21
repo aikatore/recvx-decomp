@@ -143,7 +143,7 @@ void njUserInit(void)
    
 #ifdef TARGET_PC
     /* the room arena grows by PC_ARENA_EXTRA (pc_prelude.h), the vertex work buffer at the top
-       (vwbmemp) by PC_VERTEX_EXTRA, to the 8192 entries njInit3D is given; the rest keep their sizes */
+       (vwbmemp) by PC_VERTEX_EXTRA, to the PC_VERTEX_ENTRIES (12288) njInit3D is given; the rest keep their sizes */
     freemem = syMalloc(12845056 + PC_ARENA_EXTRA + PC_VERTEX_EXTRA); 
     
     njpmemp = freemem + (12255232 + PC_ARENA_EXTRA - hws->vtx_total); 
@@ -172,7 +172,11 @@ void njUserInit(void)
     njSetVertexBuffer((unsigned int*)vebmemp, hws->vtx_total); 
 
     njInitVertexBuffer(hws->vtx_opq_a, hws->vtx_opq_b, hws->vtx_trs_a, hws->vtx_trs_b, hws->vtx_punch);
+#ifdef TARGET_PC
+    njInit3D((NJS_VERTEX_BUF*)vwbmemp, PC_VERTEX_ENTRIES); 
+#else
     njInit3D((NJS_VERTEX_BUF*)vwbmemp, 8192); 
+#endif
     njInitMatrix((NJS_MATRIX*)&mbuf, 128, 0);
     njInitPrint(NULL, 0, 0); 
     
