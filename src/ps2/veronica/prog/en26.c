@@ -2019,7 +2019,11 @@ int bhEne26_ActionModeCheck(BH_PWORK* epw)
         return 1;
     }
 
+#ifdef TARGET_PC   /* "Break Free Pushes Enemies": no new grab just after breaking free (pc/glue/shove_glue.c) */
+    if ((plp->flg & 4) || (plp->flg & 2) || (plp->stflg & 0x80000000) || pc_grab_immune())
+#else
     if ((plp->flg & 4) || (plp->flg & 2) || (plp->stflg & 0x80000000))
+#endif
     {
         if (bhSearchPlayer2(epw, (NJS_POINT3*)&epw->px, epw->ay, 5461) != -1)
         {
@@ -3287,7 +3291,11 @@ int bhEne26_EatCheck(BH_PWORK* epw, int rng, float dist, int mode)
     NJS_POINT3 eps;
     float ds;
 
+#ifdef TARGET_PC   /* "Break Free Pushes Enemies": no new grab just after breaking free (pc/glue/shove_glue.c) */
+    if (EXP0_I(0x40) & 0x20000000 || plp->flg & 2 || plp->stflg & 0x80000000 || pc_grab_immune())
+#else
     if (EXP0_I(0x40) & 0x20000000 || plp->flg & 2 || plp->stflg & 0x80000000)
+#endif
     {
         return 0;
     }

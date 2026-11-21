@@ -514,6 +514,10 @@ void bhControlEnemy()
         
         sys->en_objn = 0;
         
+#ifdef TARGET_PC
+        pc_shove_frame();   /* "Break Free Pushes Enemies" (pc/glue/shove_glue.c): our player just broke free from a grab */
+#endif
+
         for (i = 0; i < sys->ewk_n; i++, ep++)
         {
             sys->enow = i;

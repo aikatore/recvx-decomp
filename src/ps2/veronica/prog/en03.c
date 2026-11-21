@@ -2628,7 +2628,11 @@ void bhEne03_MV19(BH_PWORK* epw)
 
             if (epw->type == 0) 
             {
+#ifdef TARGET_PC   /* "Break Free Pushes Enemies": no new grab just after breaking free (pc/glue/shove_glue.c) */
+                if ((bhEne_CheckEventAtr(plp->flr_no, plp->px, plp->pz, 3, 0, 0) == NULL) && (dist < 10.0f) && (bhEne_CheckDirTarget(epw, plp->px, plp->pz, 9102) != 0) && (fabsf(epw->py - plp->py) < 0.01f) && (bhCollisionCheckLine(&p1, &p2) == NULL) && !pc_grab_immune()) 
+#else
                 if ((bhEne_CheckEventAtr(plp->flr_no, plp->px, plp->pz, 3, 0, 0) == NULL) && (dist < 10.0f) && (bhEne_CheckDirTarget(epw, plp->px, plp->pz, 9102) != 0) && (fabsf(epw->py - plp->py) < 0.01f) && (bhCollisionCheckLine(&p1, &p2) == NULL)) 
+#endif
                 {
                     epw->mode0 = 2;
                     epw->mode1 = 0;
@@ -2645,7 +2649,11 @@ void bhEne03_MV19(BH_PWORK* epw)
                 break;
             }
 
+#ifdef TARGET_PC   /* "Break Free Pushes Enemies": no new grab just after breaking free (pc/glue/shove_glue.c) */
+            if ((bhEne_CheckEventAtr(plp->flr_no, plp->px, plp->pz, 3, 0, 0) == NULL) && (dist < 20.0f) && (bhEne_CheckDirTarget(epw, plp->px, plp->pz, 5461) != 0) && (fabsf(epw->py - plp->py) < 0.01f) && (bhCollisionCheckLine(&p1, &p2) == NULL) && !pc_grab_immune()) 
+#else
             if ((bhEne_CheckEventAtr(plp->flr_no, plp->px, plp->pz, 3, 0, 0) == NULL) && (dist < 20.0f) && (bhEne_CheckDirTarget(epw, plp->px, plp->pz, 5461) != 0) && (fabsf(epw->py - plp->py) < 0.01f) && (bhCollisionCheckLine(&p1, &p2) == NULL)) 
+#endif
             {
                 epw->mode0 = 2;
                 epw->mode1 = 0;
