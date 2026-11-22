@@ -385,8 +385,12 @@ void bhAllDrawModel()
     if ((Ps2_albinoid_flag != 0) && (sys->pt_flg & 0x10)) {
         bhDrawEffect();
     }
+#ifdef TARGET_PC
+    if (tps_on) tps_fp_objects(1);   /* first person: what our head wears (and, without the body, our lowered weapon) not drawn (tps_glue.c) */
+#endif
     bhDrawObjItm();
 #ifdef TARGET_PC
+    if (tps_on) tps_fp_objects(0);
     placer_draw();   /* --dev: the placed models of this room, drawn only */
 #endif
     njControl3D(0x100);
