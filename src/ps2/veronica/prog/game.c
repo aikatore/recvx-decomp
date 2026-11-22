@@ -405,6 +405,8 @@ void bhAllDrawModel()
     njControl3D(0);
 #ifdef TARGET_PC
     pose_trace_mark = 1;   /* test aid RECVX_POSE_TRACE: the player's draw */
+    if (tps_on && tps_fp_hide(1)) { }   /* first person: our player not drawn, or only the arms (tps_glue.c) */
+    else
 #endif
     if (((sys->pt_flg & 1) && !(plp->stflg & 0x01000000)) || ((plp->stflg & 0x01000000) && (pl_sleep_cnt != 0))) {
         if (pl_sleep_cnt != 0) {
@@ -428,6 +430,7 @@ void bhAllDrawModel()
     }
 #ifdef TARGET_PC
     pose_trace_mark = 0;
+    if (tps_on) tps_fp_hide(0);
 #endif
 #ifdef TARGET_PC
     if (coop_on) {
