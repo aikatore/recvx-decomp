@@ -6963,6 +6963,9 @@ void bhEne01_NG00(BH_PWORK* epw)
                 }
                 epw->mode3++;
                 pl->mode3 = 2;
+#ifdef TARGET_PC
+                pc_shove_release();   /* "Break Free Pushes Enemies": the grabber lets go (pc/glue/shove_glue.c) */
+#endif
                 pl->ct1 = 0;
                 EXP0_I(0x40) &= ~0xF;
                 EXP0_I(0x40) |= 6;
@@ -7516,6 +7519,9 @@ void bhEne01_NG02(BH_PWORK* epw)
                 }
             }
             pl->mode3 = 2;
+#ifdef TARGET_PC
+            pc_shove_release();   /* "Break Free Pushes Enemies": the grabber lets go (pc/glue/shove_glue.c) */
+#endif
             
             if (epw->ct0 == 0)
             {

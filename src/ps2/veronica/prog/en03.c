@@ -2842,6 +2842,9 @@ void bhEne03_NG00(BH_PWORK* epw)
                 }
                 
                 plp->mode3 = 0;
+#ifdef TARGET_PC
+                pc_shove_release();   /* "Break Free Pushes Enemies": the grabber lets go (pc/glue/shove_glue.c) */
+#endif
                 
                 epw->mtn_no = 10;
                 epw->frm_no = 0;
@@ -3077,6 +3080,9 @@ void bhEne03_NG01(BH_PWORK* epw)
             else 
             {
                 epw->mtn_no = 46;
+#ifdef TARGET_PC
+                pc_shove_release();   /* "Break Free Pushes Enemies": the grabber lets go (pc/glue/shove_glue.c) */
+#endif
                 epw->frm_no = 0;
                 
                 epw->hokan_count = 0;
