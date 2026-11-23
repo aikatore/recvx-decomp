@@ -3589,17 +3589,10 @@ int bhEne04_PlyDamageCheck(BH_PWORK* epw, int type)
         hit = 1;
     }
     
-#ifdef TARGET_PC   /* "Break Free Pushes Enemies": no new grab just after breaking free (pc/glue/shove_glue.c) */
-    if ((type == 1) && (plp->hp < 12))
-    {
-        return pc_grab_immune() ? 0 : 2;
-    }
-#else
     if ((type == 1) && (plp->hp < 12))
     {
         return 2;
     }
-#endif
     {
     NJS_POINT3 pos = {0.0f, 0.0f, 0.0f};
 

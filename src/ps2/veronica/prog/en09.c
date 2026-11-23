@@ -5695,11 +5695,7 @@ int bhEne09_PlyNageCheck(BH_PWORK* epw, BH_PWORK* pl, float h)
     
     if (!(plp->flg & 2)) 
     {
-#ifdef TARGET_PC   /* "Break Free Pushes Enemies": no new grab just after breaking free (pc/glue/shove_glue.c) */
-        if (!(plp->flg & 4) && !(plp->stflg & 0x80000000) && (plp->hp >= 0) && !pc_grab_immune()) 
-#else
         if (!(plp->flg & 4) && !(plp->stflg & 0x80000000) && (plp->hp >= 0)) 
-#endif
         {
             bhEne_CalcPartsPos(epw, lcmat, &at.c, en09_tree[2], 10, 1);
             
