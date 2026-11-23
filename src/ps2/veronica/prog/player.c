@@ -4751,7 +4751,8 @@ void bhCPM2_act_suw()
         }
         
 #ifdef TARGET_PC
-        if (pc_scoped(plp->wpnr_no))   /* (not with "Aim Scoped Weapons Normally": the aim as the others', below) */
+        if (pc_scoped(plp->wpnr_no) || (sys->st_flg & 0x800000))   /* (not with "Aim Scoped Weapons Normally": the aim as the
+                                                                       others', below; still the scope's if it changed in it) */
 #else
         if ((WpnTab[plp->wpnr_no].flg & 0x20))
 #endif
@@ -6217,7 +6218,7 @@ void bhCPM2_act_rld()
         if (frm_no >= (plp->mnwP[plp->mtn_no].frm_num - 1))
         {
 #ifdef TARGET_PC
-            if (pc_scoped(plp->wpnr_no))   /* (back into the scope) */
+            if (pc_scoped(plp->wpnr_no) || (sys->st_flg & 0x800000))   /* (back into the scope; also when the setting changed in it) */
 #else
             if ((WpnTab[plp->wpnr_no].flg & 0x20))
 #endif
