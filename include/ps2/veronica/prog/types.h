@@ -2423,7 +2423,11 @@ typedef struct {
 
 #define GS_COORD(v) ((unsigned int)((v) * 16))
 
+#ifdef TARGET_PC
+#define WORKBASE (ps2_spr_base)   /* the scratchpad where the PC maps it (pc_prelude.h) */
+#else
 #define WORKBASE (0x70000000)
+#endif
 
 #define DMAnext             (2<<28)
 #define DMAend  (7<<28)

@@ -30,7 +30,11 @@
 #define PS2_PTRADD(X, n) ((char*)(X) += (n))
 #endif
 
+#ifdef TARGET_PC
+#define SPR_ADDR(_val) (ps2_spr_base | (_val))   /* the scratchpad where the PC maps it (pc_prelude.h) */
+#else
 #define SPR_ADDR(_val) ((0x70000000) | _val)
+#endif
 
 #define JOIN_TAGS(_lo, _hi) ((_lo) | ((long)(_hi) << 0x20))
 
