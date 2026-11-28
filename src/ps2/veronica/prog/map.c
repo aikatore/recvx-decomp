@@ -124,7 +124,7 @@ void bhInitMap(enum_2 set_mod)
         
         if (mwP->rom_texP != NULL) 
         {
-            sys->memp = (unsigned char*)(((int)sys->memp + 31) & ~0x1F);
+            sys->memp = (unsigned char*)(((intptr_t)sys->memp + 31) & ~0x1F);
             
             mwP->rom_bakP = sys->memp;
             
@@ -141,16 +141,16 @@ void bhInitMap(enum_2 set_mod)
         }
     }
     
-    texP = (NJS_TEXLIST*)bhGetFreeMemory(8, 4);
+    texP = (NJS_TEXLIST*)bhGetFreeMemory(sizeof(NJS_TEXLIST), 4);   /* (8) */
     
-    texP->textures  = (NJS_TEXNAME*)bhGetFreeMemory(12, 4);
+    texP->textures  = (NJS_TEXNAME*)bhGetFreeMemory(sizeof(NJS_TEXNAME), 4);   /* (12) */
     texP->nbTexture = 1;
     
     mwP->map_texP = texP;
     
-    texP = (NJS_TEXLIST*)bhGetFreeMemory(8, 4);
+    texP = (NJS_TEXLIST*)bhGetFreeMemory(sizeof(NJS_TEXLIST), 4);   /* (8) */
     
-    texP->textures  = (NJS_TEXNAME*)bhGetFreeMemory(12, 4);
+    texP->textures  = (NJS_TEXNAME*)bhGetFreeMemory(sizeof(NJS_TEXNAME), 4);   /* (12) */
     texP->nbTexture = 1;
     
     mwP->stg_texP = texP;
@@ -205,7 +205,7 @@ void bhExitMap()
 }
 
 // 100% matching!
-static int bhReadMapData(char* namP)
+static int bhReadMapData(int namP)   /* a file number (char* in the decomp) */
 {
     int code;
 	int status;
@@ -220,9 +220,9 @@ static int bhReadMapData(char* namP)
             bhReleaseFreeMemory(mwP->map_bufP);
         }
         
-        mwP->map_bufP = bhGetFreeMemory(GetInsideFileSize(mwP->prti_no, (unsigned int)namP), 32);
+        mwP->map_bufP = bhGetFreeMemory(GetInsideFileSize(mwP->prti_no, namP), 32);
         
-        if (RequestReadInsideFile(mwP->prti_no, (unsigned int)namP, mwP->map_bufP) == 0) 
+        if (RequestReadInsideFile(mwP->prti_no, namP, mwP->map_bufP) == 0) 
         {
             mwP->fil_mode = 2;
             break;
@@ -379,7 +379,7 @@ int bhControlMap()
         {
             mlwP = mwP->MrkMdl;
             
-            pacP = (int*)((int)pacP + *pacP);
+            pacP = (int*)((intptr_t)pacP + *pacP);
             
             next = *pacP++;
             
@@ -387,7 +387,7 @@ int bhControlMap()
             {
                 bhMlbBinRealize(pacP, mlwP);
                 
-                pacP = (int*)((int)pacP + next);
+                pacP = (int*)((intptr_t)pacP + next);
                 
                 next = *pacP++;
                 
@@ -400,7 +400,7 @@ int bhControlMap()
             
             if (next != -1) 
             {
-                pacP = (int*)((int)pacP + next); 
+                pacP = (int*)((intptr_t)pacP + next); 
                 
                 next = *pacP++;
             }
@@ -411,7 +411,7 @@ int bhControlMap()
                 
                 if (next != -1) 
                 {
-                    pacP = (int*)((int)pacP + next); 
+                    pacP = (int*)((intptr_t)pacP + next); 
                     
                     next = *pacP++;
                 }
@@ -470,7 +470,7 @@ int bhControlMap()
         
         if (*pacP++ == 0x4341504D)
         {
-            pacP = (int*)((int)pacP + *pacP);
+            pacP = (int*)((intptr_t)pacP + *pacP);
             
             next = *pacP++;
             
@@ -478,7 +478,7 @@ int bhControlMap()
             
             if (next != -1) 
             {
-                pacP = (int*)((int)pacP + next);
+                pacP = (int*)((intptr_t)pacP + next);
                 
                 next = *pacP++;
                 
@@ -492,7 +492,7 @@ int bhControlMap()
                 {
                     mwP->status |= 0x10;
                     
-                    bhSetMemPvpTexture(mwP->stg_texP, (unsigned char*)(((int)pacP + next) + 4), 0); 
+                    bhSetMemPvpTexture(mwP->stg_texP, (unsigned char*)(((intptr_t)pacP + next) + 4), 0); 
                 }
             }
             
@@ -1231,7 +1231,7 @@ static int MapGetFloorNo(void* datP, int rom_no, float pos_y)
     
     key = 100.0f * rom_no;
     
-    ftP = (FT_WRK*)((int)datP + ((short*)datP)[2]);
+    ftP = (FT_WRK*)((intptr_t)datP + ((short*)datP)[2]);
     
     do 
     {
@@ -1306,7 +1306,7 @@ static void MapFuncInit(int func_num)
 {
     func_wrk_typ* fwP; 
 
-    fwP = mwP->busy_funcP = (func_wrk_typ*)bhGetFreeMemory((func_num + 2) * 64, 4);
+    fwP = mwP->busy_funcP = (func_wrk_typ*)bhGetFreeMemory((func_num + 2) * sizeof(func_wrk_typ), 4);
     
     fwP->nextP = fwP->prevP = fwP;
     
@@ -1456,6 +1456,7 @@ static void MapEntrySprite(mp_set set_no, int mode)
     
     if (fwP != NULL) 
     {
+#ifndef TARGET_PC
         fwP->param0 = (int)&mwP->map_mode;
         fwP->param1 = ssP->act_bit;
         fwP->param2 = ssP->spr_no;
@@ -1463,6 +1464,15 @@ static void MapEntrySprite(mp_set set_no, int mode)
         fwP->FreeWrk[0]                = ssP->spr_col;
         *(NJS_POINT3*)&fwP->FreeWrk[1] = *(NJS_POINT3*)&ssP->spr_pos;
         fwP->FreeWrk[4]                = mode;
+#else   /* through the work's FS_WORK view (the same bytes on i686): its act_mdeP stays a whole pointer on 64-bit */
+        *(intptr_t*)&((FS_WORK*)fwP)->spr_dsp.act_mdeP = (intptr_t)&mwP->map_mode;   /* (an int store: the same code on i686) */
+        ((FS_WORK*)fwP)->spr_dsp.act_bit  = ssP->act_bit;
+        ((FS_WORK*)fwP)->spr_dsp.spr_no   = ssP->spr_no;
+        
+        ((FS_WORK*)fwP)->spr_dsp.spr_col  = ssP->spr_col;
+        ((FS_WORK*)fwP)->spr_dsp.spr_pos  = ssP->spr_pos;
+        ((FS_WORK*)fwP)->spr_cnt.spr_mde  = mode;
+#endif
     }
 }
 
@@ -1740,6 +1750,7 @@ static FT_WORK* MapEntryTask(int(*tskP)(FTS_WORK*), mp_mod chg_mde, int param0)
     
     if (fwP != NULL) 
     {
+#ifndef TARGET_PC
         fwP->param0 = (int)&mwP->map_mode;
         fwP->param1 = chg_mde; 
         fwP->param2 = (int)tskP;
@@ -1747,6 +1758,15 @@ static FT_WORK* MapEntryTask(int(*tskP)(FTS_WORK*), mp_mod chg_mde, int param0)
         fwP->FreeWrk[0] = param0;
 
         ftP = (FT_WORK*)fwP;
+#else   /* through the FT_WORK view (the same bytes on i686): its pointers stay whole on 64-bit */
+        *(intptr_t*)&((FT_WORK*)fwP)->map_mdeP = (intptr_t)&mwP->map_mode;   /* (int stores: the same code on i686) */
+        ((FT_WORK*)fwP)->chg_mde = chg_mde;
+        *(intptr_t*)&((FT_WORK*)fwP)->tskP = (intptr_t)tskP;
+        
+        ((FT_WORK*)fwP)->tsk_sub.param0 = param0;
+
+        ftP = (FT_WORK*)fwP;
+#endif
         
         return ftP;
     }
@@ -1811,7 +1831,7 @@ static int FtskMapRead(FTS_WORK* ftsP)
         
         ftsP->param3++;
     case 1:
-        if (bhReadMapData((char*)ftsP->param0) != 0) 
+        if (bhReadMapData(ftsP->param0) != 0) 
         {
             bol = 0;
         }
@@ -1865,7 +1885,7 @@ static int FtskMapNormal(FTS_WORK* ftsP)
     case 1:
         if (mwP->map_mode == MP_MOD_MAP_READ) 
         {
-            MapFuncFree((func_wrk_typ*)&ftsP[-1]);
+            MapFuncFree((func_wrk_typ*)((char*)ftsP - offsetof(FT_WORK, tsk_sub)));   /* (&ftsP[-1] on the PS2) */
         } 
         else if (((mwP->pad_ps & 0x100)) && (mwP->cur_tagP != NULL)) 
         {
@@ -1931,7 +1951,7 @@ static int FtskMapZoom(FTS_WORK* ftsP)
         
         if (mwP->map_mode == MP_MOD_MAP_READ) 
         {
-            MapFuncFree((func_wrk_typ*)&ftsP[-1]);
+            MapFuncFree((func_wrk_typ*)((char*)ftsP - offsetof(FT_WORK, tsk_sub)));   /* (&ftsP[-1] on the PS2) */
         } 
         else if ((p_prs & 0x100)) 
         {

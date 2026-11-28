@@ -161,8 +161,8 @@ extern void VU0_WAVE_CALC() __attribute__((section(".vutext")));
 // 100% matching! 
 void bhInitObjItm()
 {
-    npSetMemory((unsigned char*)sys->obwp, 39936, 0);
-    npSetMemory((unsigned char*)sys->itwp, 39936, 0);
+    npSetMemory((unsigned char*)sys->obwp, 32 * sizeof(O_WRK), 0);   /* (39936 on the PS2) */
+    npSetMemory((unsigned char*)sys->itwp, 32 * sizeof(O_WRK), 0);
 }
 
 // 100% matching!
@@ -1323,7 +1323,12 @@ void bhObj005(O_WRK* op)
             
             wty += zp + (xp * sys->wt_zp);
             
+#ifndef TARGET_PC
             *(NJS_POINT4**)pp = (NJS_POINT4*)wty;
+#else       /* the vertex's x holds its wave height's address, 32 bits, which the water program below reads (EE_LWP, EE_PTR);
+               a 64-bit pointer would overwrite its y (M3: an index, when that program is plain C) */
+            *(uint32_t*)pp = (uint32_t)(uintptr_t)wty;
+#endif
             
             pp++;  
             pp++; 

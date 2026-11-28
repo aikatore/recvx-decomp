@@ -17,7 +17,7 @@ unsigned char* bhGetFreeMemory(int size, int param) // second parameter is not p
 {
     unsigned char *temp; // not from the debugging symbols
     
-    sys->memp = (unsigned char*)(((int)sys->memp + 63) & ~0x3F);
+    sys->memp = (unsigned char*)(((intptr_t)sys->memp + 63) & ~0x3F);
     
 #ifdef TARGET_PC
     if (((sys->memp + size) - freemem) > 12845056 + PC_ARENA_EXTRA) 
@@ -31,6 +31,7 @@ unsigned char* bhGetFreeMemory(int size, int param) // second parameter is not p
     temp = sys->memp;
     
     npSetMemory(temp, size, 0);
+    pc_slot_clear(temp, size);   /* (64-bit: pointer slots of a work kept in it start as NULL too) */
     
     sys->memp += size;
     
@@ -45,13 +46,13 @@ void bhCalcLinkModel(BH_PWORK* pp)
 	BH_PWORK* ep;
     O_WRK* op;
     int i;
-    unsigned int flg; // not from DWARF
+    uintptr_t flg; // not from DWARF (unsigned int: the address without the alias bit 0x80000000)
 
-    flg = (unsigned int)pp & ~0x80000000;
+    flg = (uintptr_t)pp & ~(uintptr_t)0x80000000;
     
     for (ep = ene, i = 0; i < sys->ewk_n; i++, ep++)
     {
-        if ((((unsigned int)ep & ~0x80000000) != flg) && (((ep->flg & 0x1)) && ((ep->flg & 0x80))) && (((unsigned int)ep->lkwkp & ~0x80000000) == flg) && (ep->mlwP != NULL))
+        if ((((uintptr_t)ep & ~(uintptr_t)0x80000000) != flg) && (((ep->flg & 0x1)) && ((ep->flg & 0x80))) && (((uintptr_t)ep->lkwkp & ~(uintptr_t)0x80000000) == flg) && (ep->mlwP != NULL))
         {
             bhCalcModel(ep);
         }
@@ -59,7 +60,7 @@ void bhCalcLinkModel(BH_PWORK* pp)
     
     for (op = sys->obwp, i = 0; i < rom->obj_n; i++, op++)
     {
-        if ((((unsigned int)op & ~0x80000000) != flg) && (((op->flg & 0x1)) && ((op->flg & 0x80))) && (((unsigned int)op->lkwkp & ~0x80000000) == flg) && (op->mlwP != NULL))
+        if ((((uintptr_t)op & ~(uintptr_t)0x80000000) != flg) && (((op->flg & 0x1)) && ((op->flg & 0x80))) && (((uintptr_t)op->lkwkp & ~(uintptr_t)0x80000000) == flg) && (op->mlwP != NULL))
         {
             bhCalcModel((BH_PWORK*)op);
         }
@@ -67,7 +68,7 @@ void bhCalcLinkModel(BH_PWORK* pp)
     
     for (op = sys->itwp, i = 0; i < rom->itm_n; i++, op++)
     {
-        if ((((unsigned int)op & ~0x80000000) != flg) && (((op->flg & 0x1)) && ((op->flg & 0x80))) && (((unsigned int)op->lkwkp & ~0x80000000) == flg) && (op->mlwP != NULL))
+        if ((((uintptr_t)op & ~(uintptr_t)0x80000000) != flg) && (((op->flg & 0x1)) && ((op->flg & 0x80))) && (((uintptr_t)op->lkwkp & ~(uintptr_t)0x80000000) == flg) && (op->mlwP != NULL))
         {
             bhCalcModel((BH_PWORK*)op);
         }
@@ -75,7 +76,7 @@ void bhCalcLinkModel(BH_PWORK* pp)
     
     for (op = eff, i = 0; i < 512; i++, op++)
     {
-        if ((((op->flg & 0x1)) && ((op->flg & 0x80))) && (((unsigned int)op->lkwkp & ~0x80000000) == flg)) 
+        if ((((op->flg & 0x1)) && ((op->flg & 0x80))) && (((uintptr_t)op->lkwkp & ~(uintptr_t)0x80000000) == flg)) 
         {
             njSetMatrix(op->mtx, &((BH_PWORK*)op->lkwkp)->mlwP->owP[op->lkono].mtx);
             

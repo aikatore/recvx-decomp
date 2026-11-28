@@ -1781,7 +1781,7 @@ void bhControlComEvtScript()
     unsigned char cmd;    
     unsigned char r, g, b;   
     unsigned int bit;   
-    unsigned int* mstb; 
+    char** mstb;   /* (unsigned int*: a table of message pointers) */
     unsigned short flgno;
     char* wcpa, *wcpb;         
  
@@ -1928,7 +1928,7 @@ void bhControlComEvtScript()
             mstb = comevt_message_tab[sys->com_num];
             
             wcpa = (char*)ce->word[*ce->scp++];
-            wcpb = (char*)mstb[*ce->scp++];
+            wcpb = mstb[*ce->scp++];
             
             bit = *ce->scp++;
             

@@ -78,9 +78,9 @@ void bhSetRoom()
     
     njMemCopy(rom, &reladr[*(unsigned int*)(reladr + 16)], 1004);
     
-    for (romp = (unsigned int*)rom; (unsigned int)romp < (unsigned int)&rom->dmp00; romp++) 
+    for (romp = (unsigned int*)rom; (uintptr_t)romp < (uintptr_t)&rom->dmp00; romp++) 
     {
-        *romp = (unsigned int)sys->rdtp + *romp;
+        *romp = (uintptr_t)sys->rdtp + *romp;
     }
     
 #ifdef TARGET_PC
@@ -338,7 +338,7 @@ void bhSetRoom()
             
             sys->ef_tlist.nbTexture = sys->ef_ct;
             
-            sys->ef_pbkb[efp->id] = *(unsigned char*)(sys->ef_tlist.textures[sys->ef_tn[efp->id]].texaddr + 4);
+            sys->ef_pbkb[efp->id] = PC_SLOT(unsigned char*, &sys->ef_tlist.textures[sys->ef_tn[efp->id]].texaddr, 0)[4];
         }
     }
 #ifdef TARGET_PC
@@ -397,13 +397,13 @@ void bhFinishRoom()
             }
             else 
             {
-                sys->memp = (unsigned char*)(((int)sys->memp + 7) & ~0x7);
+                sys->memp = (unsigned char*)(((intptr_t)sys->memp + 7) & ~0x7);
                 
                 pwp->mnwP = (MN_WORK*)sys->memp;
                 
-                sys->memp += 12288;
+                sys->memp += 512 * sizeof(MN_WORK);   /* (12288 on the PS2) */
                 
-                npSetMemory((unsigned char*)pwp->mnwP, 12288, 0);
+                npSetMemory((unsigned char*)pwp->mnwP, 512 * sizeof(MN_WORK), 0);
                 
                 pwp->mnwPb = pwp->mnwP;
                 
@@ -420,15 +420,15 @@ void bhFinishRoom()
     }
     else 
     {
-        sys->memp = (unsigned char*)(((int)sys->memp + 0x7) & ~0x7);
+        sys->memp = (unsigned char*)(((intptr_t)sys->memp + 0x7) & ~0x7);
         
         sys->rmthp = (MN_WORK*)sys->memp;
         
         mtnhed++;
         
-        npSetMemory((unsigned char*)sys->rmthp, 12288, 0);
+        npSetMemory((unsigned char*)sys->rmthp, 512 * sizeof(MN_WORK), 0);
         
-        sys->memp += 12288;
+        sys->memp += 512 * sizeof(MN_WORK);   /* (12288 on the PS2) */
     }
     
     if (*mtnhed != 0) 
@@ -777,9 +777,9 @@ void bhSetObjMdl(unsigned char* datp, ETTY_WORK* ep, int mdlno, int eno) // thir
 
     if ((epp = bhSetObject(ep, eno, NULL)) != NULL)
     {
-        npSetMemory((unsigned char*)epp->mdl, sizeof(O_WRK) / 50, 0);
+        npSetMemory((unsigned char*)epp->mdl, sizeof(ML_WORK), 0);   /* (sizeof(O_WRK) / 50 in the decomp) */
         
-        if (((unsigned char*)datp[0] == (unsigned char*)'M') && ((unsigned char*)datp[1] == (unsigned char*)'D') && ((unsigned char*)datp[2] == (unsigned char*)'L')) 
+        if ((datp[0] == 'M') && (datp[1] == 'D') && (datp[2] == 'L')) 
         {
             bhMlbBinRealize(datp, epp->mdl);
         }
@@ -807,7 +807,7 @@ void bhSetItmMdl(unsigned char* datp, ETTY_WORK* ep, int mdlno, int eno) // thir
 
     if ((epp = bhSetItem(ep, eno, NULL)) != NULL) 
     {
-        npSetMemory((unsigned char*)epp->mdl, sizeof(O_WRK) / 50, 0);
+        npSetMemory((unsigned char*)epp->mdl, sizeof(ML_WORK), 0);   /* (sizeof(O_WRK) / 50 in the decomp) */
         
         bhMlbBinRealize(datp, epp->mdl);
         
@@ -1077,7 +1077,7 @@ void bhPushGameData()
     sys->ply_wno[sys->ply_id] = plp->wpnr_no;
     sys->ply_hp[sys->ply_id] = plp->hp;
     
-    npCopyMemory(freemem, (unsigned char*)&sys->version, (int)&sys->save_end - (int)&sys->version);
+    npCopyMemory(freemem, (unsigned char*)&sys->version, (int)((intptr_t)&sys->save_end - (intptr_t)&sys->version));
 #ifdef TARGET_PC
     if (coop_on) coop_retry_point();   /* co-op "Game over: Both": the partner's items go with this continue point */
 #endif
@@ -1090,7 +1090,7 @@ void bhPopGameData()
     
     bhExitGame();
     
-    npCopyMemory((unsigned char*)&sys->version, freemem, (int)&sys->save_end - (int)&sys->version);
+    npCopyMemory((unsigned char*)&sys->version, freemem, (int)((intptr_t)&sys->save_end - (intptr_t)&sys->version));
     
     if (sys->retry_ct < 99) 
     {

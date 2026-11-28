@@ -382,7 +382,7 @@ typedef struct MA_WORK
 void bhInitMap(enum_2 set_mod);
 void bhSetMap();
 void bhExitMap();
-static int bhReadMapData(char* namP);
+static int bhReadMapData(int namP);
 static void MapCnvStatus2Flag();
 int bhControlMap();
 static void MapPadMain();

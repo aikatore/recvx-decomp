@@ -1150,13 +1150,15 @@ void* bhEne_CallocWork(int size, int param) // second parameter not present on D
         return NULL;
     }
     
-    sys->memp = (unsigned char*)(((unsigned int)sys->memp + 63) & ~0x3F);
+    sys->memp = (unsigned char*)(((uintptr_t)sys->memp + 63) & ~0x3F);
     
     ret_addr = sys->memp;
 
     addr = ret_addr; 
     
     sys->memp = &ret_addr[size];
+    
+    pc_slot_clear(ret_addr, size);   /* (64-bit: the work's pointer slots start as NULL too) */
     
     while (size-- != 0) 
     {

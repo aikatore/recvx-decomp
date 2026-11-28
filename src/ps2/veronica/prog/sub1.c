@@ -2270,6 +2270,9 @@ void SpriteSet2D(S_WORK* st, PARTS* cbjim, NJS_TEXANIM* anim1, NJS_TEXLIST* tlis
 }
 
 // 100% matching!
+/* the decomp reads these save words as ((NJS_TEXNAME*)&st->pip[num1])->texaddr: its 32-bit layout (texaddr 8 bytes on),
+   which NJS_TEXNAME does not have on 64-bit (its filename pointer) */
+typedef struct { unsigned int filename, attr, texaddr; } PIP_WORDS;
 void ItemSort()
 {
 	S_WORK* st;
@@ -2288,11 +2291,11 @@ void ItemSort()
     
     for (num1 = 0; num1 < 10; num1++)
     {
-        wpn = (((NJS_TEXNAME *)&st->pip[num1])->texaddr >> 16) & 0xFF;
+        wpn = (((PIP_WORDS*)&st->pip[num1])->texaddr >> 16) & 0xFF;
         
         if ((itemdata[wpn].type & 0x100))
         {
-            itmbk[num2] = ((NJS_TEXNAME*)&st->pip[num1])->texaddr;
+            itmbk[num2] = ((PIP_WORDS*)&st->pip[num1])->texaddr;
             
             if ((swork.flgchk & 0x10)) 
             {
@@ -2305,11 +2308,11 @@ void ItemSort()
     
     for (num1 = 0; num1 < 10; num1++)
     {
-        wpn = (((NJS_TEXNAME*)&st->pip[num1])->texaddr >> 16) & 0xFF;
+        wpn = (((PIP_WORDS*)&st->pip[num1])->texaddr >> 16) & 0xFF;
         
         if ((!(itemdata[wpn].type & 0x100)) && (wpn != 0))
         {
-            itmbk[num2] = ((NJS_TEXNAME*)&st->pip[num1])->texaddr;
+            itmbk[num2] = ((PIP_WORDS*)&st->pip[num1])->texaddr;
             
             if ((((itemdata[wpn].type & 0x1)) || ((itemdata[wpn].type & 0x10))) && ((swork.flgchk & 0x10)))
             {
@@ -2327,14 +2330,14 @@ void ItemSort()
     
     for (num1 = 0; num1 < 10; num1++)
     {
-        ((NJS_TEXNAME*)&st->pip[num1])->texaddr = itmbk[num1];
+        ((PIP_WORDS*)&st->pip[num1])->texaddr = itmbk[num1];
     }
     
     num1 = 0;
     
     do
     {
-        wpn = (((NJS_TEXNAME*)&st->pip[num1])->texaddr >> 16) & 0xFF;
+        wpn = (((PIP_WORDS*)&st->pip[num1])->texaddr >> 16) & 0xFF;
         
         if (!(itemdata[wpn].type & 0x100))
         {
@@ -3584,7 +3587,7 @@ void StatusMain()
         
         sitem.keep = sitem.keepbackup;
         
-        memset(sitem.keep, NULL, 0x20000);
+        memset(sitem.keep, 0, 0x20000);
         
         swork.statusflg &= ~0x400000;
     }

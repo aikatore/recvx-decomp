@@ -44,10 +44,10 @@ void bhInitMask(BH_PWORK* pp)
     
     ((int*)pp->exp0)[8] = fm->head->nFace;
     
-    ((int*)pp->exp0)[265] = (unsigned int)fm->face; 
-    ((int*)pp->exp0)[267] = (unsigned int)fm->face; 
+    *(intptr_t*)&PC_SLOT(PARAM_WORK*, pp->exp0, 265 * 4) = (intptr_t)fm->face;   /* (int stores: the same code on i686) */
+    *(intptr_t*)&PC_SLOT(PARAM_WORK*, pp->exp0, 267 * 4) = (intptr_t)fm->face; 
     
-    *(int*)(&pp->exp0[(*(int*)(pp->exp0 + 8)) * 4] + 36) = (int)fm->list;
+    *(intptr_t*)&PC_SLOT(LIST_WORK*, pp->exp0, (*(int*)(pp->exp0 + 8)) * 4 + 36) = (intptr_t)fm->list;
     
     pp->mlwP->owP[6].flg |= 0x4;
     pp->mlwP->owP[7].flg |= 0x4;
@@ -116,10 +116,10 @@ void bhControlMask(BH_PWORK* pp)
                 
                 pp->flg2 &= ~0x80;
                 
-                if ((*(unsigned char*)((int*)pp->exp0)[266] == 0) || ((*(unsigned char*)((int*)pp->exp0)[266] & 0xFF) == pp->id)) 
+                if ((*PC_SLOT(unsigned char*, pp->exp0, 266 * 4) == 0) || ((*PC_SLOT(unsigned char*, pp->exp0, 266 * 4) & 0xFF) == pp->id)) 
                 {
-                    fm->fnum = *(int*)(((int*)pp->exp0)[266] + 4);
-                    fm->face = (PARAM_WORK*)(((int*)pp->exp0)[266] + 8);
+                    fm->fnum = *(int*)(PC_SLOT(unsigned char*, pp->exp0, 266 * 4) + 4);
+                    fm->face = (PARAM_WORK*)(PC_SLOT(unsigned char*, pp->exp0, 266 * 4) + 8);
                     
                     fm->head->nFace = fm->fnum;
                     
@@ -138,7 +138,7 @@ void bhControlMask(BH_PWORK* pp)
             {
                 if (lip->flag == 0)
                 {
-                    lip->top = (unsigned char*)((int*)pp->exp0)[268];
+                    lip->top = PC_SLOT(unsigned char*, pp->exp0, 268 * 4);
                     
                     lip->ptr = lip->top;
                     
@@ -164,7 +164,7 @@ void bhControlMask(BH_PWORK* pp)
                 
                 fbak = fm->face;
                 
-                fm->face = (PARAM_WORK*)((int*)pp->exp0)[267];
+                fm->face = PC_SLOT(PARAM_WORK*, pp->exp0, 267 * 4);
                 
                 fmSetLipSyncParam(fm, (PARAM_WORK*)((unsigned char*)fm->face + (((int*)pp->exp0)[4] * 984)), lip, 0x3FFF000);
                 
@@ -215,11 +215,11 @@ void bhControlMask(BH_PWORK* pp)
                 ((int*)pp->exp0)[0] &= ~0x31;
                 
                 fm->fnum = ((int*)pp->exp0)[8];
-                fm->face = (PARAM_WORK*)((int*)pp->exp0)[265];
+                fm->face = PC_SLOT(PARAM_WORK*, pp->exp0, 265 * 4);
                 
                 fm->head->nFace = fm->fnum;
                 
-                ((int*)pp->exp0)[267] = ((int*)pp->exp0)[265];
+                PC_SLOT(PARAM_WORK*, pp->exp0, 267 * 4) = PC_SLOT(PARAM_WORK*, pp->exp0, 265 * 4);
                 ((int*)pp->exp0)[6] = 0;
                 
                 ((int*)pp->exp0)[7] = fmCnkGetLastFrame(fm);
@@ -276,7 +276,7 @@ int bhSetMask(BH_PWORK* pp, int msk_no, int frm_no)
         
         datp += 4;
         
-        ((int*)pp->exp0)[266] = (int)datp;
+        PC_SLOT(unsigned char*, pp->exp0, 266 * 4) = datp;
         
         datp = &datp[sz]; 
     }
@@ -318,7 +318,7 @@ int bhSetLip(BH_PWORK* pp, int mls_no)
         
         datp += 4;
         
-        ((int*)pp->exp0)[268] = (int)datp;
+        PC_SLOT(unsigned char*, pp->exp0, 268 * 4) = datp;
         
         datp = &datp[sz]; 
     }

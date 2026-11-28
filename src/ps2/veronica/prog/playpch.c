@@ -488,7 +488,11 @@ static int SetLockOnDirection(int range, int count, int mode, int special)
         *ppP->endPP++ = topP->ewP;
     }
     
-    return (int)topP;
+#ifdef PC_ILP32
+    return (intptr_t)topP;
+#else
+    return topP != NULL;   /* (its callers test it for 0: a pointer cut to 32 bits could be 0) */
+#endif
 }
 
 // 100% matching!

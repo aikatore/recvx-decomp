@@ -439,7 +439,7 @@ unsigned int bhIfelCk()
     
     bhScePtr += 2;
     
-    G_Sp = (unsigned int*)((int)bhScePtr + (v0 >> 8));
+    G_Sp = (unsigned int*)((intptr_t)bhScePtr + (v0 >> 8));
     
     G_Sp++;
 
@@ -10009,7 +10009,7 @@ int Sub_controll()
         if (bhCetask->work->id == 1)
         {
             ((char*)bhCetask->work->exp1)[12] = 1;
-            ((void**)bhCetask->work->exp1)[215] = sys->emtp[bhCetask->work->id];
+            ((BH_PWORK*)bhCetask->work->exp1)->mnwP = sys->emtp[bhCetask->work->id];   /* (((void**)exp1)[215]: its upper half's mnwP) */
         }
         
         bhCetask->work->mtn_md = bhCetask->mtn_md;
@@ -10053,7 +10053,7 @@ int Sub_controll()
         if (bhCetask->work->id == 1) 
         {
             ((char*)bhCetask->work->exp1)[12] = 1;
-            ((void**)bhCetask->work->exp1)[215] = sys->emtp[bhCetask->work->id];
+            ((BH_PWORK*)bhCetask->work->exp1)->mnwP = sys->emtp[bhCetask->work->id];   /* (((void**)exp1)[215]: its upper half's mnwP) */
         }
         
         bhCetask->work->mtn_md = bhCetask->mtn_md;
@@ -13253,7 +13253,7 @@ void bhScenarioCheck(unsigned char* next_ptr)
     
     bhIfelFlg = 0;
     
-    bhScePtr = &bhScePtr[(int)next_ptr];
+    bhScePtr = &bhScePtr[(intptr_t)next_ptr];
 
     while (TRUE) 
     {

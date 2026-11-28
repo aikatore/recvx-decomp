@@ -5898,7 +5898,7 @@ void bhCheckEnemies(BH_PWORK* pp)
         {
             enep = &ene[i];
             
-            if (((((enep->flg & 0x1)) && ((enep->flg & 0x8))) && (!(enep->stflg & 0x1000000))) && ((((unsigned int)pp & ~0x80000000)) != (((unsigned int)enep & ~0x80000000))) && ((((((unsigned int)pp & ~0x80000000)) != (((unsigned int)plp & ~0x80000000))) || ((enep->flg & 0x40))) && ((!(enep->flg & 0x80)) || (!(((O_WRK*)enep->lkwkp)->stflg & 0x1000000))))) 
+            if (((((enep->flg & 0x1)) && ((enep->flg & 0x8))) && (!(enep->stflg & 0x1000000))) && ((((uintptr_t)pp & ~(uintptr_t)0x80000000)) != (((uintptr_t)enep & ~(uintptr_t)0x80000000))) && ((((((uintptr_t)pp & ~(uintptr_t)0x80000000)) != (((uintptr_t)plp & ~(uintptr_t)0x80000000))) || ((enep->flg & 0x40))) && ((!(enep->flg & 0x80)) || (!(((O_WRK*)enep->lkwkp)->stflg & 0x1000000))))) 
             {
                 ex1 = enep->px + enep->aox;
                 ey1 = enep->py + enep->aoy;
