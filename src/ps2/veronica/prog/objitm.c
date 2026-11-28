@@ -1325,9 +1325,10 @@ void bhObj005(O_WRK* op)
             
 #ifndef TARGET_PC
             *(NJS_POINT4**)pp = (NJS_POINT4*)wty;
-#else       /* the vertex's x holds its wave height's address, 32 bits, which the water program below reads (EE_LWP, EE_PTR);
-               a 64-bit pointer would overwrite its y (M3: an index, when that program is plain C) */
+#elif defined(PC_ILP32)   /* the vertex's x holds its wave height's address, 32 bits, which the water program below reads */
             *(uint32_t*)pp = (uint32_t)(uintptr_t)wty;
+#else       /* 64-bit: a pointer would overwrite its y; the height's index in sys->wt_wvp (the program below adds it) */
+            *(uint32_t*)pp = (uint32_t)(wty - (float*)sys->wt_wvp);
 #endif
             
             pp++;  
@@ -1491,7 +1492,7 @@ void bhObj005(O_WRK* op)
         .set reorder
         " : : "r"(nb), "r"(pCnk), "r"(pOrg), "r"(sys->gfrm_ct), "r"(xp), "r"(j), "r"(sys->wt_zp) : "$s2", "$s5", "memory" 
         );
-#else
+#elif defined(PC_ILP32)
         { /* asm2c */
             ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}}, R13 = {{0}}, R14 = {{0}}, R15 = {{0}};
             float F1 = 0.0f, F2 = 0.0f;
@@ -1544,6 +1545,63 @@ void bhObj005(O_WRK* op)
             F1 = vu_clampf(F1 + F2);
             R13.sd[0] = (int32_t)(R10.w[0] + (uint32_t)(4));
             R14.sd[0] = (int32_t)(R10.w[0] + -R9.w[0]);
+            vu_upper(U_MUL, 14, 10, 10, 0, BC_Q);
+            R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(-1));
+            EE_SWFP(op2 + 20, F1);
+            op1 += 64;
+            vu_store_vf(op2, 10);
+            ee_cond = (R8.sd[0] != 0);
+            op2 += 64;
+            if (ee_cond) goto l_00285C6C;
+        }
+#else
+        { /* asm2c, 64-bit: a vertex's x is its wave height's index (above); the addresses (R10..R15) as host pointers */
+            ee_reg R8 = {{0}}, R9 = {{0}}, R11 = {{0}}, R12 = {{0}}, R13 = {{0}}, R14 = {{0}};
+            float F1 = 0.0f, F2 = 0.0f;
+            int ee_cond;
+            ee_reg op0 = {{0}};
+            ee_reg op5 = {{0}};
+            ee_reg op6 = {{0}};
+            char* const wv = (char*)sys->wt_wvp;
+            char* R10;
+            char* R15;
+            op0.sd[0] = (int32_t)(nb);
+            char* op1 = (char*)(pCnk);
+            char* op2 = (char*)(pOrg);
+            op5.sd[0] = (int32_t)(j);
+            op6.sd[0] = (int32_t)(sys->wt_zp);
+            vu0_callms(VU0_ADDR_VU0_WAVE_INIT);
+            R8.sd[0] = (int32_t)(op0.w[0] >> 1);
+            R9.sd[0] = (int32_t)(op6.w[0] * (uint32_t)(4));
+            ee_cond = (op5.sd[0] != 0);
+            if (ee_cond) goto l_00285C50;
+            F1 = EE_LWFP(op1 + 4);
+            R10 = wv + 4 * (size_t)EE_LWUP(op1);
+            R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(-1));
+            F2 = EE_LWFP(R10);
+            op2 += 32;
+            F1 = vu_clampf(F1 + F2);
+            op1 += 32;
+            EE_SWFP(op2 - 28, F1);
+        l_00285C50:;
+            R10 = wv + 4 * (size_t)EE_LWUP(op1);
+            op2 += 16;
+            op1 += 16;
+        l_00285C6C:;
+            R11.sd[0] = EE_LWP(R10 - 4);
+            R12.sd[0] = EE_LWP(R10 + R9.sd[0]);
+            R13.sd[0] = EE_LWP(R10 + 4);
+            R14.sd[0] = EE_LWP(R10 - R9.sd[0]);
+            vu_load_vf(6, &R11);
+            vu_load_vf(7, &R12);
+            vu_load_vf(8, &R13);
+            vu_load_vf(9, &R14);
+            vu0_callms(VU0_ADDR_VU0_WAVE_CALC);
+            R15 = wv + 4 * (size_t)EE_LWUP(op1 + 16);
+            F1 = EE_LWFP(op1 + 20);
+            R10 = wv + 4 * (size_t)EE_LWUP(op1 + 48);
+            F2 = EE_LWFP(R15);
+            F1 = vu_clampf(F1 + F2);
             vu_upper(U_MUL, 14, 10, 10, 0, BC_Q);
             R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(-1));
             EE_SWFP(op2 + 20, F1);

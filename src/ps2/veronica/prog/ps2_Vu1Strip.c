@@ -1099,7 +1099,7 @@ void DrawScissorPolygonOpaque(SCISSOR* scissor, unsigned long ulType)
         vnop
     " : : "r"(scissor), "r"(vu1ScessorBuf) : "t7"
     );
-#else
+#elif defined(PC_ILP32)
     { /* asm2c */
         ee_reg R8 = {{0}}, R14 = {{0}}, R15 = {{0}};
         const ee_reg ee_zero = {{0}};
@@ -1130,6 +1130,33 @@ void DrawScissorPolygonOpaque(SCISSOR* scissor, unsigned long ulType)
         R14.sd[0] = (int32_t)(R14.w[0] + (uint32_t)((sizeof(NODE))));
         vu_store_vf(EE_PTR((R15.w[0] + (uint32_t)(offsetof(VU1_PRIM_BUF, fX)))), 4);
         R15.sd[0] = (int32_t)(R15.w[0] + (uint32_t)((sizeof(VU1_PRIM_BUF))));
+        if (R8.sd[0] != 0) goto l_002D4720;
+    }
+#else
+    { /* asm2c, 64-bit: the address registers (R14, R15) as host pointers */
+        ee_reg R8 = {{0}};
+        char* R14 = (char*)scissor->in;   /* (lw of the pointer at in) */
+        char* R15 = (char*)(vu1ScessorBuf);
+        R8.sd[0] = EE_LWP(R14 + offsetof(SCISSOR_NODE, nodeNum));
+    l_002D4720:;
+        vu_load_vf(4, R14 + offsetof(SCISSOR, triangle.node[0].vertex));
+        vu_div(0, 3, 4, 2);
+        vu_load_vf(7, R14 + offsetof(SCISSOR, triangle.node[0].color));
+        vu_store_vf(R15 + offsetof(VU1_PRIM_BUF, fR), 7);
+        vu_upper(U_ADD, 8, 5, 0, 23, BC_Z);
+        vu_load_vf(6, R14 + offsetof(SCISSOR, triangle.node[0].texUV));
+        R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(-1));
+        vu_upper(U_MUL, 8, 5, 5, 0, BC_Q);
+        vu_upper(U_MUL, 12, 6, 6, 0, BC_Q);
+        vu_upper(U_ADD, 2, 6, 0, 0, BC_Q);
+        vu_upper(U_SUB, 1, 6, 6, 6, BC_NONE);
+        vu_upper(U_MUL, 12, 4, 4, 5, BC_X);
+        vu_store_vf(R15 + offsetof(VU1_PRIM_BUF, fS), 6);
+        vu_upper(U_MUL, 12, 4, 4, 17, BC_NONE);
+        vu_upper(U_ADD, 12, 4, 4, 16, BC_NONE);
+        R14 += sizeof(NODE);
+        vu_store_vf(R15 + offsetof(VU1_PRIM_BUF, fX), 4);
+        R15 += sizeof(VU1_PRIM_BUF);
         if (R8.sd[0] != 0) goto l_002D4720;
     }
 #endif
@@ -2920,7 +2947,7 @@ void DrawScissorPolygonTrans1P(SCISSOR* scissor, unsigned long ulType)
         vnop
     " : : "r"(scissor), "r"(vu1ScessorBuf) : "t7"
     );
-#else
+#elif defined(PC_ILP32)
     { /* asm2c */
         ee_reg R8 = {{0}}, R14 = {{0}}, R15 = {{0}};
         const ee_reg ee_zero = {{0}};
@@ -2951,6 +2978,33 @@ void DrawScissorPolygonTrans1P(SCISSOR* scissor, unsigned long ulType)
         R14.sd[0] = (int32_t)(R14.w[0] + (uint32_t)((sizeof(NODE))));
         vu_store_vf(EE_PTR((R15.w[0] + (uint32_t)(offsetof(VU1_PRIM_BUF, fX)))), 4);
         R15.sd[0] = (int32_t)(R15.w[0] + (uint32_t)((sizeof(VU1_PRIM_BUF))));
+        if (R8.sd[0] != 0) goto l_002D4720;
+    }
+#else
+    { /* asm2c, 64-bit: the address registers (R14, R15) as host pointers */
+        ee_reg R8 = {{0}};
+        char* R14 = (char*)scissor->in;   /* (lw of the pointer at in) */
+        char* R15 = (char*)(vu1ScessorBuf);
+        R8.sd[0] = EE_LWP(R14 + offsetof(SCISSOR_NODE, nodeNum));
+    l_002D4720:;
+        vu_load_vf(4, R14 + offsetof(SCISSOR, triangle.node[0].vertex));
+        vu_div(0, 3, 4, 2);
+        vu_load_vf(7, R14 + offsetof(SCISSOR, triangle.node[0].color));
+        vu_store_vf(R15 + offsetof(VU1_PRIM_BUF, fR), 7);
+        vu_upper(U_ADD, 8, 5, 0, 23, BC_Z);
+        vu_load_vf(6, R14 + offsetof(SCISSOR, triangle.node[0].texUV));
+        R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(-1));
+        vu_upper(U_MUL, 8, 5, 5, 0, BC_Q);
+        vu_upper(U_MUL, 12, 6, 6, 0, BC_Q);
+        vu_upper(U_ADD, 2, 6, 0, 0, BC_Q);
+        vu_upper(U_SUB, 1, 6, 6, 6, BC_NONE);
+        vu_upper(U_MUL, 12, 4, 4, 5, BC_X);
+        vu_store_vf(R15 + offsetof(VU1_PRIM_BUF, fS), 6);
+        vu_upper(U_MUL, 12, 4, 4, 17, BC_NONE);
+        vu_upper(U_ADD, 12, 4, 4, 16, BC_NONE);
+        R14 += sizeof(NODE);
+        vu_store_vf(R15 + offsetof(VU1_PRIM_BUF, fX), 4);
+        R15 += sizeof(VU1_PRIM_BUF);
         if (R8.sd[0] != 0) goto l_002D4720;
     }
 #endif

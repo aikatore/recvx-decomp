@@ -59,8 +59,12 @@ void DrawScissorPolygonOpaque2(int count, unsigned long ulType)
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}};
         const ee_reg ee_zero = {{0}};
+#ifdef PC_ILP32
         ee_reg op0 = {{0}};
         op0.sd[0] = (int32_t)(uintptr_t)(vu1ScessorBuf);
+#else
+        char* op0 = (char*)(vu1ScessorBuf);   /* 64-bit: the address register as a host pointer */
+#endif
         char* const op1 = (char*)(&count);
         R8.sd[0] = EE_LWP(op1);
         R9.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(80));
@@ -72,14 +76,24 @@ void DrawScissorPolygonOpaque2(int count, unsigned long ulType)
         vu_upper(U_MUL, 12, 9, 9, 17, BC_NONE);
         vu_upper(U_ADD, 2, 10, 0, 0, BC_W);
         R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(-1));
+#ifdef PC_ILP32
         op0.sd[0] = (int32_t)(op0.w[0] + (uint32_t)((sizeof(VU1_PRIM_BUF))));
+#else
+        op0 += sizeof(VU1_PRIM_BUF);
+#endif
         vu_upper(U_MUL, 2, 4, 23, 0, BC_Q);
         vu_upper(U_MUL, 14, 10, 10, 0, BC_Q);
         vu_upper(U_MUL, 12, 9, 9, 4, BC_Z);
         vu_upper(U_ADD, 12, 9, 9, 16, BC_NONE);
+#ifdef PC_ILP32
         vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(-48))), 10);
         vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(-32))), 11);
         vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(-16))), 9);
+#else
+        vu_store_vf(op0 - 48, 10);
+        vu_store_vf(op0 - 32, 11);
+        vu_store_vf(op0 - 16, 9);
+#endif
         if (R8.sd[0] != 0) goto l_002D3B2C;
     }
 #endif

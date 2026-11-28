@@ -2454,7 +2454,7 @@ CHUNK_HEAD* njCnkCsUvh(CHUNK_HEAD* pCnk)
                     .set reorder
                     " : : "r"(pS), "r"(uspCnk), "m"(pNaCnkVerBufTop), "r"(usMax), "r"(usColorCalc) : "t0", "t1", "t2", "memory"
                     );
-#else
+#elif defined(PC_ILP32)
                     { /* asm2c */
                         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}};
                         int ee_cond;
@@ -2510,6 +2510,57 @@ CHUNK_HEAD* njCnkCsUvh(CHUNK_HEAD* pCnk)
                         EE_SW((op0.w[0] + (uint32_t)(offsetof(VU1_STRIP_BUF, fPad1))), op4.d[0]);
                         ee_cond = (op3.sd[0] != 0);
                         R11.sd[0] = (int32_t)(R11.w[0] + (uint32_t)(64));
+                        if (ee_cond) goto l_002D2B38;
+                    }
+#else
+                    { /* asm2c, 64-bit: the address registers (R10..R12, the operands) as host pointers */
+                        ee_reg R8 = {{0}}, R9 = {{0}};
+                        int ee_cond;
+                        const ee_reg ee_zero = {{0}};
+                        ee_reg op3 = {{0}};
+                        ee_reg op4 = {{0}};
+                        char* R10;
+                        char* R11 = (char*)(pS);
+                        const char* R12 = (const char*)(uspCnk);
+                        op3.sd[0] = (int32_t)(uintptr_t)(usMax);
+                        op4.sd[0] = (int32_t)(uintptr_t)(usColorCalc);
+                        op3.d[0] = op3.d[0] & (uint64_t)(uint16_t)(65535);
+                        memcpy(&R8.d[0], R12, 8);   /* (ldl/ldr: 8 bytes, unaligned) */
+                        R12 += 6;
+                        R9.d[0] = R8.d[0] & (uint64_t)(uint16_t)(65535);
+                        R8.d[0] = R8.d[0] >> 16;
+                        R9.sd[0] = (int32_t)(R9.w[0] << 6);
+                        R10 = (char*)(pNaCnkVerBufTop) + R9.w[0];
+                    l_002D2B38:;
+                        vu_load_vf(4, R10 + 0);
+                        vu_load_vf(5, R10 + 16);
+                        vu_load_vf(6, R10 + 32);
+                        vu_load_vf(7, R10 + 48);
+                        ee_pextlh(&R8, &ee_zero, &R8);
+                        vu_load_vf(4, &R8);
+                        vu_upper(U_ITOF0, 12, 4, 4, 0, BC_NONE);
+                        vu_move(2, 4, 7);
+                        vu_upper(U_MUL, 12, 4, 4, 8, BC_Y);
+                        vu_move(1, 5, 7);
+                        vu_upper(U_MULA, 2, 0, 7, 8, BC_X);
+                        vu_upper(U_MADD, 2, 7, 8, 0, BC_W);
+                        memcpy(&R8.d[0], R12, 8);
+                        R12 += 6;
+                        vu_upper(U_MAX, 2, 7, 7, 0, BC_NONE);
+                        R9.d[0] = R8.d[0] & (uint64_t)(uint16_t)(65535);
+                        R8.d[0] = R8.d[0] >> 16;
+                        R9.sd[0] = (int32_t)(R9.w[0] << 6);
+                        R10 = (char*)(pNaCnkVerBufTop) + R9.w[0];
+                        vu_upper(U_MINI, 2, 7, 7, 8, BC_W);
+                        vu_move(1, 7, 6);
+                        op3.sd[0] = (int32_t)(op3.w[0] + (uint32_t)(-1));
+                        vu_store_vf(R11 + 0, 4);
+                        vu_store_vf(R11 + 16, 5);
+                        vu_store_vf(R11 + 32, 6);
+                        vu_store_vf(R11 + 48, 7);
+                        EE_SWP((char*)(pS) + offsetof(VU1_STRIP_BUF, fPad1), op4.d[0]);
+                        ee_cond = (op3.sd[0] != 0);
+                        R11 += 64;
                         if (ee_cond) goto l_002D2B38;
                     }
 #endif
@@ -2991,7 +3042,7 @@ CHUNK_HEAD* njCnkCsUvn(CHUNK_HEAD* pCnk)
                     .set reorder
                     " : : "r"(pS), "r"(uspCnk), "m"(pNaCnkVerBufTop), "r"(usMax), "r"(usColorCalc) : "t0", "t1", "t2", "memory"
                     );
-#else
+#elif defined(PC_ILP32)
                     { /* asm2c */
                         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}};
                         int ee_cond;
@@ -3047,6 +3098,57 @@ CHUNK_HEAD* njCnkCsUvn(CHUNK_HEAD* pCnk)
                         EE_SW((op0.w[0] + (uint32_t)(offsetof(VU1_STRIP_BUF, fPad1))), op4.d[0]);
                         ee_cond = (op3.sd[0] != 0);
                         R11.sd[0] = (int32_t)(R11.w[0] + (uint32_t)(64));
+                        if (ee_cond) goto l_002D2B38;
+                    }
+#else
+                    { /* asm2c, 64-bit: the address registers (R10..R12, the operands) as host pointers */
+                        ee_reg R8 = {{0}}, R9 = {{0}};
+                        int ee_cond;
+                        const ee_reg ee_zero = {{0}};
+                        ee_reg op3 = {{0}};
+                        ee_reg op4 = {{0}};
+                        char* R10;
+                        char* R11 = (char*)(pS);
+                        const char* R12 = (const char*)(uspCnk);
+                        op3.sd[0] = (int32_t)(uintptr_t)(usMax);
+                        op4.sd[0] = (int32_t)(uintptr_t)(usColorCalc);
+                        op3.d[0] = op3.d[0] & (uint64_t)(uint16_t)(65535);
+                        memcpy(&R8.d[0], R12, 8);   /* (ldl/ldr: 8 bytes, unaligned) */
+                        R12 += 6;
+                        R9.d[0] = R8.d[0] & (uint64_t)(uint16_t)(65535);
+                        R8.d[0] = R8.d[0] >> 16;
+                        R9.sd[0] = (int32_t)(R9.w[0] << 6);
+                        R10 = (char*)(pNaCnkVerBufTop) + R9.w[0];
+                    l_002D2B38:;
+                        vu_load_vf(4, R10 + 0);
+                        vu_load_vf(5, R10 + 16);
+                        vu_load_vf(6, R10 + 32);
+                        vu_load_vf(7, R10 + 48);
+                        ee_pextlh(&R8, &ee_zero, &R8);
+                        vu_load_vf(4, &R8);
+                        vu_upper(U_ITOF0, 12, 4, 4, 0, BC_NONE);
+                        vu_move(2, 4, 7);
+                        vu_upper(U_MUL, 12, 4, 4, 8, BC_Y);
+                        vu_move(1, 5, 7);
+                        vu_upper(U_MULA, 2, 0, 7, 8, BC_X);
+                        vu_upper(U_MADD, 2, 7, 8, 0, BC_W);
+                        memcpy(&R8.d[0], R12, 8);
+                        R12 += 6;
+                        vu_upper(U_MAX, 2, 7, 7, 0, BC_NONE);
+                        R9.d[0] = R8.d[0] & (uint64_t)(uint16_t)(65535);
+                        R8.d[0] = R8.d[0] >> 16;
+                        R9.sd[0] = (int32_t)(R9.w[0] << 6);
+                        R10 = (char*)(pNaCnkVerBufTop) + R9.w[0];
+                        vu_upper(U_MINI, 2, 7, 7, 8, BC_W);
+                        vu_move(1, 7, 6);
+                        op3.sd[0] = (int32_t)(op3.w[0] + (uint32_t)(-1));
+                        vu_store_vf(R11 + 0, 4);
+                        vu_store_vf(R11 + 16, 5);
+                        vu_store_vf(R11 + 32, 6);
+                        vu_store_vf(R11 + 48, 7);
+                        EE_SWP((char*)(pS) + offsetof(VU1_STRIP_BUF, fPad1), op4.d[0]);
+                        ee_cond = (op3.sd[0] != 0);
+                        R11 += 64;
                         if (ee_cond) goto l_002D2B38;
                     }
 #endif
