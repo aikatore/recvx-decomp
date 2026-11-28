@@ -15,7 +15,11 @@
 // 100% matching! 
 void PlyPchInit(BH_PWORK* ewP)
 {
+#ifdef TARGET_PC
+    ewP->exp2 = bhGetFreeMemory(sizeof(PP_WORK) + 4, 32);   /* (1712 on the PS2) */
+#else
     ewP->exp2 = bhGetFreeMemory(1712, 32);
+#endif
 }
 
 // 100% matching!

@@ -45,7 +45,11 @@ unsigned int InitGdSystem()
     unsigned int i;
     int GdErrorCode;
 
-    pDirWork = syMalloc(5484); 
+#ifdef TARGET_PC
+    pDirWork = syMalloc(gdFsGetWorkSize(14));   /* 5484 on the PS2 (its handles hold pointers) */
+#else
+    pDirWork = syMalloc(5484);
+#endif 
     pDirTbl = syMalloc((MaxDirectoryEntry * 44) + 16);
 
     RequestReadFlag = 0; 

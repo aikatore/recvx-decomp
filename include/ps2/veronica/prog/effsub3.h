@@ -29,7 +29,11 @@ typedef struct OR_WORK
     char free3[24];      // offset 0x70, size 0x18
     unsigned int stflg;  // offset 0x88, size 0x4
     unsigned int Dummy;  // offset 0x8C, size 0x4
+#ifdef TARGET_PC
+    char free4[offsetof(O_WRK, func) - 0x90];   /* 1092 on the PS2: func (bhDrawEffect calls it as an O_WRK's) at O_WRK's */
+#else
     char free4[1092];    // offset 0x90, size 0x444
+#endif
     void (*func)(void*); // offset 0x4D4, size 0x4
     int idx;             // offset 0x4D8, size 0x4
     int Dummy2;          // offset 0x4DC, size 0x4

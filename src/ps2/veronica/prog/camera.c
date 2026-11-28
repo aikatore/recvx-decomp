@@ -5,7 +5,11 @@
 
 // 100% matching!
 void bhInitCamera() {
+#ifdef TARGET_PC
+    npSetMemory((unsigned char*)&cam, sizeof(cam), 0);   /* (0x4AC on the PS2) */
+#else
     npSetMemory((unsigned char*)&cam, 0x4AC, 0);
+#endif
     cam.flg = 0;
     cam.ln = 0x100;
     cam.pers = 0x2000;

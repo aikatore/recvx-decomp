@@ -2229,7 +2229,11 @@ static int FsubGaugeDraw(FG_WORK* fgP)
 static void MapTagInit(int tag_num)
 {
     mwP->tag_num = 0;
+#ifdef TARGET_PC
+    mwP->tag_wrkP = (tag_wrk_typ*)bhGetFreeMemory(tag_num * sizeof(tag_wrk_typ), sizeof(void*));   /* 32, 4 on the PS2 */
+#else
     mwP->tag_wrkP = (tag_wrk_typ*)bhGetFreeMemory(tag_num * 32, 4);
+#endif
 }
 
 // 100% matching!
@@ -2836,7 +2840,11 @@ static void MapCncInit(int map_num, int flr_num)
     
     map_num *= flr_num;
     
+#ifdef TARGET_PC
+    mwP->cnc_wrkP = (cnc_wrk_typ*)bhGetFreeMemory(map_num * sizeof(cnc_wrk_typ), sizeof(void*));   /* 28, 4 on the PS2 */
+#else
     mwP->cnc_wrkP = (cnc_wrk_typ*)bhGetFreeMemory(map_num * 28, 4);
+#endif
     
     for (map_no = 0; map_no < map_num; map_no++)
     {

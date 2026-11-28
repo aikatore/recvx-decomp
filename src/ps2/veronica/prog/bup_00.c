@@ -57,7 +57,11 @@ void ControlTypewriter()
 // 100% matching! 
 void TypewriterKeepMemory()
 {
+#ifdef TARGET_PC
+    sys->typ_exp = bhGetFreeMemory(sizeof(TYP_WORK), 32);   /* (800 on the PS2) */
+#else
     sys->typ_exp = bhGetFreeMemory(800, 32);
+#endif
 }
 
 // 100% matching! 

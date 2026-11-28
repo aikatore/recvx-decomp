@@ -4697,7 +4697,7 @@ void bhEne01_Brain00(BH_PWORK* epw)
     {
         if (EXP0_I(0x40) & 0x400)
         {
-            if ((EXP0_F(0x54) < 50.0f) && (EXP0_I(0x70) == 0) && (epw->flr_no == plp->flr_no))
+            if ((EXP0_F(0x54) < 50.0f) && (PC_SLOT(intptr_t, epw->exp0, 0x70) == 0) && (epw->flr_no == plp->flr_no))
             {
                 EXP0_F(0x58) = plp->px;
                 EXP0_F(0x60) = plp->pz;
@@ -4791,7 +4791,7 @@ int bhEne01_ActionModeCheck(BH_PWORK *epw)
         return 1;
     }
 
-    if (EXP0_I(0x70) != 0)
+    if (PC_SLOT(intptr_t, epw->exp0, 0x70) != 0)
         return 0;
 
     if (plp->mode0 == 6 && plp->hp < 0)
@@ -5304,7 +5304,7 @@ void bhEne01_MV02(BH_PWORK* epw)
         {
             if (EXP0_I(0x94) == 0)
             {
-                if (((((EXP0_I(0x44) & 2) && (EXP0_F(0x54) <= 25.0f)) || (((EXP0_I(0x44) & 2) == 0) && (EXP0_F(0x54) <= 20.0f))) && (epw->flr_no == plp->flr_no) && (EXP0_I(0x70) == 0) && (ikou3(epw, (NJS_POINT3*)&plp->px, 16384) == 0)) || (epw->type == 5))
+                if (((((EXP0_I(0x44) & 2) && (EXP0_F(0x54) <= 25.0f)) || (((EXP0_I(0x44) & 2) == 0) && (EXP0_F(0x54) <= 20.0f))) && (epw->flr_no == plp->flr_no) && (PC_SLOT(intptr_t, epw->exp0, 0x70) == 0) && (ikou3(epw, (NJS_POINT3*)&plp->px, 16384) == 0)) || (epw->type == 5))
                 {
                     bhEne01_SePlay(epw, (NJS_POINT3*)&epw->px, 16847639);
                     if (epw->type == 5)

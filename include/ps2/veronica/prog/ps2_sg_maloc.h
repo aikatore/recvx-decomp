@@ -12,7 +12,11 @@ struct HM
     unsigned int Total_size;  // offset 0x4, size 0x4
     unsigned int dummy;       // offset 0x8, size 0x4
 	HM* pNext_work;           // offset 0xC, size 0x4
+#ifdef PC_ILP32
 	unsigned int dummy64[12]; // offset 0x10, size 0x30
+#else
+	unsigned int dummy64[10]; /* 64-bit: the block head stays 64 bytes (the data's alignment) */
+#endif
 };
 
 void syFree(void* ap);

@@ -53,6 +53,7 @@ void bhInitEffect()
     unsigned char* refadr; // unused
     
     npSetMemoryL((unsigned int*)eff, sizeof(eff) / 4, 0);
+    pc_slot_clear(eff, sizeof(eff));   /* (the PC_SLOT cells in the works: effect 304's ct0..ct2) */
     
     sys->bl_ct = sys->yk_ct = sys->ef_ct = 0;
     
@@ -156,6 +157,7 @@ void bhSetFontTexture(void* datp)
 void bhClearEffect()
 {
     npSetMemoryL((unsigned int*)eff, sizeof(eff) / 4, 0);
+    pc_slot_clear(eff, sizeof(eff));   /* (the PC_SLOT cells in the works: effect 304's ct0..ct2) */
 }
 
 // 100% matching! 
@@ -283,6 +285,7 @@ O_WRK* bhSetExtraEffectWork()
         if (!(op->flg & 0x3)) 
         {
             npSetMemoryL(&op->flg, sizeof(O_WRK) / 4, 0);
+            pc_slot_clear(op, sizeof(O_WRK));
             
             op->flg = 2;
             
@@ -343,6 +346,7 @@ int bhSetEffect(int effno, POINT* pnt, unsigned char* lkp, int lkono)
         if (!(opp->flg & 0x3))
         {
             npSetMemoryL(&opp->flg, sizeof(O_WRK) / 4, 0);
+            pc_slot_clear(opp, sizeof(O_WRK));
             
             opp->flg = 1;
             
@@ -456,6 +460,7 @@ int bhSetEffectTb(EF_WORK* efp, NJS_POINT3* off, unsigned char* lkp, int lkono)
         if (!(opp->flg & 0x3))
         {
             npSetMemoryL(&opp->flg, sizeof(O_WRK) / 4, 0);
+            pc_slot_clear(opp, sizeof(O_WRK));
             
             opp->flg = efp->flg;
             
@@ -572,6 +577,7 @@ int bhSetEffectEvt(int effno, POINT* pnt, unsigned short type, int ax, int ay)
         if (!(opp->flg & 0x3))
         {
             npSetMemoryL(&opp->flg, sizeof(O_WRK) / 4, 0);
+            pc_slot_clear(opp, sizeof(O_WRK));
             
             opp->flg = 1;
             
@@ -669,6 +675,7 @@ int bhSetShadow(char* jtb, unsigned char* lkp, int lkono, float sx, float sy, fl
         if (!(opp->flg & 0x3)) 
         {
             npSetMemoryL(&opp->flg, sizeof(O_WRK) / 4, 0);
+            pc_slot_clear(opp, sizeof(O_WRK));
             
             opp->flg = 0x240001;
             
