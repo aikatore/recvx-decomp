@@ -870,12 +870,12 @@ void bhEne04_CollCheckWall(BH_PWORK* epw)
     	ps.x = plp->px;
     	ps.y = plp->py;
     	ps.z = plp->pz;
-    	EXP0_I(0x44) = (int)bhCollisionCheckLine((NJS_POINT3*)&epw->px, &ps);
+    	PC_SLOT(intptr_t, epw->exp0, 0x44) = (intptr_t)bhCollisionCheckLine((NJS_POINT3*)&epw->px, &ps);
     
     	EXP0_US(0x6) = (EXP0_US(0x6) << 1) & 0xE;
     
     	hp = bhCheckWallType((NJS_POINT3*)&epw->px, epw->flg, epw->ar, epw->ah);
-    	EXP0_I(0x3C) = (int)hp;
+    	PC_SLOT(intptr_t, epw->exp0, 0x3C) = (intptr_t)hp;
     	if (hp != 0)
     	{
     		EXP0_US(0x6) |= 1;
@@ -895,7 +895,7 @@ void bhEne04_CollCheckWall(BH_PWORK* epw)
     		hp = bhEne_CollisionCheckWall2(epw, &ps, &ops, &pd, 2.5f, epw->ah);
     		if (hp != 0)
     		{
-    			EXP0_I(0x3C) = (int)hp;
+    			PC_SLOT(intptr_t, epw->exp0, 0x3C) = (intptr_t)hp;
     		}
     
     		epw->px += pd.x;
@@ -985,6 +985,7 @@ void bhEne04_Init(BH_PWORK* epw)
         {
             *addr++ = 0;
         }
+        pc_slot_clear(epw->exp0, 88);
     }
 
     EXP0_I(0x10) |= 0x21;
@@ -1379,15 +1380,15 @@ void bhEne04_EneSearch(BH_PWORK* epw)
     {
         if (bhSearchPlayer(epw, 18204) != -1)
         {
-            if ((unsigned char*)EXP0_I(0x44) == NULL)
+            if ((unsigned char*)PC_SLOT(intptr_t, epw->exp0, 0x44) == NULL)
             {
                 EXP0_UC(0) |= 0x20;
             }
             else
             {
-                if (*(unsigned char*)(EXP0_I(0x44) + 1) == 1 || 
-                    *(unsigned char*)(EXP0_I(0x44) + 1) == 3 || 
-                    *(unsigned char*)(EXP0_I(0x44) + 1) == 5) 
+                if (*(unsigned char*)(PC_SLOT(intptr_t, epw->exp0, 0x44) + 1) == 1 || 
+                    *(unsigned char*)(PC_SLOT(intptr_t, epw->exp0, 0x44) + 1) == 3 || 
+                    *(unsigned char*)(PC_SLOT(intptr_t, epw->exp0, 0x44) + 1) == 5) 
                 {
                     EXP0_UC(0) |= 0x20;
                 }
@@ -1427,7 +1428,7 @@ void bhEne04_Brain(BH_PWORK* epw)
     {
         if (EXP0_UC(0) & 0x40)
         {
-            if ((EXP0_F(0x20) < 50.0f) && (EXP0_I(0x44) == 0) && (epw->flr_no == plp->flr_no))
+            if ((EXP0_F(0x20) < 50.0f) && (PC_SLOT(intptr_t, epw->exp0, 0x44) == 0) && (epw->flr_no == plp->flr_no))
             {
                 EXP0_F(0x24) = plp->px;
                 EXP0_F(0x2C) = plp->pz;
@@ -1743,7 +1744,7 @@ void bhEne04_MV01(BH_PWORK* epw)
 
         bhAddSpeed(epw, 0);
 
-        if (EXP0_I(0x3C) != 0 || epw->ct0 == 0)
+        if (PC_SLOT(intptr_t, epw->exp0, 0x3C) != 0 || epw->ct0 == 0)
         {
             hit = bhEne_CheckSideWall(epw, 10.0f, 0);
             
@@ -1836,7 +1837,7 @@ void bhEne04_MV02(BH_PWORK* epw)
             else
             {
 
-                if (EXP0_I(0x3C))
+                if (PC_SLOT(intptr_t, epw->exp0, 0x3C))
                 {
                     epw->wax = (!(EXP0_I(0x10) & 0x800) ? 64 : 0) + ikou3(epw, (NJS_POINT3*)&EXP0_UC(0x24), epw->way);
                     EXP0_I(0x10) &= ~0x800;
@@ -1868,7 +1869,7 @@ void bhEne04_MV02(BH_PWORK* epw)
             } 
                         
             ang = ikou3(epw, (NJS_POINT3*)&EXP0_UC(0x24), 8192);
-            if (((ang != 0) && !(EXP0_F(0x20) < 20.0f) && (EXP0_I(0x3C) != 0)) || ((EXP0_I(0x44) != 0) && (EXP0_I(0x3C) != 0)))
+            if (((ang != 0) && !(EXP0_F(0x20) < 20.0f) && (PC_SLOT(intptr_t, epw->exp0, 0x3C) != 0)) || ((PC_SLOT(intptr_t, epw->exp0, 0x44) != 0) && (PC_SLOT(intptr_t, epw->exp0, 0x3C) != 0)))
             {
                 epw->ct0 += 2;
                 if (20 < epw->ct0)
@@ -2001,7 +2002,7 @@ void bhEne04_MV03(BH_PWORK* epw)
         {
             epw->ct0--;
         }
-        else if (EXP0_I(0x3C) == 0)
+        else if (PC_SLOT(intptr_t, epw->exp0, 0x3C) == 0)
         {
             epw->mode1 = 1;
             epw->mode2 = 2;
@@ -2015,7 +2016,7 @@ void bhEne04_MV03(BH_PWORK* epw)
         epw->ay += epw->way;
         bhAddSpeed(epw, 0);
         
-        if (EXP0_I(0x3C) == 0)
+        if (PC_SLOT(intptr_t, epw->exp0, 0x3C) == 0)
         {
             epw->mode1 = 1;
             epw->mode2 = 2;
@@ -2169,7 +2170,7 @@ void bhEne04_MV06(BH_PWORK* epw)
         break;
     case 2:
         bhAddSpeed(epw, 0);
-        if ((--epw->ct0 == 0) || (EXP0_I(0x3C) != 0))
+        if ((--epw->ct0 == 0) || (PC_SLOT(intptr_t, epw->exp0, 0x3C) != 0))
         {
             epw->way = ikou3(epw, (NJS_POINT3*)&plp->px, 256 - ((rand() % 7) * 16));
             epw->ct0 = 2;
@@ -2711,23 +2712,23 @@ void bhEne04_MV11(BH_PWORK* epw)
     switch (epw->mode3)
     {
     case 0:
-        if (*(unsigned char*)((char*)EXP0_I(0x40) + 0x20) == 0)
+        if (*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x40) + 0x20) == 0)
         {
             EXP0_UC(0x5) = 0;
-            epw->yn = epw->py + (*(unsigned char*)((char*)EXP0_I(0x40) + 0x22) * 2);
+            epw->yn = epw->py + (*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x40) + 0x22) * 2);
             EXP0_I(0x10) |= 0x10000;
         } 
         else
         {
-            EXP0_C(0x5) = *(unsigned char*)((char*)EXP0_I(0x40) + 0x22);
-            epw->yn = epw->py - (*(unsigned char*)((char*)EXP0_I(0x40) + 0x22) * 2);
+            EXP0_C(0x5) = *(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x40) + 0x22);
+            epw->yn = epw->py - (*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x40) + 0x22) * 2);
             EXP0_I(0x10) &= ~0x10000;
         }
         
         EXP0_C(0x4) = epw->flr_no;
         EXP0_I(0x10) |= 0x10;
         
-        epw->axp = kaidan_ang[*(unsigned char*)((char*)EXP0_I(0x40) + 0x21)];
+        epw->axp = kaidan_ang[*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x40) + 0x21)];
         epw->ayp = (epw->axp - epw->ay) & 0xFFFF;
         if (epw->ayp > 32768)
         {
@@ -2845,7 +2846,7 @@ int bhEne04_Escape(BH_PWORK* epw, int res, int r) {
         EXP0_I(0x48)++;
 
     case 1:
-        if (EXP0_I(0x3C) != 0)
+        if (PC_SLOT(intptr_t, epw->exp0, 0x3C) != 0)
         {
             EXP0_I(0x48)++;
             d_tmp = epw->wax;
@@ -3264,7 +3265,7 @@ void bhEne04_DG01(BH_PWORK* epw)
         EXP0_I(0x10) &= ~0x20;
         
         epw->flg2 |= 1;
-        epw->ay = kaidan_ang[*(unsigned char*)((char*)EXP0_I(0x40) + 0x21)];
+        epw->ay = kaidan_ang[*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x40) + 0x21)];
         epw->py = 3.8f + epw->mlwP->owP->mtx[13];
         
         if (EXP0_I(0x10) & 0x10000)
@@ -3939,14 +3940,14 @@ int bhEne04_KaidanCheck(BH_PWORK* epw)
         {
             if (plp->flr_no > epw->flr_no)
             {
-                EXP0_I(0x40) = (int)hp;
+                PC_SLOT(intptr_t, epw->exp0, 0x40) = (intptr_t)hp;
                 bhSetUseKaidanFlag(epw, hp, idx);
                 return 1;
             }
         } 
         else if (plp->flr_no < epw->flr_no)
         {
-            EXP0_I(0x40) = (int)hp;
+            PC_SLOT(intptr_t, epw->exp0, 0x40) = (intptr_t)hp;
             bhSetUseKaidanFlag(epw, hp, idx);
             return 1;
         }

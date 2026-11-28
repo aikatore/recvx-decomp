@@ -322,12 +322,12 @@ void bhEne01_NG03B(BH_PWORK* epw)
             {
                 bhEne01_CutHead(epp, 0);
                 
-                sepw = *(BH_PWORK**)&epp->exp0[16];
+                sepw = PC_SLOT(BH_PWORK*, epp->exp0, 16);
             
                 if (sepw != NULL)
                 {
-                    *(unsigned int**)&sepw->exp0[0] = &epp->mlwP->objP[11].evalflags;
-                    *(unsigned int**)&sepw->exp0[4] = &epp->mlwP->owP[11].flg;
+                    PC_SLOT(unsigned int*, sepw->exp0, 0) = &epp->mlwP->objP[11].evalflags;
+                    PC_SLOT(unsigned int*, sepw->exp0, 4) = &epp->mlwP->owP[11].flg;
             
                     sepw->ay = (epw->ay + 32768) & 0xFFFF;
                     

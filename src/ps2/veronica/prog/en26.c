@@ -1543,7 +1543,7 @@ void bhEne26_CollCheckWall(BH_PWORK* epw)
     ps.y = plp->py;
     ps.z = plp->pz;
     
-    *(ATR_WORK **)(epw->exp0 + 0x70) = bhCollisionCheckLine((NJS_VECTOR*)&epw->px, &ps);
+    PC_SLOT(ATR_WORK*, epw->exp0, 0x70) = bhCollisionCheckLine((NJS_VECTOR*)&epw->px, &ps);
 
     t = EXP0_I(0x40) & 0xF;
     
@@ -1910,7 +1910,7 @@ void bhEne26_MVType(BH_PWORK* epw)
         bhEne26_Brain00(epw);
     }
     
-    if (EXP0_I(0x70) == 0)
+    if (PC_SLOT(intptr_t, epw->exp0, 0x70) == 0)
     {
         bhEne26_ActionModeCheck(epw);
     }
@@ -1982,7 +1982,7 @@ void bhEne26_Brain00(BH_PWORK* epw)
     bhEne26_EneSearch(epw);
     if (EXP0_I(0x40) & 0x400)
     {
-        if ((EXP0_F(0x54) < 50.0f) && (EXP0_I(0x70) == 0) && (epw->flr_no == plp->flr_no))
+        if ((EXP0_F(0x54) < 50.0f) && (PC_SLOT(intptr_t, epw->exp0, 0x70) == 0) && (epw->flr_no == plp->flr_no))
         {
             EXP0_F(0x58) = plp->px;
             EXP0_F(0x60) = plp->pz;

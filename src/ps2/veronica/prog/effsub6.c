@@ -46,9 +46,9 @@ void bhEff085(O_WRK* op)
                 
                 tnp2 = (NJS_TEXNAME*)&enep->mlwP->texP->textures[3];
                 
-                op->exp0 = (unsigned char*)tnp2->texaddr; 
+                op->exp0 = (unsigned char*)PC_SLOT(NJS_TEXMEMLIST*, &tnp2->texaddr, 0); 
                 
-                tnp2->texaddr = tnp->texaddr;
+                PC_SLOT(NJS_TEXMEMLIST*, &tnp2->texaddr, 0) = PC_SLOT(NJS_TEXMEMLIST*, &tnp->texaddr, 0);
             }
             
             op->mode1 = 0;
@@ -61,7 +61,7 @@ void bhEff085(O_WRK* op)
             {
                 enep2 = &ene[effp->lkno];
                 
-                enep2->mlwP->texP->textures[3].texaddr = (int)op->exp0;
+                PC_SLOT(NJS_TEXMEMLIST*, &enep2->mlwP->texP->textures[3].texaddr, 0) = (NJS_TEXMEMLIST*)op->exp0;
             }
             
             op->mode1 = 0;

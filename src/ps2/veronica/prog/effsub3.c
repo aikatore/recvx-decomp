@@ -1698,9 +1698,9 @@ O_WRK* rySetShadow(BH_PWORK* ewP, int obj0, int obj1, int obj2, float off_a, flo
         
         owP = ewP->mlwP->owP;
         
-        oP->ct0 = (int)&owP[obj0].mtx[12]; // this doesn't look too healthy
-        oP->ct1 = (int)&owP[obj1].mtx[12];
-        oP->ct2 = (int)&owP[obj2].mtx[12];
+        PC_SLOT(NJS_POINT3*, &oP->ct0, 0) = (NJS_POINT3*)&owP[obj0].mtx[12]; // this doesn't look too healthy
+        PC_SLOT(NJS_POINT3*, &oP->ct1, 0) = (NJS_POINT3*)&owP[obj1].mtx[12];
+        PC_SLOT(NJS_POINT3*, &oP->ct2, 0) = (NJS_POINT3*)&owP[obj2].mtx[12];
     }
     
     return oP;
@@ -1721,14 +1721,23 @@ void bhEff304(O_WRK* oP)
     NJS_POINT3 dlt; 
     BH_PWORK* ewP;   
 
+#ifdef PC_ILP32   /* (the same reads as PC_SLOT; this spelling keeps the i686 code as it was) */
     p0P = (NJS_POINT3*)oP->ct0;
     p1P = (NJS_POINT3*)oP->ct1;
+#else
+    p0P = PC_SLOT(NJS_POINT3*, &oP->ct0, 0);
+    p1P = PC_SLOT(NJS_POINT3*, &oP->ct1, 0);
+#endif
     
     pp.x = (p0P->x + p1P->x) * 0.5f;
     pp.y = (p0P->y + p1P->y) * 0.5f;
     pp.z = (p0P->z + p1P->z) * 0.5f;
     
+#ifdef PC_ILP32
     p2P = (NJS_POINT3*)oP->ct2;
+#else
+    p2P = PC_SLOT(NJS_POINT3*, &oP->ct2, 0);
+#endif
 
     ra =   p1P->x - p0P->x;
     ra *=  p1P->x - p0P->x;

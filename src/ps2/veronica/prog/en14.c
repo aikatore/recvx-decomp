@@ -210,12 +210,12 @@ void bhEne14(BH_PWORK* epw)
         bhEne14_PlayerControl(epw);
     }
     
-    *(O_WRK **)(epw->exp0 + 0x244) = NULL;
+    PC_SLOT(O_WRK*, epw->exp0, 0x244) = NULL;
     for (i = 0, op = eff; i < 512; i++, op++)
     {
         if ((op->flg & 1) && !(op->stflg & 0x1000000) && (op->id == 130) && (op->type == 4))
         {
-            *(O_WRK **)(epw->exp0 + 0x244) = op;
+            PC_SLOT(O_WRK*, epw->exp0, 0x244) = op;
             break;
         }
     }
@@ -654,14 +654,14 @@ void bhEne14_MV04(BH_PWORK* epw)
         
         if ((epw->ct2 != 0) && (epw->hp > 300))
         {
-            if (*(int *)(epw->exp0 + 0x244) != 0)
+            if (PC_SLOT(intptr_t, epw->exp0, 0x244) != 0)
             {
-                ln.px = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x10);
-                ln.py = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x14);
-                ln.pz = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x18);
-                ln.vx = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x64);
-                ln.vy = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x68);
-                ln.vz = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x6C);
+                ln.px = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x10);
+                ln.py = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x14);
+                ln.pz = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x18);
+                ln.vx = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x64);
+                ln.vy = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x68);
+                ln.vz = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x6C);
                 
                 if (njDistanceP2L((NJS_POINT3*)&epw->xn, &ln, &cp) < 20.0f)
                 {
@@ -830,14 +830,14 @@ void bhEne14_MV11(BH_PWORK* epw)
             }
         }
 
-        if (*(int *)(epw->exp0 + 0x244) != 0)
+        if (PC_SLOT(intptr_t, epw->exp0, 0x244) != 0)
         {
-            ln.px = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x10);
-            ln.py = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x14);
-            ln.pz = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x18);
-            ln.vx = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x64);
-            ln.vy = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x68);
-            ln.vz = *(float *)(*(int *)(epw->exp0 + 0x244) + 0x6C);
+            ln.px = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x10);
+            ln.py = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x14);
+            ln.pz = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x18);
+            ln.vx = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x64);
+            ln.vy = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x68);
+            ln.vz = *(float *)(PC_SLOT(intptr_t, epw->exp0, 0x244) + 0x6C);
 
             if (njDistanceP2L((NJS_POINT3*)&epw->xn, &ln, &cp) < 20.0f)
                 epw->mode3 = 1;

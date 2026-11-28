@@ -370,13 +370,13 @@ void bhEne13B_MV01(BH_PWORK* epw)
 
                 ep = bhEne13_GetChild((BH_PWORK*)epw->lkwkp, &num);
 
-                for (j = 0; j < num; j++, ep++)
+                for (j = 0; j < num; j++, ep = (BH_PWORK**)((char*)ep + 4))   /* (4-byte slots: PC_SLOT) */
                 {
-                    if ((((*ep)->flg & 0x20)) && (bhEne_AttackHitCheck(*ep, (NJS_POINT3*)&owk->mtx[12], 4.0f)))
+                    if (((PC_SLOT(BH_PWORK*, ep, 0)->flg & 0x20)) && (bhEne_AttackHitCheck(PC_SLOT(BH_PWORK*, ep, 0), (NJS_POINT3*)&owk->mtx[12], 4.0f)))
                     {
-						(*ep)->flg |= 0x4;
+						PC_SLOT(BH_PWORK*, ep, 0)->flg |= 0x4;
 						
-						(*ep)->dam[0] = 100;
+						PC_SLOT(BH_PWORK*, ep, 0)->dam[0] = 100;
                     }
                 }
             }

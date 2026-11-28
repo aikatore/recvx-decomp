@@ -492,6 +492,9 @@ void bhEne23_Init(BH_PWORK* epw)
 
         for (i = 0; i < 2; i++)               
         {
+#ifndef PC_ILP32
+            epw2 = &PC_SLOT(BH_PWORK*, epw->exp0, 248 + 4 * i);   /* (64-bit: the slots' cells do not lie side by side) */
+#endif
             *epw2 = bhSetEnemy(&ene23_child, rom->ene_n);
 
             (*epw2)->type = 1;                 
@@ -539,7 +542,7 @@ void bhEne23_Init(BH_PWORK* epw)
     {
         if (((ep->flg & 0x1)) && (ep->id == 24))
         {
-            ((BH_PWORK**)epw->exp0)[32 + EXP0_I(268)] = ep;
+            PC_SLOT(BH_PWORK*, epw->exp0, 128 + 4 * EXP0_I(268)) = ep;
             
             EXP0_I(268)++;
 
@@ -596,7 +599,7 @@ void bhEne23_Init(BH_PWORK* epw)
     epw->pyb = epw->py;
     epw->pzb = epw->pz;
 
-    *(ATR_WORK**)&EXP0_I(96) = bhEne03_GetWall(epw);
+    PC_SLOT(ATR_WORK*, epw->exp0, 96) = bhEne03_GetWall(epw);
 
     epw->clp_jno[0] = 1;
     epw->clp_jno[1] = 10;
@@ -1420,7 +1423,7 @@ void bhEne23_MV05(BH_PWORK* epw)
             epw->flg |=  0x4000000;
             epw->flg &= ~0x400000;
 
-            *(ATR_WORK**)&EXP0_I(96) = bhEne03_GetWall(epw);
+            PC_SLOT(ATR_WORK*, epw->exp0, 96) = bhEne03_GetWall(epw);
             
             EXP0_F(108) = 20.0f;
         }
@@ -1456,7 +1459,7 @@ void bhEne23_MV06(BH_PWORK* epw)
         
         epw->mtn_add = 65536;
 
-        epw->ayp = (short)((((ATR_WORK*)EXP0_I(260))->prm1 & 0x3) * -16384);
+        epw->ayp = (short)((PC_SLOT(ATR_WORK*, epw->exp0, 260)->prm1 & 0x3) * -16384);
 
         epw->ct0 = 8;
 
@@ -1728,9 +1731,9 @@ void bhEne23_MV11(BH_PWORK* epw)
 
             epw->py += 1.0f;
 
-            *(ATR_WORK**)&EXP0_I(96) = bhEne03_GetWall(epw);
+            PC_SLOT(ATR_WORK*, epw->exp0, 96) = bhEne03_GetWall(epw);
             
-            epw->py = ((ATR_WORK*)EXP0_I(96))->py;
+            epw->py = PC_SLOT(ATR_WORK*, epw->exp0, 96)->py;
 
             epw->flg  |=  0x20;
             epw->flg  |=  0x4000000;
@@ -1789,7 +1792,7 @@ void bhEne23_MV12(BH_PWORK* epw)
 
     bhEne03_MakeMatrix(epw);
 
-    *(ATR_WORK**)&EXP0_I(96) = bhEne03_GetWall(epw);
+    PC_SLOT(ATR_WORK*, epw->exp0, 96) = bhEne03_GetWall(epw);
 
     epw->mode0 = 1;
     epw->mode1 = 1;
@@ -2217,7 +2220,7 @@ void bhEne23_DG06(BH_PWORK* epw)
 
         if ((epw->flg & 0x400000))
         {
-            EXP0_I(96) = EXP0_I(100);
+            PC_SLOT(ATR_WORK*, epw->exp0, 96) = PC_SLOT(ATR_WORK*, epw->exp0, 100);
         }
 
         epw->flg |=  0x30;
@@ -2687,7 +2690,7 @@ void bhEne23_DD01(BH_PWORK* epw)
 
         if ((epw->flg & 0x400000))
         {
-            EXP0_I(96) = EXP0_I(100);
+            PC_SLOT(ATR_WORK*, epw->exp0, 96) = PC_SLOT(ATR_WORK*, epw->exp0, 100);
         }
 
         epw->flg |=  0x30;
@@ -3118,7 +3121,7 @@ void bhEne23_CollisionWalls(BH_PWORK* epw)
         epw->py += body.y;
         epw->pz += body.z;
 
-        bhEne03_Collision2(epw, (ATR_WORK*)EXP0_I(96));
+        bhEne03_Collision2(epw, PC_SLOT(ATR_WORK*, epw->exp0, 96));
 
         epw->px -= body.x;
         epw->py -= body.y;
@@ -3140,7 +3143,7 @@ void bhEne23_CollisionWalls(BH_PWORK* epw)
         } 
         else 
         {
-            bhEne03_Collision2(epw, (ATR_WORK*)EXP0_I(96));
+            bhEne03_Collision2(epw, PC_SLOT(ATR_WORK*, epw->exp0, 96));
         }
     }
 
@@ -3175,7 +3178,7 @@ void bhEne23_CollisionLine(BH_PWORK* epw)
 		{
 			epw->flg |= 0x4000000;
 
-			*(ATR_WORK**)&EXP0_I(96) = bhEne03_GetWall(epw);
+			PC_SLOT(ATR_WORK*, epw->exp0, 96) = bhEne03_GetWall(epw);
 		}
     }
 }
@@ -3225,7 +3228,7 @@ int bhEne23_CheckClimbWall(BH_PWORK* epw, int flg)
 
     if (((hp != NULL) && (hp->prm0 == 23) && (hp->prm1 < 4)) && (ang == (short)((-(hp->prm1 & 0x3)) * 16384)))
     {
-        *(ATR_WORK**)&EXP0_I(260) = hp;
+        PC_SLOT(ATR_WORK*, epw->exp0, 260) = hp;
     
         epw->xn = epw->px;
         epw->yn = epw->py;
@@ -3274,7 +3277,7 @@ int bhEne23_CheckClimbWall(BH_PWORK* epw, int flg)
                 pos2.y = pos.y + 999.0f;
                 pos2.z = pos.z;
     
-                *(ATR_WORK**)&EXP0_I(100) = bhCollisionCheckLine(&pos, &pos2);
+                PC_SLOT(ATR_WORK*, epw->exp0, 100) = bhCollisionCheckLine(&pos, &pos2);
     
                 return root + 1;
             }
@@ -3518,9 +3521,9 @@ void bhEne23_LegBreak(BH_PWORK* epw)
         owk[1].flg |= 0x2;
         owk[2].flg |= 0x2;
 
-        ((BH_PWORK**)epw->exp0)[62 + i]->mode0 = 1;
-        ((BH_PWORK**)epw->exp0)[62 + i]->mode2 = 0;
-        ((BH_PWORK**)epw->exp0)[62 + i]->mode3 = 0;
+        PC_SLOT(BH_PWORK*, epw->exp0, 248 + 4 * i)->mode0 = 1;
+        PC_SLOT(BH_PWORK*, epw->exp0, 248 + 4 * i)->mode2 = 0;
+        PC_SLOT(BH_PWORK*, epw->exp0, 248 + 4 * i)->mode3 = 0;
 
         epw->mdflg |= 0x20;
 
@@ -3545,7 +3548,10 @@ void bhEne23_InitChild(BH_PWORK* epw)
 
     for (i = 0; i < EXP0_I(268); i++, epw2++)
     {
-        if (((((BH_PWORK**)epw->exp0)[32 + i]->flg & 0x1)) && (((BH_PWORK**)epw->exp0)[32 + i]->id == 24))
+#ifndef PC_ILP32
+        epw2 = &PC_SLOT(BH_PWORK*, epw->exp0, 128 + 4 * i);   /* (64-bit: the slots' cells do not lie side by side) */
+#endif
+        if (((PC_SLOT(BH_PWORK*, epw->exp0, 128 + 4 * i)->flg & 0x1)) && (PC_SLOT(BH_PWORK*, epw->exp0, 128 + 4 * i)->id == 24))
         {
             (*epw2)->mode0 = 1;
             (*epw2)->mode1 = 1;

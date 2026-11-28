@@ -663,11 +663,11 @@ void bhEne22_ChgDmgMode(BH_PWORK* epw)
     {
         if (EXP0_I(0x8) & 0x1000)
         {
-            if (((*(O_WRK**)(epw->exp0 + 0x4C))->flg != 0)
-                && ((*(O_WRK**)(epw->exp0 + 0x4C))->id == 353)
-                && ((BH_PWORK*)(*(O_WRK**)(epw->exp0 + 0x4C))->lkwkp == epw))
+            if ((PC_SLOT(O_WRK*, epw->exp0, 0x4C)->flg != 0)
+                && (PC_SLOT(O_WRK*, epw->exp0, 0x4C)->id == 353)
+                && ((BH_PWORK*)PC_SLOT(O_WRK*, epw->exp0, 0x4C)->lkwkp == epw))
             {
-                (*(O_WRK**)(epw->exp0 + 0x4C))->mode0 = 4;
+                PC_SLOT(O_WRK*, epw->exp0, 0x4C)->mode0 = 4;
             }
 
             if (EXP0_I(0x8) & 0x80000)
@@ -967,6 +967,7 @@ void bhEne22_Init(BH_PWORK* epw)
             *addr = 0;
             addr++;
         }
+        pc_slot_clear(epw->exp0, 0xB0);   /* (64-bit: its pointers' cells) */
     }
 
     EXP0_I(0x8) |= 0x41;
@@ -1721,11 +1722,11 @@ void bhEne22_MV04(BH_PWORK* epw)
                 epw->mode2 = 2;
                 epw->mode3 = 0;
 
-                if (((*(O_WRK**)(epw->exp0 + 0x4C))->flg != 0)
-                    && ((*(O_WRK**)(epw->exp0 + 0x4C))->id == 353)
-                    && ((BH_PWORK*)(*(O_WRK**)(epw->exp0 + 0x4C))->lkwkp == epw))
+                if ((PC_SLOT(O_WRK*, epw->exp0, 0x4C)->flg != 0)
+                    && (PC_SLOT(O_WRK*, epw->exp0, 0x4C)->id == 353)
+                    && ((BH_PWORK*)PC_SLOT(O_WRK*, epw->exp0, 0x4C)->lkwkp == epw))
                 {
-                    (*(O_WRK**)(epw->exp0 + 0x4C))->mode0 = 4;
+                    PC_SLOT(O_WRK*, epw->exp0, 0x4C)->mode0 = 4;
                 }
 
                 if (EXP0_I(0x8) & 0x80000)
@@ -2352,7 +2353,7 @@ void bhEne22_SparkEffect(BH_PWORK* epw, int frm)
         }
 
         EXP0_I(0x18) = 0;
-        *(O_WRK**)(epw->exp0 + 0x4C) = NULL;
+        PC_SLOT(O_WRK*, epw->exp0, 0x4C) = NULL;
     }
     else if ((frm >= 30) && (frm < 70))
     {
@@ -2416,7 +2417,7 @@ void bhEne22_SparkEffect(BH_PWORK* epw, int frm)
 
     if (frm == 11)
     {
-        *(O_WRK**)(epw->exp0 + 0x4C) = bhEne22_SetElectricLightEffect(epw);
+        PC_SLOT(O_WRK*, epw->exp0, 0x4C) = bhEne22_SetElectricLightEffect(epw);
         bhEne22_SetLight(epw, 4, &ps, 1);
         EXP0_I(0x8) |= 0x1000;
     }

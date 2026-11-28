@@ -280,7 +280,7 @@ void bhEne06_Init(BH_PWORK* epw)
 	int i;
 	BH_PWORK* ep_leader;
 	BH_PWORK* ep;
-	BH_PWORK** epw2;
+	unsigned char* epw2;   /* its 14 parts' pointers (4-byte slots) */
 	O_WORK* owk;
     
     // not present in DWARF
@@ -349,18 +349,18 @@ void bhEne06_Init(BH_PWORK* epw)
 			}
 		}
 
-		epw2 = (BH_PWORK**)(epw->exp0 + 0x34);
-		for (i = 0; i < 14; i++, epw2++)
+		epw2 = epw->exp0 + 0x34;
+		for (i = 0; i < 14; i++, epw2 += 4)
         {
 			ene_n = rom->ene_n;
-			*epw2 = bhSetEnemy((EGG_WORK*)&ene06_child, ene_n);
-			(*epw2)->lkwkp = (unsigned char*)epw;
-			(*epw2)->lkono = i;
-			(*epw2)->lox = 0.0f;
-			(*epw2)->loy = 0.0f;
-			(*epw2)->loz = 0.0f;
-			(*epw2)->mdflg |= 1;
-			(*epw2)->mtx = &epw->mlwP->owP[BrokenParts[i]].mtx;
+			PC_SLOT(BH_PWORK*, epw2, 0) = bhSetEnemy((EGG_WORK*)&ene06_child, ene_n);
+			PC_SLOT(BH_PWORK*, epw2, 0)->lkwkp = (unsigned char*)epw;
+			PC_SLOT(BH_PWORK*, epw2, 0)->lkono = i;
+			PC_SLOT(BH_PWORK*, epw2, 0)->lox = 0.0f;
+			PC_SLOT(BH_PWORK*, epw2, 0)->loy = 0.0f;
+			PC_SLOT(BH_PWORK*, epw2, 0)->loz = 0.0f;
+			PC_SLOT(BH_PWORK*, epw2, 0)->mdflg |= 1;
+			PC_SLOT(BH_PWORK*, epw2, 0)->mtx = &epw->mlwP->owP[BrokenParts[i]].mtx;
         }
 		bhEne_SetCallFunc((void (*)(BH_PWORK*))&bhEne06s, 31);
 	}
@@ -374,7 +374,7 @@ void bhEne06_Init(BH_PWORK* epw)
 		sdw = bhSetShadow(SdwTab, (unsigned char*)epw, 0, 5.0f, 4.0f, 4.0f);
 		eff[sdw].mdlver = 1;
 		epw->flg |= 0x800;
-		*(O_WRK **)((epw->exp0 + 0x84)) = &eff[sdw];
+		PC_SLOT(O_WRK*, epw->exp0, 0x84) = &eff[sdw];
 	}
 
 	epw->stflg &= ~8;
@@ -561,7 +561,7 @@ void bhEne06_MV01(BH_PWORK* epw)
 
         if (epw->ct2 != 0)
         {
-            ((BH_PWORK*)EXP0_I(0x84))->sy += (4.0f - ((BH_PWORK*)EXP0_I(0x84))->sy) / (float)epw->ct2;
+            ((BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x84))->sy += (4.0f - ((BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x84))->sy) / (float)epw->ct2;
             epw->ct2--;
         }
     }
@@ -902,7 +902,7 @@ void bhEne06_MV08(BH_PWORK* epw)
             epw->px = epw->px + ((EXP0_F(0x28)- epw->px) / epw->ct1);   
             epw->pz = epw->pz + ((EXP0_F(0x30) - epw->pz) / epw->ct1);
             
-            ((BH_PWORK*)EXP0_I(0x84))->sy += (2.0f - ((BH_PWORK*)EXP0_I(0x84))->sy) / (float)epw->ct1;
+            ((BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x84))->sy += (2.0f - ((BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x84))->sy) / (float)epw->ct1;
             
             epw->ct1--;
         }
@@ -1312,8 +1312,8 @@ void bhEne06_DG00(BH_PWORK* epw) {
         pno = (int)(4.0f * njRandom());
         owk[parts[pno]].flg |= 3;
         
-	    (*(unsigned char **)((char *)epw->exp0 + 0x34 + pno * 4))[12] = 1;
-	    (*(unsigned char **)((char *)epw->exp0 + 0x34 + pno * 4))[14] = 1;
+	    (PC_SLOT(unsigned char*, epw->exp0 + 0x34, pno * 4))[12] = 1;
+	    (PC_SLOT(unsigned char*, epw->exp0 + 0x34, pno * 4))[14] = 1;
         
         EXP0_F(0x70) = 1.0f;
         
@@ -1408,8 +1408,8 @@ void bhEne06_DG01(BH_PWORK* epw)
         pno = (int)(4.0f * njRandom());
         owk[parts[pno]].flg |= 3;
         
-	    (*(unsigned char **)((char *)epw->exp0 + 0x34 + pno * 4))[12] = 1;
-	    (*(unsigned char **)((char *)epw->exp0 + 0x34 + pno * 4))[14] = 1;
+	    (PC_SLOT(unsigned char*, epw->exp0 + 0x34, pno * 4))[12] = 1;
+	    (PC_SLOT(unsigned char*, epw->exp0 + 0x34, pno * 4))[14] = 1;
         
         bhEne_CallSE(epw, (NJS_POINT3*)&epw->px, 8964);
         epw->ct0 = epw->mnwP[epw->mtn_no].frm_num;
@@ -1764,8 +1764,8 @@ void bhEne06_DD03(BH_PWORK* epw)
         for (i = 0; i < 12U; i++)
         {
             owk[BrokenParts[i]].flg |= 3;
-            *(char *)(*(int *)(epw->exp0 + i * 4 + 0x34) + 0xC) = 1;
-            *(char *)(*(int *)(epw->exp0 + i * 4 + 0x34) + 0xE) = (i < 4);
+            *(char *)(PC_SLOT(intptr_t, epw->exp0 + i * 4, 0x34) + 0xC) = 1;
+            *(char *)(PC_SLOT(intptr_t, epw->exp0 + i * 4, 0x34) + 0xE) = (i < 4);
         }
         
         epw->mlwP->objP[1].evalflags |= 8;
@@ -1863,7 +1863,7 @@ void bhEne06_CollisionWalls(BH_PWORK* epw)
     epw->py += ofp.y;
     epw->pz += ofp.z;
     
-    *(ATR_WORK**)((char *)epw->exp0 + 0x18) = bhEne03_Collision(epw);
+    PC_SLOT(ATR_WORK*, epw->exp0, 0x18) = bhEne03_Collision(epw);
     
     epw->px -= ofp.x;
     epw->py -= ofp.y;
@@ -1885,7 +1885,7 @@ void bhEne06_FloorCollision(BH_PWORK* epw)
     {
         bhGetHitCollisionNormal((NJS_VECTOR*)((char *)epw->exp0 + 0x78));
         njUnitVector((NJS_VECTOR*)((char *)epw->exp0 + 0x78));
-        *(ATR_WORK**)((char *)epw->exp0 + 0x18) = hp;
+        PC_SLOT(ATR_WORK*, epw->exp0, 0x18) = hp;
         
         if (EXP0_F(0x7C) > 0.9f)
         {

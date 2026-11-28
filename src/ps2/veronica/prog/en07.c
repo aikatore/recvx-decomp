@@ -1151,8 +1151,8 @@ void bhEne07_DD00(BH_PWORK* epw)
         njUnitVector((NJS_VECTOR*)&EXP0_F(0x28));
         EXP0_F(0x28) *= 2.0f;
         EXP0_F(0x30) *= 2.0f;
-        EXP0_I(0x20) = 0;
-        EXP0_I(0x24) = 0;
+        PC_SLOT(intptr_t, epw->exp0, 0x20) = 0;
+        PC_SLOT(intptr_t, epw->exp0, 0x24) = 0;
         mkfP = epw->mnwP[epw->mtn_no].md2P->p[0];
         mkfP += (epw->frm_no >> 0x10);
         trans.x = mkfP->key[0];
@@ -1189,9 +1189,9 @@ void bhEne07_DD00(BH_PWORK* epw)
         {
             EXP0_F(0x2C) = 0.0f;
 
-            if ((epw->ct1) && (EXP0_I(0x24) != EXP0_I(0x20)) && bhEne07_ObjEdge(epw))
+            if ((epw->ct1) && (PC_SLOT(intptr_t, epw->exp0, 0x24) != PC_SLOT(intptr_t, epw->exp0, 0x20)) && bhEne07_ObjEdge(epw))
             {
-                EXP0_I(0x24) = EXP0_I(0x20);
+                PC_SLOT(intptr_t, epw->exp0, 0x24) = PC_SLOT(intptr_t, epw->exp0, 0x20);
                 epw->flg |= 0x200000;
                 epw->ct1--;
             }
@@ -1260,8 +1260,8 @@ void bhEne07_DD01(BH_PWORK* epw)
         njUnitVector((NJS_VECTOR*)&EXP0_F(0x28));
         EXP0_F(0x28) *= 2.0f;
         EXP0_F(0x30) *= 2.0f;
-        EXP0_I(0x20) = 0;
-        EXP0_I(0x24) = 0;
+        PC_SLOT(intptr_t, epw->exp0, 0x20) = 0;
+        PC_SLOT(intptr_t, epw->exp0, 0x24) = 0;
         mkfP = epw->mnwP[epw->mtn_no].md2P->p[0];
         mkfP += (epw->frm_no >> 0x10);
         trans.x = mkfP->key[0];
@@ -1298,9 +1298,9 @@ void bhEne07_DD01(BH_PWORK* epw)
         {
             EXP0_F(0x2C) = 0.0f;
 
-            if ((epw->ct1) && (EXP0_I(0x24) != EXP0_I(0x20)) && bhEne07_ObjEdge(epw))
+            if ((epw->ct1) && (PC_SLOT(intptr_t, epw->exp0, 0x24) != PC_SLOT(intptr_t, epw->exp0, 0x20)) && bhEne07_ObjEdge(epw))
             {
-                EXP0_I(0x24) = EXP0_I(0x20);
+                PC_SLOT(intptr_t, epw->exp0, 0x24) = PC_SLOT(intptr_t, epw->exp0, 0x20);
                 epw->flg |= 0x200000;
                 epw->ct1--;
             }
@@ -1371,8 +1371,8 @@ void bhEne07_DD02(BH_PWORK* epw)
         njUnitVector((NJS_POINT3*)&EXP0_F(0x28));
         EXP0_F(0x28) *= 2.0f;
         EXP0_F(0x30) *= 2.0f;
-        EXP0_I(0x20) = 0;
-        EXP0_I(0x24) = 0;
+        PC_SLOT(intptr_t, epw->exp0, 0x20) = 0;
+        PC_SLOT(intptr_t, epw->exp0, 0x24) = 0;
         epw->ct0 = epw->mnwP[epw->mtn_no].frm_num;
         bhEne_CallSE(epw, (NJS_POINT3*)&epw->px, 0x2307);
         epw->ct1 = 2;
@@ -1439,9 +1439,9 @@ void bhEne07_DD02(BH_PWORK* epw)
         {
             EXP0_F(0x2C) = 0.0f;
 
-            if ((epw->ct1) && (EXP0_I(0x24) != EXP0_I(0x20)) && bhEne07_ObjEdge(epw))
+            if ((epw->ct1) && (PC_SLOT(intptr_t, epw->exp0, 0x24) != PC_SLOT(intptr_t, epw->exp0, 0x20)) && bhEne07_ObjEdge(epw))
             {
-                EXP0_I(0x24) = EXP0_I(0x20);
+                PC_SLOT(intptr_t, epw->exp0, 0x24) = PC_SLOT(intptr_t, epw->exp0, 0x20);
                 epw->flg |= 0x200000;
                 epw->ct1--;
             }
@@ -1512,8 +1512,8 @@ void bhEne07_DD03(BH_PWORK* epw)
         njUnitVector((NJS_POINT3*)&EXP0_F(0x28));
         EXP0_F(0x28) *= 2.0f;
         EXP0_F(0x30) *= 2.0f;
-        EXP0_I(0x20) = 0;
-        EXP0_I(0x24) = 0;
+        PC_SLOT(intptr_t, epw->exp0, 0x20) = 0;
+        PC_SLOT(intptr_t, epw->exp0, 0x24) = 0;
         epw->ct0 = epw->mnwP[epw->mtn_no].frm_num;
         bhEne_CallSE(epw, (NJS_POINT3*)&epw->px, 0x2307);
         epw->ct1 = 2;
@@ -1580,9 +1580,9 @@ void bhEne07_DD03(BH_PWORK* epw)
         {
             EXP0_F(0x2C) = 0.0f;
 
-            if ((epw->ct1) && (EXP0_I(0x24) != EXP0_I(0x20)) && bhEne07_ObjEdge(epw))
+            if ((epw->ct1) && (PC_SLOT(intptr_t, epw->exp0, 0x24) != PC_SLOT(intptr_t, epw->exp0, 0x20)) && bhEne07_ObjEdge(epw))
             {
-                EXP0_I(0x24) = EXP0_I(0x20);
+                PC_SLOT(intptr_t, epw->exp0, 0x24) = PC_SLOT(intptr_t, epw->exp0, 0x20);
                 epw->flg |= 0x200000;
                 epw->ct1--;
             }

@@ -2605,13 +2605,13 @@ void bhEne01_Init(BH_PWORK* epw)
 		EXP0_I(0x24) = -1;
 		if (!(epw->flg & 0x80)){
 			epw->exp1 = (unsigned char*)bhEne01_SetLinkEnemy(epw, 1, 1);
-			*(void**)(epw->exp0 + 0x10) = bhEne01_SetLinkEnemy(epw, 0, 0x1f);
+			PC_SLOT(void*, epw->exp0, 0x10) = bhEne01_SetLinkEnemy(epw, 0, 0x1f);
 			bhEne_SetCallFunc(bhEne01Head, 0x1f);
-			*(void**)(epw->exp0 + 0x0) = bhEne01_SetLinkEnemy(epw, 0, 0x20);
-			*(void**)(epw->exp0 + 0x4) = bhEne01_SetLinkEnemy(epw, 0, 0x20);
+			PC_SLOT(void*, epw->exp0, 0x0) = bhEne01_SetLinkEnemy(epw, 0, 0x20);
+			PC_SLOT(void*, epw->exp0, 0x4) = bhEne01_SetLinkEnemy(epw, 0, 0x20);
 			bhEne_SetCallFunc(bhEne01Arm, 0x20);
-			*(void**)(epw->exp0 + 0x8) = bhEne01_SetLinkEnemy(epw, 0, 0x21);
-			*(void**)(epw->exp0 + 0xc) = bhEne01_SetLinkEnemy(epw, 0, 0x21);
+			PC_SLOT(void*, epw->exp0, 0x8) = bhEne01_SetLinkEnemy(epw, 0, 0x21);
+			PC_SLOT(void*, epw->exp0, 0xc) = bhEne01_SetLinkEnemy(epw, 0, 0x21);
 			bhEne_SetCallFunc(bhEne01Leg, 0x21);
 			if (epw->mdlver == 5 || epw->mdlver == 6 || epw->mdlver == 22 || (unsigned int)(epw->mdlver - 35) < 4){
 				epp = bhEne01_SetLinkEnemy(epw, 11, 0x22);
@@ -2625,7 +2625,7 @@ void bhEne01_Init(BH_PWORK* epw)
 				} else {
 					epp->mdl[0] = epw->mdl[2];
 				}
-				*(void**)(epw->exp0 + 0x14) = epp;
+				PC_SLOT(void*, epw->exp0, 0x14) = epp;
 				bhEne_SetCallFunc(bhEne01Cap, 0x22);
 			}
 			if (epw->mdlver == 21 || epw->mdlver == 22) {
@@ -2637,7 +2637,7 @@ void bhEne01_Init(BH_PWORK* epw)
                 epp->skp[0] = epw->skp[2];
                 epp->mdl[0] = epw->mdl[2];
                 epp->mnwP = epw->mnwP;
-                *(void**)(epw->exp0 + 0x18) = epp;
+                PC_SLOT(void*, epw->exp0, 0x18) = epp;
                 bhEne_SetCallFunc(bhEne01Worm, 0x23);
                 epp->exp1 = (unsigned char*)epw;
             }
@@ -2650,7 +2650,7 @@ void bhEne01_Init(BH_PWORK* epw)
 
                 epp->mdl[0] = epw->mdl[2];
 
-                *(void**)(epw->exp0 + 0x1c) = epp;
+                PC_SLOT(void*, epw->exp0, 0x1c) = epp;
                 bhEne_SetCallFunc(bhEne01Bom, 0x24);
                 
                 
@@ -2661,7 +2661,7 @@ void bhEne01_Init(BH_PWORK* epw)
                 epp2->mlwP = epp2->mdl;
                 epp2->mdl[0] = epw->mdl[3];
                 
-                *(void**)(epw->exp0 + 0x20) = epp2;
+                PC_SLOT(void*, epw->exp0, 0x20) = epp2;
                 bhEne_SetCallFunc(bhEne01Scope, 0x25);
             }
         
@@ -2679,7 +2679,7 @@ void bhEne01_Init(BH_PWORK* epw)
         
         // addr = epw->exp0;
         for (i = 0; i < 7; i++) {
-            sv_child[i] = ((BH_PWORK**)epw->exp0)[i]; 
+            sv_child[i] = PC_SLOT(BH_PWORK*, epw->exp0, i * 4); 
         }
         
         addr = epw->exp0;
@@ -2689,9 +2689,10 @@ void bhEne01_Init(BH_PWORK* epw)
         while (size-- != 0) {
             *addr++ = 0;
         }
+        pc_slot_clear(epw->exp0, 0xB0);
     
         for (i = 0; i < 7; i++) {
-            ((BH_PWORK**)epw->exp0)[i] = sv_child[i];
+            PC_SLOT(BH_PWORK*, epw->exp0, i * 4) = sv_child[i];
         }
         *(int*)(epw->exp0 + 0x24) = sv_sdw_no;
     }
@@ -2728,7 +2729,7 @@ void bhEne01_Init(BH_PWORK* epw)
         epw->mtn_tp = (unsigned char*)en01_flipTree2;
         
         
-        epp = (BH_PWORK*)*(int*)((char*)epw + 0x2EC);
+        epp = (BH_PWORK*)epw->lkwkp;
         epw->type = epp->type;
         epw->hp = epp->hp;
         epw->px = epp->px;
@@ -2774,7 +2775,7 @@ void bhEne01_Init(BH_PWORK* epw)
             epw->mdflg &= ~0x400;
             EXP0_I(0x3C) = 0xFFB2B2B2;
             npSetAllMatColor(epw->mlwP->objP, epw->mlwP->obj_num, EXP0_I(0x3C));
-            epp = (BH_PWORK*)*(int*)((char*)epw->exp0 + 0x14);
+            epp = (BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x14);
             if (epp != NULL){
                 epp->mdflg &= ~0x400;
                 npSetAllMatColor(epp->mlwP->objP, epp->mlwP->obj_num, EXP0_I(0x3C));
@@ -3913,7 +3914,7 @@ void bhEne01_DamageAdd(BH_PWORK* epw)
             epp->mdflg |= 0x400;
             EPP_EXP0_I(0x3C) = 0xFF000000;
             npSetAllMatColor(epp->mlwP->objP, epp->mlwP->obj_num, EPP_EXP0_I(0x3C));
-            epp2 = (BH_PWORK*)*(int*)((char*)epw->exp0 + 0x14);
+            epp2 = (BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x14);
             if ((epp2 != NULL) && (epp2->flg & 0x80))
             {
                 epp2->mdflg |= 0x400;
@@ -4305,7 +4306,7 @@ void bhEne01_CollCheckWall(BH_PWORK* epw)
     ps.x = plp->px;
     ps.y = 0.5f + plp->py;
     ps.z = plp->pz;
-    *(ATR_WORK**)(epw->exp0 + 0x70) = bhCollisionCheckLine((NJS_VECTOR*)&epw->px, &ps);
+    PC_SLOT(ATR_WORK*, epw->exp0, 0x70) = bhCollisionCheckLine((NJS_VECTOR*)&epw->px, &ps);
 
     t = EXP0_I(0x40) & 0xF;
     
@@ -4853,7 +4854,7 @@ int bhEne01_ActionModeCheck(BH_PWORK *epw)
 
         plp->flg |= 4;
 
-        epp = (BH_PWORK *)EXP0_I(0x18);
+        epp = (BH_PWORK *)PC_SLOT(intptr_t, epw->exp0, 0x18);
         epp->flg |= 0x100000;
         epp->px = epw->px;
         epp->py = epw->py;
@@ -5463,7 +5464,7 @@ void bhEne01_MV03(BH_PWORK* epw)
                 }
                 
                 plp->flg |= 4;
-                epp = *(BH_PWORK**)(epw->exp0 + 0x18);
+                epp = PC_SLOT(BH_PWORK*, epw->exp0, 0x18);
                 epp->flg |= 0x100000;
                 epp->px = epw->px;
                 epp->py = epw->py;
@@ -5628,7 +5629,7 @@ void bhEne01_MV04(BH_PWORK* epw)
                 EXP0_I(0x44) &= ~0x8;
                 EXP0_I(0x40) &= ~0x240240;
     
-                epp = (BH_PWORK*)(*(int*)&epw->exp0[0x18]);
+                epp = (BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x18);
                 
                 epp->flg = (epp->flg | 0x100000);
                 epp->px = epw->px;
@@ -5851,7 +5852,7 @@ void bhEne01_MV04(BH_PWORK* epw)
     
                 plp->flg |= 4; 
     
-                epp = (BH_PWORK*)(*(int*)&epw->exp0[0x18]);
+                epp = (BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x18);
                     
                 epp->flg |= 0x100000;
                 epp->px = epw->px;
@@ -6198,24 +6199,24 @@ void bhEne01_MV08(BH_PWORK* epw)
             CEPW_EXP0_I(0x40) &= ~0x3000000;
         }
 
-        if (*(unsigned char*)((char*)EXP0_I(0x74) + 0x20) == 0)
+        if (*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x20) == 0)
         {
             EXP0_I(0x40) |= 0x800000;
             EXP0_C(0x2E) = 0;
-            epw->yn = epw->py + (*(unsigned char*)((char*)EXP0_I(0x74) + 0x22) * 2);
+            epw->yn = epw->py + (*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22) * 2);
         } 
         else
         {
             EXP0_I(0x40) &= ~0x800000;
-            EXP0_C(0x2E) = *(unsigned char*)((char*)EXP0_I(0x74) + 0x22);
-            epw->yn = epw->py - ((*(unsigned char*)((char*)EXP0_I(0x74) + 0x22) * 2));
+            EXP0_C(0x2E) = *(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22);
+            epw->yn = epw->py - ((*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22) * 2));
         }
 
         EXP0_C(0x2D) = epw->flr_no;
         EXP0_I(0x40) |= 0x400000;
         EXP0_I(0x44) |= 8;
         epw->flg2 |= 1;
-        epw->axp = kaidan_ang[*(unsigned char*)((char*)EXP0_I(0x74) + 0x21)];
+        epw->axp = kaidan_ang[*(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x21)];
         epw->ayp = (unsigned short)(epw->axp - epw->ay);
         
         if (epw->ayp > NJM_DEG_ANG(180.0f))
@@ -6226,7 +6227,7 @@ void bhEne01_MV08(BH_PWORK* epw)
         epw->ayp /= 10;
         EXP0_I(0x40) &= ~0xF;
         epw->way = 256;
-        epw->ct1 = *(unsigned char*)((char*)EXP0_I(0x74) + 0x22) - 2;
+        epw->ct1 = *(unsigned char*)((char*)PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22) - 2;
         epw->ct0 = 10;
         EXP0_F(0x64) = epw->px;
         EXP0_F(0x68) = epw->py;
@@ -11821,7 +11822,7 @@ int bhEne01_WormCheck(BH_PWORK* epw)
     BH_PWORK* ep;
     int i;
 
-    epp = *(BH_PWORK**)(epw->exp0 + 0x18);
+    epp = PC_SLOT(BH_PWORK*, epw->exp0, 0x18);
     ep = ene;
     
     if ((sys->ply_id != 1 )||
@@ -11928,14 +11929,14 @@ int bhEne01_KaidanCheck(BH_PWORK* epw)
         {
             if (plp->flr_no > epw->flr_no)
             {
-                *(ATR_WORK **)(epw->exp0 + 0x74) = hp;
+                PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = hp;
                 bhSetUseKaidanFlag(epw, hp, idx);
                 return 1;
             }
         } 
         else if (plp->flr_no < epw->flr_no)
         {
-            *(ATR_WORK **)(epw->exp0 + 0x74) = hp;
+            PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = hp;
             bhSetUseKaidanFlag(epw, hp, idx);
             return 1;
         }
@@ -11992,7 +11993,7 @@ void bhEne01_FlyingCap(BH_PWORK* epw, int tbl_no)
 	BH_PWORK* sepw;
 	NJS_CNK_OBJECT* obj;
 
-	sepw = *(BH_PWORK**)(epw->exp0 + 0x14);
+	sepw = PC_SLOT(BH_PWORK*, epw->exp0, 0x14);
 	if (sepw != NULL)
     {
 		obj = epw->mlwP->objP;

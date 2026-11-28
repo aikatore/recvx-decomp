@@ -90,7 +90,7 @@ void bhInitEffect()
     
     sys->ef_tlist.nbTexture = 0;
     
-    sys->ef_ct = bhSetMemPvpTexture(&sys->ef_tlist, (unsigned char*)(((int)dp + 31) & ~0x1F), 0);
+    sys->ef_ct = bhSetMemPvpTexture(&sys->ef_tlist, (unsigned char*)(((intptr_t)dp + 31) & ~0x1F), 0);
     
     sys->ef_tlist.nbTexture = sys->ef_ct;
     
@@ -108,7 +108,7 @@ void bhInitEffect()
     
     for (i = 0; i < 30; i++) 
     {
-        sys->ef_pbkb[i] = *(unsigned char*)(sys->ef_tlist.textures[sys->ef_tn[i]].texaddr + 4);
+        sys->ef_pbkb[i] = *(unsigned char*)&PC_SLOT(NJS_TEXMEMLIST*, &sys->ef_tlist.textures[sys->ef_tn[i]].texaddr, 0)->bank;
     } 
     
     sys->ss_flg |= 0x40;
@@ -139,7 +139,7 @@ void bhSetFontTexture(void* datp)
             }                          
         }                              
         
-        dp = (unsigned char*)(((int)dp + 31) & ~0x1F);
+        dp = (unsigned char*)(((intptr_t)dp + 31) & ~0x1F);
         
         sys->ef_tlist.textures = sys->ef_tex;                  
         sys->ef_tlist.nbTexture = 0;                                        
@@ -213,22 +213,22 @@ int bhPushEffectWork()
     unsigned int pssz;
     int nb; // not from the debugging symbols
 
-    pssz = ((int)&sys->ob_nlgn - (int)&sys->ef_poln) + 0x9C000; 
+    pssz = ((intptr_t)&sys->ob_nlgn - (intptr_t)&sys->ef_poln) + sizeof(eff); 
     
-    sys->ef_psp = (unsigned char*)((unsigned int)(sys->memp + 3) & ~0x3);
+    sys->ef_psp = (unsigned char*)((uintptr_t)(sys->memp + 3) & ~0x3);
 
-    if ((unsigned int)&sys->ef_psp[pssz] >= (unsigned int)sys->endp)
+    if ((uintptr_t)&sys->ef_psp[pssz] >= (uintptr_t)sys->endp)
     {
         sys->ef_psp = NULL;
         
         return 0;
     }
     
-    njMemCopy4(sys->ef_psp, eff, 0x27000);
+    njMemCopy4(sys->ef_psp, eff, sizeof(eff) / 4);
     
-    nb = (int)&sys->ob_nlgn - (int)&sys->ef_poln;
+    nb = (intptr_t)&sys->ob_nlgn - (intptr_t)&sys->ef_poln;
     
-    njMemCopy4(sys->ef_psp + 0x9C000, &sys->ef_poln, (unsigned int)nb / 4);
+    njMemCopy4(sys->ef_psp + sizeof(eff), &sys->ef_poln, (unsigned int)nb / 4);
     
     return 1;
 }
@@ -240,11 +240,11 @@ void bhPopEffectWork()
 
     if (sys->ef_psp != NULL) 
     {
-        njMemCopy4(eff, sys->ef_psp, 0x27000);
+        njMemCopy4(eff, sys->ef_psp, sizeof(eff) / 4);
         
-        nb = (int)&sys->ob_nlgn - (int)&sys->ef_poln;
+        nb = (intptr_t)&sys->ob_nlgn - (intptr_t)&sys->ef_poln;
         
-        njMemCopy4(&sys->ef_poln, sys->ef_psp + 0x9C000, (unsigned int)nb / 4);
+        njMemCopy4(&sys->ef_poln, sys->ef_psp + sizeof(eff), (unsigned int)nb / 4);
     }
 }
 
@@ -267,7 +267,7 @@ unsigned int bhGetGidx(O_WRK* op)
         tnp = &tlp->textures[op->tex_id + op->ani_ct];
     }
     
-    return ((NJS_TEXMEMLIST*)tnp->texaddr)->globalIndex;
+    return PC_SLOT(NJS_TEXMEMLIST*, &tnp->texaddr, 0)->globalIndex;
 }
 
 // 100% matching! 
@@ -895,50 +895,50 @@ void bhDrawEffect()
     
     if (sys->ef_poln != 0) 
     {
-        bhDrawPolEffect((unsigned int*)sys->ef_pol, sys->ef_poln);
+        bhDrawPolEffect(sys->ef_pol, sys->ef_poln);
     }
     
     njControl3D(0x2400);
     
     if (sys->ef_mdfn != 0) 
     {
-        bhDrawMdfEffect((unsigned int*)sys->ef_mdf, sys->ef_mdfn);
+        bhDrawMdfEffect(sys->ef_mdf, sys->ef_mdfn);
     }
     
     njControl3D(0x100);
     
     if (sys->ef_linn != 0) 
     {
-        bhDrawLinEffect((unsigned int*)sys->ef_lin, sys->ef_linn);
+        bhDrawLinEffect(sys->ef_lin, sys->ef_linn);
     }
     
     if (sys->ef_ntxn != 0) 
     {
-        bhDrawNtxEffect3D((unsigned int*)sys->ef_ntx, sys->ef_ntxn);
+        bhDrawNtxEffect3D(sys->ef_ntx, sys->ef_ntxn);
     }
     
     if (sys->ef_trsn != 0) 
     {
-        bhDrawTrsEffect3D((unsigned int*)sys->ef_trs, sys->ef_trsn);
+        bhDrawTrsEffect3D(sys->ef_trs, sys->ef_trsn);
     }
     
     njControl3D(0x4000);
     
     if (sys->ef_pncn != 0) 
     {
-        bhDrawTrsEffect3D((unsigned int*)sys->ef_pnc, sys->ef_pncn);
+        bhDrawTrsEffect3D(sys->ef_pnc, sys->ef_pncn);
     }
     
     njControl3D(0);
     
     if (sys->ef_opqn != 0) 
     {
-        bhDrawOpqEffect3D((unsigned int*)sys->ef_opq, sys->ef_opqn);
+        bhDrawOpqEffect3D(sys->ef_opq, sys->ef_opqn);
     }
     
     if (sys->ef_thln != 0) 
     {
-        bhDrawThlEffect3D((unsigned int*)sys->ef_thl, sys->ef_thln);
+        bhDrawThlEffect3D(sys->ef_thl, sys->ef_thln);
     }
 #ifdef TARGET_PC
     pc_effect_tag(NULL);
@@ -946,19 +946,19 @@ void bhDrawEffect()
     
     if (sys->ef_ntx2dn != 0) 
     {
-        bhDrawNtxEffect2D((unsigned int*)sys->ef_ntx2d, sys->ef_ntx2dn);
+        bhDrawNtxEffect2D(sys->ef_ntx2d, sys->ef_ntx2dn);
     }
     
     if (sys->ef_trs2dn != 0) 
     {
-        bhDrawTrsEffect2D((unsigned int*)sys->ef_trs2d, sys->ef_trs2dn);
+        bhDrawTrsEffect2D(sys->ef_trs2d, sys->ef_trs2dn);
     }
     
     njControl3D(0x4000);
     
     if (sys->ef_pnc2dn != 0) 
     {
-        bhDrawTrsEffect2D((unsigned int*)sys->ef_pnc2d, sys->ef_pnc2dn);
+        bhDrawTrsEffect2D(sys->ef_pnc2d, sys->ef_pnc2dn);
     }
     
     njControl3D(0);
@@ -997,7 +997,7 @@ void bhDrawEffect()
 }
 
 // 99.84% matching
-void bhDrawPolEffect(unsigned int* owp, int ct)
+void bhDrawPolEffect(O_WRK** owp, int ct)
 {
     NJS_TEXNAME* tnp; 
     ML_WORK* mlp;     
@@ -1011,7 +1011,7 @@ void bhDrawPolEffect(unsigned int* owp, int ct)
     { 
         njPushMatrixEx();
         
-        op = (O_WRK*)*owp++;
+        op = *owp++;
         
         if (((op->flg & 0x1000000)) || ((op->stflg & 0x1000000)) || (((sys->gm_flg & 0x4000)) && ((op->mdflg & 0x40))))
         {
@@ -1082,7 +1082,7 @@ void bhDrawPolEffect(unsigned int* owp, int ct)
 }
 
 // 100% matching!
-void bhDrawMdfEffect(unsigned int* owp, int ct) 
+void bhDrawMdfEffect(O_WRK** owp, int ct) 
 {
     ML_WORK* mlp;
     O_WRK* op;
@@ -1093,7 +1093,7 @@ void bhDrawMdfEffect(unsigned int* owp, int ct)
     { 
         njPushMatrixEx();
         
-        op = (O_WRK*)*owp++;
+        op = *owp++;
         
         if (((op->flg & 0x1000000)) || ((op->stflg & 0x1000000)) || (((sys->gm_flg & 0x4000)) && ((op->mdflg & 0x40))))
         {
@@ -1149,7 +1149,7 @@ void bhDrawMdfEffect(unsigned int* owp, int ct)
 }
 
 // 100% matching!
-void bhDrawLinEffect(unsigned int* owp, int ct)
+void bhDrawLinEffect(O_WRK** owp, int ct)
 {
     NJS_POINT3COL p3c; 
     NJS_POINT3 pos[2]; 
@@ -1160,7 +1160,7 @@ void bhDrawLinEffect(unsigned int* owp, int ct)
     {
         njPushMatrixEx();
         
-        op = (O_WRK*)*owp++;
+        op = *owp++;
         
         if (((op->flg & 0x1000000)) || ((op->stflg & 0x1000000)) || (((sys->gm_flg & 0x4000)) && ((op->mdflg & 0x40))))
         {
@@ -1213,7 +1213,7 @@ void bhDrawLinEffect(unsigned int* owp, int ct)
 }
 
 // 100% matching!
-void bhDrawNtxEffect3D(unsigned int* owp, int ct)
+void bhDrawNtxEffect3D(O_WRK** owp, int ct)
 {
     O_WRK* op;      
     NJS_POINT3 pa;  
@@ -1227,7 +1227,7 @@ void bhDrawNtxEffect3D(unsigned int* owp, int ct)
     {
         njPushMatrixEx();
         
-        op = (O_WRK*)*owp++;
+        op = *owp++;
 #ifdef TARGET_PC
         pc_effect_tag(op);   /* frame interpolation: this effect's polygons (pc/glue/view_glue.c) */
 #endif
@@ -1338,7 +1338,7 @@ label:
 }
 
 // 100% matching!
-void bhDrawTrsEffect3D(unsigned int* owp, int ct) 
+void bhDrawTrsEffect3D(O_WRK** owp, int ct) 
 {
     O_WRK* op;      
     NJS_POINT3 pa;  
@@ -1350,7 +1350,7 @@ void bhDrawTrsEffect3D(unsigned int* owp, int ct)
     {
         njPushMatrixEx();
         
-        op = (O_WRK*)*owp++;
+        op = *owp++;
 #ifdef TARGET_PC
         pc_effect_tag(op);   /* frame interpolation: this effect's polygons (pc/glue/view_glue.c) */
 #endif
@@ -1481,7 +1481,7 @@ label:
 }
 
 // 100% matching!
-void bhDrawOpqEffect3D(unsigned int* owp, int ct)
+void bhDrawOpqEffect3D(O_WRK** owp, int ct)
 {
     O_WRK* op;      
     NJS_POINT3 pa;  
@@ -1496,7 +1496,7 @@ void bhDrawOpqEffect3D(unsigned int* owp, int ct)
     {
         njPushMatrixEx();
         
-        op = (O_WRK*)*owp++;
+        op = *owp++;
 #ifdef TARGET_PC
         pc_effect_tag(op);   /* frame interpolation: this effect's polygons (pc/glue/view_glue.c) */
 #endif
@@ -1619,7 +1619,7 @@ label:
 }
 
 // 100% matching!
-void bhDrawThlEffect3D(unsigned int* owp, int ct)
+void bhDrawThlEffect3D(O_WRK** owp, int ct)
 {
     NJS_TEXTUREH_VTX* tvp; 
     O_WRK* op;             
@@ -1636,7 +1636,7 @@ void bhDrawThlEffect3D(unsigned int* owp, int ct)
     {
         njPushMatrixEx();
         
-        op = (O_WRK*)*owp++;
+        op = *owp++;
 #ifdef TARGET_PC
         pc_effect_tag(op);   /* frame interpolation: this effect's polygons (pc/glue/view_glue.c) */
 #endif
@@ -1788,7 +1788,7 @@ label:
 }
 
 // 100% matching!
-void bhDrawNtxEffect2D(unsigned int* owp, int ct)
+void bhDrawNtxEffect2D(O_WRK** owp, int ct)
 {
     O_WRK* op;
 
@@ -1798,7 +1798,7 @@ void bhDrawNtxEffect2D(unsigned int* owp, int ct)
 #endif
     while (ct--)
     {
-        op = (O_WRK*)*owp++;
+        op = *owp++;
 
         if (((!(op->flg & 0x1000000)) && (!(op->stflg & 0x1000000))) && ((!(sys->gm_flg & 0x4000)) || (!(op->mdflg & 0x40))))
         {
@@ -1811,13 +1811,13 @@ void bhDrawNtxEffect2D(unsigned int* owp, int ct)
 }
 
 // 100% matching!
-void bhDrawTrsEffect2D(unsigned int* owp, int ct)
+void bhDrawTrsEffect2D(O_WRK** owp, int ct)
 {
     O_WRK* op;
     
     while (ct--) 
     {
-        op = (O_WRK*)*owp++;
+        op = *owp++;
         
         if (((!(op->flg & 0x1000000)) && (!(op->stflg & 0x1000000)) && (op->tex_id >= 0)) && ((!(sys->gm_flg & 0x4000)) || (!(op->mdflg & 0x40))))  
         {

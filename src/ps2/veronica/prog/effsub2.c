@@ -2918,7 +2918,7 @@ void bhEff_E12_Fire(O_WRK* op)
         
         if (temp->ct0 < 300) 
         {
-            ((int*)&exp0[4])[temp->ct0] = (int)op;
+            PC_SLOT(O_WRK*, exp0, 4 + 4 * temp->ct0) = op;
             
             temp->ct0++;
         }
@@ -3394,6 +3394,9 @@ void bhEff_E12_FireBurstDraw(O_WRK* owp)
     
     for (num = owp->ct0; num != 0; )
     {
+#ifndef PC_ILP32
+        opp = &PC_SLOT(O_WRK*, owp->exp0, 4 + 4 * (owp->ct0 - num));   /* (64-bit: the slots' cells do not lie side by side) */
+#endif
         op = *opp++;
         
         num--;

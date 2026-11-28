@@ -561,7 +561,7 @@ void bhEne12_Init(BH_PWORK* epw)
         sys->ef.flg = 1;
 
         eno = bhSetEffectTb(&sys->ef, 0, 0, 0);
-        EXP0_I(0x20) = (int)&eff[eno];
+        PC_SLOT(intptr_t, epw->exp0, 0x20) = (intptr_t)&eff[eno];
 
     }
 
@@ -1617,25 +1617,25 @@ void bhEne12_FixedLegPos(BH_PWORK* epw)
         case 5:
         case 6:
             if (epw->mtn_md & 2) {
-                EXP0_I(24) = ((fno >= 17) && (fno <= 47)) ? (int)(&joint_tree[2][2]) : (int)(&joint_tree[5][1]);
+                PC_SLOT(intptr_t, epw->exp0, 24) = ((fno >= 17) && (fno <= 47)) ? (intptr_t)(&joint_tree[2][2]) : (intptr_t)(&joint_tree[5][1]);
             } else {
-                EXP0_I(24) = ((fno >= 17) && (fno <= 47)) ? (int)(&joint_tree[5][1]) : (int)(&joint_tree[2][2]);
+                PC_SLOT(intptr_t, epw->exp0, 24) = ((fno >= 17) && (fno <= 47)) ? (intptr_t)(&joint_tree[5][1]) : (intptr_t)(&joint_tree[2][2]);
             }
             
             break;
 
         case 12:
             if (epw->mtn_md & 2) {
-                EXP0_I(24) = (fno <= 12) ? (int)(&joint_tree[5][1]) : (int)(&joint_tree[2][2]);
+                PC_SLOT(intptr_t, epw->exp0, 24) = (fno <= 12) ? (intptr_t)(&joint_tree[5][1]) : (intptr_t)(&joint_tree[2][2]);
             } else {
-                EXP0_I(24) = (fno <= 12) ? (int)(&joint_tree[2][2]) : (int)(&joint_tree[5][1]);
+                PC_SLOT(intptr_t, epw->exp0, 24) = (fno <= 12) ? (intptr_t)(&joint_tree[2][2]) : (intptr_t)(&joint_tree[5][1]);
             }
             
             break;
         }
 
-        if (EXP0_I(24) != 0) {
-            bhCalcFixOffset(epw, (char*)EXP0_I(24), 0, &ret);
+        if (PC_SLOT(intptr_t, epw->exp0, 24) != 0) {
+            bhCalcFixOffset(epw, (char*)PC_SLOT(intptr_t, epw->exp0, 24), 0, &ret);
             epw->px -= ret.x;
             epw->pz -= ret.z;
         }
@@ -1827,7 +1827,7 @@ void bhEne12_FlameLiquid(BH_PWORK* epw, NJS_VECTOR* pos, int time)
             eff[eno].aox = n.x;
             eff[eno].aoy = n.y;
             eff[eno].aoz = n.z;
-            eff[eno].exp1 = (unsigned char*)EXP0_I(32);
+            eff[eno].exp1 = (unsigned char*)PC_SLOT(intptr_t, epw->exp0, 32);
             eff[eno].ax = (int)(10430.381f * acosf(n.y));
             eff[eno].ay =  bhArcTan2(n.x, n.z);
             eff[eno].ct0 = time;
@@ -1951,7 +1951,7 @@ void bhEne12_Blood(BH_PWORK* epw, int num)
             eff[eno].aox = 0.0f;
             eff[eno].aoy = 1.0f;
             eff[eno].aoz = 0.0f;
-            eff[eno].exp1 = (unsigned char*)EXP0_I(32);
+            eff[eno].exp1 = (unsigned char*)PC_SLOT(intptr_t, epw->exp0, 32);
             eff[eno].ct0 = 60;
         }
     }
@@ -1990,7 +1990,7 @@ int bhEne12_AvoidWall(BH_PWORK* epw)
         }
     }
 
-    return (int)hp;
+    return (int)(intptr_t)hp;
 }
 
 // 100% matching!
@@ -2134,9 +2134,9 @@ void bhEne12_SetFireBintaEffect(BH_PWORK* epw, int act)
             eno = bhSetEffectTb(&sys->ef, &efp->ofp, (unsigned char*)epw, efp->jno);
             
             if (eno != -1) {
-                ((O_WRK**)(epw->exp0))[i + 10] = &eff[eno];
-                ((O_WRK**)(epw->exp0))[i + 10]->ct0 = efp->life;
-                ((O_WRK**)(epw->exp0))[i + 10]->ct1 = efp->delay;
+                PC_SLOT(O_WRK*, epw->exp0, (i + 10) * 4) = &eff[eno];
+                PC_SLOT(O_WRK*, epw->exp0, (i + 10) * 4)->ct0 = efp->life;
+                PC_SLOT(O_WRK*, epw->exp0, (i + 10) * 4)->ct1 = efp->delay;
             }
 
             i++;
@@ -2148,7 +2148,7 @@ void bhEne12_SetFireBintaEffect(BH_PWORK* epw, int act)
         i = 0; 
         efp = alex_eff_tab;
         while (efp->jno != 0) {
-            op = ((O_WRK**)(epw->exp0))[i + 10];
+            op = PC_SLOT(O_WRK*, epw->exp0, (i + 10) * 4);
             if (op != NULL && (op->flg & 1) != 0 && op->id == 274) {
                 op->mode0 = 3;
             }

@@ -1012,20 +1012,20 @@ void bhEne05_Init(BH_PWORK* epw)
     {
         epw->exp0 = bhEne_CallocWork(132, 8);
        
-        (*(BH_PWORK**)(epw->exp0 + 0x64)) = bhSetEnemy(&ene05_child, rom->ene_n);
-        (*(BH_PWORK**)(epw->exp0 + 0x64))->lkwkp = (unsigned char*)epw;
-        (*(BH_PWORK**)(epw->exp0 + 0x64))->lkono = 0;
-        (*(BH_PWORK**)(epw->exp0 + 0x64))->lox = 0.0f;
-        (*(BH_PWORK**)(epw->exp0 + 0x64))->loy = 0.0f;
-        (*(BH_PWORK**)(epw->exp0 + 0x64))->loz = 0.0f;
-        (*(BH_PWORK**)(epw->exp0 + 0x64))->mdflg |= 0x21;
-        (*(BH_PWORK**)(epw->exp0 + 0x64))->mtx = &plp->mlwP->owP[4].mtx;
+        (PC_SLOT(BH_PWORK*, epw->exp0, 0x64)) = bhSetEnemy(&ene05_child, rom->ene_n);
+        (PC_SLOT(BH_PWORK*, epw->exp0, 0x64))->lkwkp = (unsigned char*)epw;
+        (PC_SLOT(BH_PWORK*, epw->exp0, 0x64))->lkono = 0;
+        (PC_SLOT(BH_PWORK*, epw->exp0, 0x64))->lox = 0.0f;
+        (PC_SLOT(BH_PWORK*, epw->exp0, 0x64))->loy = 0.0f;
+        (PC_SLOT(BH_PWORK*, epw->exp0, 0x64))->loz = 0.0f;
+        (PC_SLOT(BH_PWORK*, epw->exp0, 0x64))->mdflg |= 0x21;
+        (PC_SLOT(BH_PWORK*, epw->exp0, 0x64))->mtx = &plp->mlwP->owP[4].mtx;
         bhEne_SetCallFunc(bhEne05s, 31);
     }
     
     EXP0_UC(0x14) = 0;
     EXP0_I(0x78) = ((int)(10.0f * njRandom()) + 25);
-    EXP0_I(0x7C) = 0;
+    PC_SLOT(intptr_t, epw->exp0, 0x7C) = 0;
     EXP0_UC(0x80) = 0;
     
     if (!(epw->flg & 0x800))
@@ -1045,14 +1045,14 @@ void bhEne05_Init(BH_PWORK* epw)
     epw->lok_jno = 4;
     epw->cpcl = CapColTab;
 
-    *(BH_PWORK**)(epw->exp0 + 0x60) = NULL;
+    PC_SLOT(BH_PWORK*, epw->exp0, 0x60) = NULL;
     ep = ene;
     
     for (i = 0; i < sys->ewk_n; i++, ep++)
     {    
         if ((ep != epw) && (ep->flg & 1) && (ep->id == 5))
         {
-            *(BH_PWORK**)(epw->exp0 + 0x60) = ep;
+            PC_SLOT(BH_PWORK*, epw->exp0, 0x60) = ep;
             break;
         }
     }
@@ -1089,10 +1089,10 @@ void bhEne05_BR00(BH_PWORK* epw)
     // not present in DWARF
     float tx, tz;
 
-    if ((*(BH_PWORK**)(epw->exp0 + 0x60) != NULL) &&
-        ((*(BH_PWORK**)(epw->exp0 + 0x60))->flg & 2))
+    if ((PC_SLOT(BH_PWORK*, epw->exp0, 0x60) != NULL) &&
+        ((PC_SLOT(BH_PWORK*, epw->exp0, 0x60))->flg & 2))
     {
-        *(BH_PWORK**)(epw->exp0 + 0x60) = NULL;
+        PC_SLOT(BH_PWORK*, epw->exp0, 0x60) = NULL;
     }
 
     if (plp->hp < 0)
@@ -1107,8 +1107,8 @@ void bhEne05_BR00(BH_PWORK* epw)
     }
 
     if ((EXP0_UC(0x14) != 0) && (EXP0_F(0x0) > 20.0f) &&
-        ((*(BH_PWORK**)(epw->exp0 + 0x60) == NULL) ||
-         (EXP0_F(0x0) < *(float*)((*(BH_PWORK**)(epw->exp0 + 0x60))->exp0))))
+        ((PC_SLOT(BH_PWORK*, epw->exp0, 0x60) == NULL) ||
+         (EXP0_F(0x0) < *(float*)((PC_SLOT(BH_PWORK*, epw->exp0, 0x60))->exp0))))
     {
         if (epw->mode2 != 2)
         {
@@ -1117,8 +1117,8 @@ void bhEne05_BR00(BH_PWORK* epw)
         }
     }
 
-    if ((*(BH_PWORK**)(epw->exp0 + 0x60) != NULL) &&
-        ((*(BH_PWORK**)(epw->exp0 + 0x60))->mode0 == 3))
+    if ((PC_SLOT(BH_PWORK*, epw->exp0, 0x60) != NULL) &&
+        ((PC_SLOT(BH_PWORK*, epw->exp0, 0x60))->mode0 == 3))
     {
         EXP0_UC(0x14) = 1;
         if (epw->mode2 != 2)
@@ -1131,7 +1131,7 @@ void bhEne05_BR00(BH_PWORK* epw)
     ang = (short)((epw->ay + NJM_DEG_ANG(45.0f)) & ~0x3FFF);
     tx = epw->px - 7.0f * njSin(ang);
     tz = epw->pz - 7.0f * njCos(ang);
-    *(ATR_WORK**)(epw->exp0 + 0x74) = NULL;
+    PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = NULL;
 
     if (epw->flr_no != plp->flr_no)
     {
@@ -1142,7 +1142,7 @@ void bhEne05_BR00(BH_PWORK* epw)
             {
                 if (ang == (short)(-(hp->prm1 & 3) * NJM_DEG_ANG(90.0f)))
                 {
-                    *(ATR_WORK**)(epw->exp0 + 0x74) = hp;
+                    PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = hp;
                     EXP0_F(0x68) = epw->px - (10.0f + 3.0f * hp->attr) * njSin(ang);
                     EXP0_F(0x70) = epw->pz - (10.0f + 3.0f * hp->attr) * njCos(ang);
 
@@ -1183,7 +1183,7 @@ void bhEne05_BR00(BH_PWORK* epw)
         {
             if (ang == (short)(-(hp->prm1 & 3) * NJM_DEG_ANG(90.0f)))
             {
-                *(ATR_WORK**)(epw->exp0 + 0x74) = hp;
+                PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = hp;
                 EXP0_F(0x68) = epw->px - 20.0f * njSin(ang);
                 EXP0_F(0x70) = epw->pz - 20.0f * njCos(ang);
 
@@ -1217,7 +1217,7 @@ void bhEne05_BR00(BH_PWORK* epw)
         {
             if (ang == (short)(-(hp->prm1 & 3) * NJM_DEG_ANG(90.0f)))
             {
-                *(ATR_WORK**)(epw->exp0 + 0x74) = hp;
+                PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = hp;
 
                 if (hp->prm1 < 0x15)
                 {
@@ -1275,7 +1275,7 @@ void bhEne05_BR00(BH_PWORK* epw)
             ang2 = (short)(-(hp->prm1 & 3) * NJM_DEG_ANG(90.0f));
             if (ang == ang2)
             {
-                *(ATR_WORK**)(epw->exp0 + 0x74) = hp;
+                PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = hp;
                 EXP0_F(0x68) = epw->px - 15.0f * njSin(ang);
                 EXP0_F(0x70) = epw->pz - 15.0f * njCos(ang);
                 EXP0_F(0x6C) = epw->py;
@@ -1298,8 +1298,8 @@ void bhEne05_BR00(BH_PWORK* epw)
         return;
     }
 
-    if (!(epw->type & 1) && (*(BH_PWORK**)(epw->exp0 + 0x60) != NULL) &&
-        ((*(BH_PWORK**)(epw->exp0 + 0x60))->flg & 4) && bhEne05_CheckJump(epw))
+    if (!(epw->type & 1) && (PC_SLOT(BH_PWORK*, epw->exp0, 0x60) != NULL) &&
+        ((PC_SLOT(BH_PWORK*, epw->exp0, 0x60))->flg & 4) && bhEne05_CheckJump(epw))
     {
         epw->mode1 = 0;
         epw->mode2 = 5;
@@ -1334,8 +1334,8 @@ void bhEne05_BR00(BH_PWORK* epw)
     kubikari = 0;
     hikkaki = 0;
 
-    if ((*(BH_PWORK**)(epw->exp0 + 0x60) == NULL) ||
-        !((*(BH_PWORK**)(epw->exp0 + 0x60))->flg & 0x40000000))
+    if ((PC_SLOT(BH_PWORK*, epw->exp0, 0x60) == NULL) ||
+        !((PC_SLOT(BH_PWORK*, epw->exp0, 0x60))->flg & 0x40000000))
     {
         if ((plp->hp < crit_hp[sys->ply_id]) && (EXP0_F(0x0) < 30.0f))
         {
@@ -2156,12 +2156,12 @@ void bhEne05_MV07(BH_PWORK* epw)
     switch (epw->mode3)
     {
     case 0:
-        if (EXP0_I(0x74) != 0)
+        if (PC_SLOT(intptr_t, epw->exp0, 0x74) != 0)
         {
-            if (*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x21) < 8)
+            if (*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x21) < 8)
             {
-                rom->etcp[*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x22)].attr |= 0x400000;
-                rom->etcp[*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x23)].attr |= 0x400000;
+                rom->etcp[*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22)].attr |= 0x400000;
+                rom->etcp[*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x23)].attr |= 0x400000;
             }
         }
         epw->flr_no = -128;
@@ -2191,7 +2191,7 @@ void bhEne05_MV07(BH_PWORK* epw)
             epw->mode3++;
             epw->flg &= ~0x2000000;
             epw->ay = epw->ayp;
-            if ((*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x21) >= 0x18) && (*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x21) < 33))
+            if ((*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x21) >= 0x18) && (*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x21) < 33))
             {
                 h = 13.0f;
                 EXP0_F(0x6C) = (6.0f + epw->py);
@@ -2252,10 +2252,10 @@ void bhEne05_MV07(BH_PWORK* epw)
             epw->stflg &= ~0x100000;
             epw->py = bhGetGroundPosition((NJS_POINT3*)&epw->px);
 
-            if (*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x21) < 8)
+            if (*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x21) < 8)
             {
-                rom->etcp[*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x22)].attr &= ~0x400000;
-                rom->etcp[*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x23)].attr &= ~0x400000;
+                rom->etcp[*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22)].attr &= ~0x400000;
+                rom->etcp[*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x23)].attr &= ~0x400000;
             }
         } 
         else 
@@ -2550,7 +2550,7 @@ void bhEne05_MV12(BH_PWORK* epw)
         epw->flg |= 0x4000000;
         epw->flg |= 0x10000000;
 
-        if (*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x22) == 0)
+        if (*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22) == 0)
         {
             epw->mtn_no = 44;
         } 
@@ -2640,7 +2640,7 @@ void bhEne05_MV12(BH_PWORK* epw)
             epw->pxb = epw->px;
             epw->pzb = epw->pz;
 
-            if (*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x22) == 0)
+            if (*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22) == 0)
             {
 
                 epw->pyb = epw->py = 9.1f + EXP0_F(0x6C);
@@ -2681,7 +2681,7 @@ void bhEne05_MV13(BH_PWORK* epw)
         epw->flg |= 0x4000000;
         epw->flg |= 0x10000000;
 
-        if (*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x22) == 0)
+        if (*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22) == 0)
         {
             epw->mtn_no = 45;
         } 
@@ -2766,7 +2766,7 @@ void bhEne05_MV13(BH_PWORK* epw)
             epw->pxb = epw->px;
             epw->pzb = epw->pz;
 
-            if (*(unsigned char *)(*(int *)(epw->exp0 + 0x74) + 0x22) == 0)
+            if (*(unsigned char *)(PC_SLOT(intptr_t, epw->exp0, 0x74) + 0x22) == 0)
             {
 
                 epw->pyb = epw->py = EXP0_F(0x6C) - 8.9f;
@@ -4886,38 +4886,38 @@ void bhEne05_FixedLegPos(BH_PWORK* epw)
             {
                 if (fno < 10)
                 {
-                    EXP0_I(0x7C) = (int)joint_tree[1];
+                    PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[1];
                 } 
                 else
                 {
-                    EXP0_I(0x7C) = (int)joint_tree[2];
+                    PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[2];
                 }
             } 
             else
             {
                 if (fno < 10)
                 {
-                    EXP0_I(0x7C) = (int)joint_tree[2];
+                    PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[2];
                 } 
                 else
                 {
-                    EXP0_I(0x7C) = (int)joint_tree[1];
+                    PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[1];
                 }
             }                       
             break;
 
         case 46:
-            EXP0_I(0x7C) = (int)joint_tree[1];            
+            PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[1];            
             break;
 
         case 22:
             if (fno < 17)
             {
-                EXP0_I(0x7C) = (int)joint_tree[1];
+                PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[1];
             } 
             else
             {
-                EXP0_I(0x7C) = (int)joint_tree[2];
+                PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[2];
             }            
             break;
 
@@ -4929,22 +4929,22 @@ void bhEne05_FixedLegPos(BH_PWORK* epw)
             {
                 if (fno < 6)
                 {
-                    EXP0_I(0x7C) = (int)joint_tree[9];
+                    PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[9];
                 } 
                 else
                 {
-                    EXP0_I(0x7C) = (int)joint_tree[8];
+                    PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[8];
                 }
             } 
             else 
             {
                 if (fno < 6)
                 {
-                    EXP0_I(0x7C) = (int)joint_tree[8];
+                    PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[8];
                 } 
                 else
                 {
-                    EXP0_I(0x7C) = (int)joint_tree[9];
+                    PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[9];
                 }
             }            
             break;
@@ -4952,26 +4952,26 @@ void bhEne05_FixedLegPos(BH_PWORK* epw)
     case 33:
         if ((fno <= 15) || (fno >= 41))
         {
-            EXP0_I(0x7C) = (int)joint_tree[8];
+            PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[8];
         }
         else if (fno < 41)
         {
-            EXP0_I(0x7C) = (int)joint_tree[9];
+            PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[9];
         }
         break;
 
         case 34:
-            EXP0_I(0x7C) = (int)joint_tree[8];            
+            PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[8];            
             break;
 
         case 18:
             if (fno < 15)
             {
-                EXP0_I(0x7C) = (int)joint_tree[5];
+                PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[5];
             } 
             else
             {
-                EXP0_I(0x7C) = (int)joint_tree[8];
+                PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[8];
             }
             
             break;
@@ -4979,32 +4979,32 @@ void bhEne05_FixedLegPos(BH_PWORK* epw)
         case 19:
             if (fno < 15)
             {
-                EXP0_I(0x7C) = (int)(joint_tree[0]);
+                PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)(joint_tree[0]);
             } 
             else if (fno < 42)
             {
-                EXP0_I(0x7C) = (int)joint_tree[9];
+                PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[9];
             } 
             else
             {
-                EXP0_I(0x7C) = (int)joint_tree[8];
+                PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[8];
             }
             
             break;
 
         case 2:
-            EXP0_I(0x7C) = (int)joint_tree[8];
+            PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[8];
             
             break;
 
         case 7:
         case 10:
-            EXP0_I(0x7C) = (int)joint_tree[9];            
+            PC_SLOT(intptr_t, epw->exp0, 0x7C) = (intptr_t)joint_tree[9];            
             break;
         }
 
-        if (EXP0_I(0x7C) != 0) {
-            bhCalcFixOffset(epw, (char*)EXP0_I(0x7C), 0, &ret);
+        if (PC_SLOT(intptr_t, epw->exp0, 0x7C) != 0) {
+            bhCalcFixOffset(epw, (char*)PC_SLOT(intptr_t, epw->exp0, 0x7C), 0, &ret);
             epw->px -= ret.x;
             epw->pz -= ret.z;
         }
@@ -5375,7 +5375,7 @@ void bhEne05_InitDamage(BH_PWORK* epw)
                                           5, 12, 15);
                 if ((hp != NULL) && (((short)(((DamageAngle + NJM_DEG_ANG(180.0f)) + NJM_DEG_ANG(45.0f)) & ~0x3FFF)) == (short)(-(hp->prm1 & 3) * NJM_DEG_ANG(90))))
                 {
-                    *(ATR_WORK**)(epw->exp0 + 0x74) = hp;
+                    PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = hp;
                     epw->mode2 = 12;
                     DamageAngle = ((short)(((DamageAngle + NJM_DEG_ANG(180.0f)) + NJM_DEG_ANG(45.0f)) & ~0x3FFF)) + NJM_DEG_ANG(180.0f);
                 }
@@ -5462,7 +5462,7 @@ void bhEne05_InitDamage(BH_PWORK* epw)
             {
                 if (((short)(((DamageAngle + NJM_DEG_ANG(180.0f)) + NJM_DEG_ANG(45.0f)) & ~0x3FFF)) == (short)(-(hp->prm1 & 3) * NJM_DEG_ANG(90)))
                 {
-                    *(ATR_WORK**)(epw->exp0 + 0x74) = hp;
+                    PC_SLOT(ATR_WORK*, epw->exp0, 0x74) = hp;
                     epw->mode2 = 7;
                     DamageAngle = ((short)(((DamageAngle + NJM_DEG_ANG(180.0f)) + NJM_DEG_ANG(45.0f)) & ~0x3FFF)) - NJM_DEG_ANG(180.0f);
                 }
@@ -5760,7 +5760,7 @@ int bhEne05_CheckBackAttack(BH_PWORK* epw)
         return 0;
     } 
 
-    epp = (BH_PWORK*)EXP0_I(0x60);
+    epp = (BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x60);
     if ((epp != NULL) && (bhEne_CheckDirTarget(plp, epp->px, epp->pz, 10922) == 0))
     {
         return 0;

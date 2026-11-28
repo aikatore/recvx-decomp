@@ -2577,7 +2577,7 @@ static void PoisonAttack(O_WRK* op)
 
     njSubVector(&attack_v, &col.c);
 
-    if (*(short*)(*(unsigned char**)(op->exp0 + 0x2F0) + 0x5A) & 1)
+    if (*(short*)(((BH_PWORK*)op->exp0)->exp0 + 0x5A) & 1)
     {
         return;
     }
@@ -2593,7 +2593,7 @@ static void PoisonAttack(O_WRK* op)
     } 
     else
     {
-        if (*(short *)(*(int *)(op->exp0 + 0x2F0) + 0x5C) > 5)
+        if (*(short *)((intptr_t)((BH_PWORK*)op->exp0)->exp0 + 0x5C) > 5)
         {
             if (njRandom() < 0.6)
             {
@@ -2602,7 +2602,7 @@ static void PoisonAttack(O_WRK* op)
         }
         else
         {
-            (*(short *)(*(int *)(op->exp0 + 0x2F0) + 0x5C))++;
+            (*(short *)((intptr_t)((BH_PWORK*)op->exp0)->exp0 + 0x5C))++;
         }
 
         plp->flg |= 4;

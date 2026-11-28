@@ -2736,7 +2736,12 @@ static int bhEne19_ActionChange(BH_PWORK* ewP, FW_WORK* fwP, int act_dst)
     
     if (eaP != NULL) 
     {
+#ifdef PC_ILP32
         njMemCopy4(&fwP->b_status, &fwP->status, 8);
+#else   /* (64-bit: the b_ copy of these 8 fields is not laid out as they are: prgP's alignment) */
+        fwP->b_status = fwP->status; fwP->b_act_flg = fwP->act_flg; fwP->b_prgP = fwP->prgP; fwP->b_act_frm = fwP->act_frm;
+        fwP->b_act_now = fwP->act_now; fwP->b_mtn_rte = fwP->mtn_rte; fwP->b_chg_rte = fwP->chg_rte; fwP->b_act_cnt = fwP->act_cnt;
+#endif
         
         fwP->b_mtn_md = ewP->mtn_md;
         

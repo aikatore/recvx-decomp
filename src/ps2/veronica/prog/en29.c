@@ -187,7 +187,7 @@ static void bhEne29_Init(BH_PWORK* ewP)
     
     if (fwP != NULL) 
     {
-        npSetMemory((unsigned char*)&fwP->status, 252, 0);
+        npSetMemory((unsigned char*)&fwP->status, sizeof(en29_freework) - offsetof(en29_freework, status), 0);
     }
     else
     {
@@ -954,7 +954,12 @@ static int bhEne29_ActionChange(BH_PWORK* ewP, eaw_typ* eawP, int act_dst)
     
     if (eaP != NULL) 
     {
+#ifdef PC_ILP32
         njMemCopy4(&eawP->b_act_flg, &eawP->act_flg, 7);
+#else   /* (64-bit: the b_ copy of these 7 fields is not laid out as they are: prgP's alignment) */
+        eawP->b_act_flg = eawP->act_flg; eawP->b_prgP = eawP->prgP; eawP->b_act_frm = eawP->act_frm; eawP->b_act_now = eawP->act_now;
+        eawP->b_mtn_rte = eawP->mtn_rte; eawP->b_chg_rte = eawP->chg_rte; eawP->b_act_cnt = eawP->act_cnt;
+#endif
         
         eawP->b_mtn_md = ewP->mtn_md;
         
