@@ -225,6 +225,17 @@ void StoreRenderTex(void* tex_adr)
     Ps2ScreenClear();
 }
 
+#ifdef TARGET_PC
+/* LoadToVram's and Send_1024_Clut_data's chain (CNT 6 qwords, REF the image, END 2 qwords) as the DMA sends
+   it, without the DMA: the REF tag holds no host address */
+static void pc_send_image(const unsigned long* data, const void* image, unsigned int qwc)
+{
+    ps2_gif_transfer(3, (const uint32_t*)&data[2], 6);
+    ps2_gif_transfer(3, (const uint32_t*)image, qwc);
+    ps2_gif_transfer(3, (const uint32_t*)&data[18], 2);
+}
+#endif
+
 // 99.82% matching
 int LoadToVram(unsigned long tbp, u_long128* addr, int tbw, int psm, int pos, int width, int height, int size) 
 {
@@ -256,7 +267,11 @@ int LoadToVram(unsigned long tbp, u_long128* addr, int tbw, int psm, int pos, in
     *pBuff++ = SCE_GIF_SET_TAG(size, SCE_GS_FALSE, SCE_GS_FALSE, 0, SCE_GIF_IMAGE, 0);
     *pBuff++ = 0;
     
+#ifdef TARGET_PC
+    *pBuff++ = (u_long)(DMAref | size);
+#else
     *pBuff++ = (u_long)(DMAref | size) | ((u_long)addr << 32);
+#endif
     *pBuff++ = 0;
     
     *pBuff++ = DMAend | 2;
@@ -270,7 +285,11 @@ int LoadToVram(unsigned long tbp, u_long128* addr, int tbw, int psm, int pos, in
     
     D2_SyncTag();
     
+#ifdef TARGET_PC
+    pc_send_image(data, addr, size);
+#else
     loadImage(data);
+#endif
     
     return 0;
 }
@@ -321,7 +340,11 @@ int Send_1024_Clut_data(void* clt_adr, unsigned long send_clut_adr)
             *pBuff++ = SCE_GIF_SET_TAG(64, SCE_GS_FALSE, SCE_GS_FALSE, 0, SCE_GIF_IMAGE, 0);
             *pBuff++ = 0;
             
+#ifdef TARGET_PC
+            *pBuff++ = (unsigned long)(DMAref | 64);
+#else
             *pBuff++ = (unsigned long)(DMAref | 64) | ((unsigned long)pClut << 32);
+#endif
             *pBuff++ = 0;
             
             *pBuff++ = DMAend | 2;
@@ -335,7 +358,11 @@ int Send_1024_Clut_data(void* clt_adr, unsigned long send_clut_adr)
             
             D2_SyncTag();
             
+#ifdef TARGET_PC
+            pc_send_image(data, pClut, 64);
+#else
             loadImage(data);
+#endif
             
             pClut += 4;
         }
@@ -703,6 +730,17 @@ void D2_SyncTag()
 label_0f:
     DPUT_D_PCR(DGET_D_PCR() | tmp); 
 }
+
+#ifdef TARGET_PC
+/* a chain of one END tag and the qwords after it (the shadow's, the movie frame's) as the DMA sends it, without
+   its address in D2_TADR */
+void pc_send_end(const void* tags)
+{
+    const uint32_t* t = (const uint32_t*)tags;
+
+    ps2_gif_transfer(3, t + 4, t[0] & 0xFFFF);
+}
+#endif
 
 // 100% matching! 
 void loadImage(void* tags)

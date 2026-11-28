@@ -2829,7 +2829,11 @@ void Ps2ShadowMain0()
 	Ps2_shadow_vec[2] = -65536.0f;
 	Ps2_shadow_vec[3] = -65536.0f;
 
+#ifdef TARGET_PC
+	pc_send_end(shadow_head);
+#else
 	loadImage((void*)shadow_head);
+#endif
 }
 
 // 100% matching! 
@@ -2837,7 +2841,11 @@ void Ps2ShadowMain1()
 {
 	static const unsigned long shadow_tail[6] = { 0x70000002UL, 0x0UL, 0x1000000000008001UL, 0x0EUL, 0x80000000A1UL, 0x43UL };
 
+#ifdef TARGET_PC
+	pc_send_end(shadow_tail);
+#else
 	loadImage((void*)shadow_tail);
+#endif
 }
 
 // 100% matching! 
