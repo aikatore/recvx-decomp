@@ -218,7 +218,12 @@ void bhEne16_MV02(BH_PWORK* epw)
             epw->ct1--;
             bhEne_CallEffectSE((NJS_POINT3*)&epw->px, 74497);
 
-            if (((BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x0) != NULL) && ((int)(intptr_t)((BH_PWORK*)(intptr_t)EXP0_I(0x3D4)) > 0) && !(plp->stflg & 0x30))
+#ifdef TARGET_PC   /* retail (lw v1, 0(exp0); lw v0, 0x3D4(v1)): the linked work's ct0, as in case 3; not the word at
+                      exp0 + 0x3D4, which lies past this 104-byte work */
+            if (((BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x0) != NULL) && (((BH_PWORK*)PC_SLOT(intptr_t, epw->exp0, 0x0))->ct0 > 0) && !(plp->stflg & 0x30))
+#else
+            if (((BH_PWORK*)EXP0_I(0x0) != NULL) && ((int)((BH_PWORK*)EXP0_I(0x3D4)) > 0) && !(plp->stflg & 0x30))
+#endif
             {
                 plp->dvx = epw->xn - epw->px;
                 plp->dvy = epw->yn - epw->py;
@@ -253,7 +258,12 @@ void bhEne16_MV02(BH_PWORK* epw)
             } 
             else
             {
-                hp = (ATR_WORK*)(BH_PWORK*)(intptr_t)EXP0_I(0x2F0); 
+#ifdef TARGET_PC   /* retail (lw s0, 0x2F0(v1)): the linked work's exp0; with no linked work the PS2 read low memory,
+                      here no wall */
+                hp = (PC_SLOT(BH_PWORK*, epw->exp0, 0) != NULL) ? (ATR_WORK*)PC_SLOT(BH_PWORK*, epw->exp0, 0)->exp0 : NULL;
+#else
+                hp = (ATR_WORK*)(BH_PWORK*)EXP0_I(0x2F0);
+#endif
                 if ((hp != NULL) && (bhCheckWallAttrB89(hp) != 0))
                 {
                     v.x = epw->px - epw->xn;
