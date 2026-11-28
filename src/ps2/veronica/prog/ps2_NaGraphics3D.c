@@ -496,7 +496,7 @@ void    njDrawPolygon3D(NJS_POINT3COL *p, Int n, Uint32 attr)
     unsigned long prim;          
     NJS_SCRVECTOR scr;           
     VU1_STRIP_BUF* vp;            
-    static VU1_STRIP_BUF vb[256]; 
+    static VU1_STRIP_BUF vb[256] __attribute__((aligned(32)));   /* (vu1DrawTriangleStrip*'s lq) */
 
     if (!(attr & 0x20)) 
     {

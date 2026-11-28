@@ -18,7 +18,7 @@
 
 static VU1_STRIP_BUF* pNaCnkVerBufTop;
 static int iNaCnkVerBufMax;
-static VU1_STRIP_BUF NaCnkStrBufTop[200];
+static VU1_STRIP_BUF NaCnkStrBufTop[200] __attribute__((aligned(32)));   /* (lq. 32: as x86 GCC aligns it; arm64 compilers give 8 or less) */
 static unsigned int Vu0ClipFlag;
 static unsigned int Ps2_chunk_buff_flip;
 unsigned int ulCnkCurrentDrawMode;

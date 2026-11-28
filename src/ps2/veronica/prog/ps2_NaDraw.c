@@ -370,7 +370,7 @@ void njDrawTextureSub3D1P(NJS_TEXTURE_VTX* polygon, int count, int flag)
     unsigned int i;               
     unsigned long prim;        
     VU1_STRIP_BUF* vp;          
-    static VU1_STRIP_BUF vb[256]; 
+    static VU1_STRIP_BUF vb[256] __attribute__((aligned(32)));   /* (vu1DrawTriangleStrip*'s lq) */
     unsigned short temp; // not from DWARF
 
     vp = vb;

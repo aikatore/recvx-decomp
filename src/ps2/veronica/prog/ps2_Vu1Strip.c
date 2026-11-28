@@ -35,7 +35,7 @@ float fVu1OffsetX;
 float fVu1OffsetY;
 float fVu1AspectW;
 float fVu1AspectH;
-VU1_PRIM_BUF vu1ScessorBuf[16];
+VU1_PRIM_BUF vu1ScessorBuf[16] __attribute__((aligned(32)));
 void (*pColorCalcFuncTbl[11])(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim) = 
 {
 	vu1GetVertexColor,

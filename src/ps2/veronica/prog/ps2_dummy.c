@@ -37,7 +37,7 @@ unsigned int Ps2_vcount;
 unsigned int Ps2_dbuff;
 unsigned int Ps2_njControl3D_flag;
 unsigned int Ps2_sys_cnt;
-unsigned char Ps2_DRAW_TMP[16384];
+unsigned char Ps2_DRAW_TMP[16384] __attribute__((aligned(32)));   /* (lq/sq: VU1_PRIM_BUF. 32: as x86 GCC aligns it; arm64 compilers give 8 or less) */
 NJS_SCREEN _nj_screen_;
 unsigned int _nj_control_3d_flag_;
 NJS_VERTEX_BUF* _nj_vertex_buf_;
@@ -45,8 +45,8 @@ Uint8* _BSG_END;
 unsigned int Ps2_use_pt_flag;
 NJS_MATRIX crmat;
 float cmmat[2][16]; 
-NJS_MATRIX lcmat[12];
-float mbuf[128][16];
+NJS_MATRIX lcmat[12] __attribute__((aligned(32)));   /* (njInvertMatrix's lq) */
+float mbuf[128][16] __attribute__((aligned(32)));   /* (the matrix stack: njInvertMatrix's lq) */
 unsigned int palbuf[4096];
 #ifdef TARGET_PC
 unsigned char Ps2_tex_mem[PC_TEX_HEAP_SIZE];   /* PS2: 10 MB (pc_prelude.h) */
