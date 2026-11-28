@@ -19,9 +19,16 @@ static void pc_native_send(unsigned int h);
 #endif
 
 // the three vars below were originally defined as unsigned int in ps2_NaFog.c, and redeclared as unsigned long here
+#ifdef TARGET_PC
+/* Read as 64 bits each, they took the word after each of them along into FOGCOL's upper bits (the GS ignores those, the
+   frame stream and Ps2_gs_save keep them): whatever the link put there. Ps2SetFogColor builds the words the i686 build
+   reads (its data in ps2_NaFog.c's order reversed: B, G, R, A), so that every build sends the same */
+extern unsigned int ulNaFogR, ulNaFogG, ulNaFogB, ulNaFogA;
+#else
 extern unsigned long ulNaFogR;
 extern unsigned long ulNaFogG;
 extern unsigned long ulNaFogB;
+#endif
 
 sceGsDBuffDc Db;
 void (*EorFunc)();
@@ -2272,7 +2279,12 @@ void Ps2SetFogColor()
     ((u_long*)WORKBASE)[2] = SCE_GIF_SET_TAG(1, SCE_GS_TRUE, SCE_GS_FALSE, 0, SCE_GIF_PACKED, 1);
     ((u_long*)WORKBASE)[3] = SCE_GIF_PACKED_AD;
     
+#ifdef TARGET_PC
+    ((u_long*)WORKBASE)[4] = Ps2_gs_save.FOGCOL = SCE_GS_SET_RGBAQ(ulNaFogR | (u_long)ulNaFogA << 32, ulNaFogG | (u_long)ulNaFogR << 32,
+                                                                   ulNaFogB | (u_long)ulNaFogG << 32, 0, 0);
+#else
     ((u_long*)WORKBASE)[4] = Ps2_gs_save.FOGCOL = SCE_GS_SET_RGBAQ(ulNaFogR, ulNaFogG, ulNaFogB, 0, 0);
+#endif
     ((u_long*)WORKBASE)[5] = SCE_GS_FOGCOL;
     
     loadImage((void*)0xF0000000); 
