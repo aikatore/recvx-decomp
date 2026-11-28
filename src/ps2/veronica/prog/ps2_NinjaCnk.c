@@ -2222,8 +2222,17 @@ CHUNK_HEAD* njCnkCsUvh(CHUNK_HEAD* pCnk)
         ulpP[32] = SCE_GIF_SET_TAG(0, 1, SCE_GIF_REGLIST, NULL, 0, 3) | ulType2;
         ulpP[33] = GIF_REGLIST(SCE_GS_ST, SCE_GS_RGBAQ, SCE_GS_XYZF2);
         
+#ifdef TARGET_PC
+        /* the VU1 programs' constants: with native 3D no VU1 program runs, and every mesh drawn by them
+           uploads its own (pc_native_3d is read again at each mesh) */
+        if (!pc_native_3d())
+        {
+#endif
         sceDmaSend((sceDmaChan*)D1_CHCR, (void*)0xF0003E80);
         sceDmaSync((sceDmaChan*)D1_CHCR, 0, 0);
+#ifdef TARGET_PC
+        }
+#endif
         
         for (; usStrip; usStrip--)  
         {
@@ -2747,8 +2756,17 @@ CHUNK_HEAD* njCnkCsUvn(CHUNK_HEAD* pCnk)
         ulpP[32] = SCE_GIF_SET_TAG(0, 1, SCE_GIF_REGLIST, NULL, 0, 3) | ulType2;
         ulpP[33] = GIF_REGLIST(SCE_GS_ST, SCE_GS_RGBAQ, SCE_GS_XYZF2);
         
+#ifdef TARGET_PC
+        /* the VU1 programs' constants: with native 3D no VU1 program runs, and every mesh drawn by them
+           uploads its own (pc_native_3d is read again at each mesh) */
+        if (!pc_native_3d())
+        {
+#endif
         sceDmaSend((sceDmaChan*)D1_CHCR, (void*)0xF0003E80);
         sceDmaSync((sceDmaChan*)D1_CHCR, 0, 0);
+#ifdef TARGET_PC
+        }
+#endif
         
         for (; usStrip; usStrip--)  
         {
