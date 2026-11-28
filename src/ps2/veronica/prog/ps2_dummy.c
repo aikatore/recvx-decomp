@@ -1593,7 +1593,11 @@ void Ps2ClearOT()
     
     Ps2_ot_list_no = 0;
     
+#ifdef TARGET_PC
+    Ps2_PP = Ps2_PBUFF;
+#else
     Ps2_PP = (void*)((int)&Ps2_PBUFF | 0x30000000); 
+#endif
     
     for (i = 0; i < 4096; i++) 
     {
@@ -1612,7 +1616,7 @@ void Ps2AddOT(void* p, unsigned int num, float z, unsigned long prim)
 #ifdef TARGET_PC
     /* neither the list nor the packet buffer was bounds-checked: a full one drops the primitive
        (translucent and sorted strips of a very large room, docs/modding/ROOM_FORMAT.md "Limits and budgets") */
-    if ((Ps2_ot_list_no >= PC_OT_ENTRIES) || (((unsigned char*)Ps2_PP + 64 + (((num * 3) + 1) * 16)) > (unsigned char*)((int)&Ps2_PBUFF | 0x30000000) + PC_PBUFF_SIZE))
+    if ((Ps2_ot_list_no >= PC_OT_ENTRIES) || (((unsigned char*)Ps2_PP + 64 + (((num * 3) + 1) * 16)) > Ps2_PBUFF + PC_PBUFF_SIZE))
     {
         static int warned;
 
@@ -1625,7 +1629,7 @@ void Ps2AddOT(void* p, unsigned int num, float z, unsigned long prim)
         return;
     }
 
-    if ((pc_ot_poly != 0) && (((unsigned char*)Ps2_PP + 64 + (((num * 3) + 3) * 16)) > (unsigned char*)((int)&Ps2_PBUFF | 0x30000000) + PC_PBUFF_SIZE))
+    if ((pc_ot_poly != 0) && (((unsigned char*)Ps2_PP + 64 + (((num * 3) + 3) * 16)) > Ps2_PBUFF + PC_PBUFF_SIZE))
     {
         pc_ot_poly = 0;   /* no room for the tag: the entry as the original */
     }
@@ -1767,6 +1771,33 @@ void Ps2DrawOTag()
     Ps2_current_texbreak = 1;
 }
 
+#ifdef TARGET_PC
+/* The walker's chain (Ps2DrawOTagSub) holds numbers instead of addresses: each entry's first tag (REF) the
+   number of its texture tag in Ps2_tp_tag, its second (NEXT, END for the last) the number of the next entry in
+   Ps2_ot_list. pc_ot_send sends the chain as the DMA would: the texture tag's 4 qwords, then the qwords after
+   the NEXT tag, entry by entry. */
+#define PC_OT_TEXREF(n) (DMAref | 0x4 | ((long)(n) << 32))
+static void pc_ot_send(PS2_OT* p)
+{
+    for (;;)
+    {
+        const unsigned long* q = (const unsigned long*)p->p;
+
+        ps2_gif_transfer(3, (const uint32_t*)&Ps2_tp_tag[q[0] >> 32], 4);
+        ps2_gif_transfer(3, (const uint32_t*)(q + 4), (uint32_t)(q[2] & 0xFFFF));
+
+        if ((q[2] & 0x70000000) != DMAnext)
+        {
+            return;
+        }
+
+        p = &Ps2_ot_list[q[2] >> 32];
+    }
+}
+#else
+#define PC_OT_TEXREF(n) (DMAref | 0x4 | ((long)&Ps2_tp_tag[n] << 32))
+#endif
+
 // 98.96% matching
 int Ps2DrawOTagSub(int start_no)
 { 
@@ -1814,11 +1845,19 @@ int Ps2DrawOTagSub(int start_no)
         { 
             if (old_p != NULL) 
             { 
+#ifdef TARGET_PC
+                ((long*)old_p->p)[2] |= (unsigned long)(p - Ps2_ot_list) << 32;   /* the next entry by its number (pc_ot_send) */
+#else
                 ((long*)old_p->p)[2] |= ((unsigned long)p->p & 0xFFFFFFF) << 32; 
+#endif
             }
             else
             { 
+#ifdef TARGET_PC
+                start_addr = p; 
+#else
                 start_addr = p->p; 
+#endif
             }
             
             p_flag = 0; 
@@ -1829,7 +1868,11 @@ int Ps2DrawOTagSub(int start_no)
                 return 4096;
             }
             
+#ifdef TARGET_PC
+            if ((void*)p->tp != (void*)-1) 
+#else
             if ((int)p->tp != -1) 
+#endif
             { 
                 if (tex_cache_num >= 64) 
                 { 
@@ -1877,7 +1920,7 @@ int Ps2DrawOTagSub(int start_no)
                         } 
                         else 
                         { 
-                            ((long*)p->p)[0] = DMAref | 0x4 | ((long)&Ps2_tp_tag[t_no] << 32); 
+                            ((long*)p->p)[0] = PC_OT_TEXREF(t_no); 
                             ((long*)p->p)[1] = 0; 
                             
                             goto loop_end; 
@@ -1928,7 +1971,7 @@ int Ps2DrawOTagSub(int start_no)
                     Ps2_tp_tag[tex_cache_num].CLAMP = SCE_GS_SET_CLAMP_1(SCE_GS_CLAMP, SCE_GS_CLAMP, 255, 0, 255, 0); 
                     Ps2_tp_tag[tex_cache_num].CLAMP_TAG = SCE_GS_CLAMP_1; 
                     
-                    ((long*)p->p)[0] = DMAref | 0x4 | ((long)&Ps2_tp_tag[tex_cache_num] << 32); 
+                    ((long*)p->p)[0] = PC_OT_TEXREF(tex_cache_num); 
                     ((long*)p->p)[1] = 0; 
                     
                     tex_cache_num++; 
@@ -1936,7 +1979,7 @@ int Ps2DrawOTagSub(int start_no)
             } 
             else 
             { 
-                ((long*)p->p)[0] = DMAref | 0x4 | ((long)&Ps2_tp_tag[t_no] << 32); 
+                ((long*)p->p)[0] = PC_OT_TEXREF(t_no); 
                 ((long*)p->p)[1] = 0; 
             }
             
@@ -1967,7 +2010,7 @@ int Ps2DrawOTagSub(int start_no)
 #ifndef TARGET_PC
         loadImage((void*)((int)start_addr & 0xFFFFFF));
 #else
-        loadImage(start_addr); /* host packet buffers may lie beyond the 16 MB the mask assumes */
+        pc_ot_send((PS2_OT*)start_addr);
 #endif
         
         SyncPath(); 
