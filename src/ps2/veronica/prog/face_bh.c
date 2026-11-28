@@ -582,9 +582,11 @@ void fmCnkInitContext(MASK_WORK* fm, void* data, NJS_CNK_OBJECT* root, ML_WORK* 
         {
 #ifndef TARGET_PC
             *nlist++ = (int)&dvp[*nlist * vofs];
-#else
+#elif defined(PC_ILP32)
             *nlist = (intptr_t)&dvp[*nlist * vofs];   /* unsequenced in the original; retail reads, then advances */
             nlist++;
+#else
+            nlist++;   /* 64-bit: a pointer does not fit, the index stays (_fmCnkCalcNormal makes the pointer) */
 #endif
         } 
     }
@@ -1621,11 +1623,19 @@ void _fmCnkCalcNormal(MASK_WORK* fm)
         
         for (i = 0; i++ < list->nvnum; )
         {
+#ifdef PC_ILP32
             njGetPlaneNormal2(dvp1, nvp[0], nvp[1], &norm);
+#else
+            njGetPlaneNormal2(dvp1, (NJS_POINT3*)&dvp[((unsigned int*)nvp)[0] * vofs], (NJS_POINT3*)&dvp[((unsigned int*)nvp)[1] * vofs], &norm);
+#endif
             
             njUnitVector(&norm);
             
+#ifdef PC_ILP32
             nvp += 2; 
+#else
+            nvp = (NJS_POINT3**)((unsigned int*)nvp + 2);   /* 64-bit: two vertex indices (fmCnkInit keeps them) */
+#endif
             
             dnp1->x += norm.x;
             dnp1->y += norm.y;

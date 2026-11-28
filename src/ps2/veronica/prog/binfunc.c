@@ -1,5 +1,6 @@
 #include "../../../ps2/veronica/prog/binfunc.h"
 
+#if !defined(TARGET_PC) || defined(PC_ILP32)   /* 64-bit: pc/glue/disc64.c converts into the native structs */
 // 100% matching!
 int bhMlbBinRealize(void* bin_datP, ML_WORK* mlwP)
 {
@@ -245,3 +246,4 @@ int bhMnbBinRealize(void* bin_datP, MN_WORK* mnwP)
     
     return 1;
 }
+#endif

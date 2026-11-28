@@ -362,10 +362,19 @@ void bhInitEvent()
     
     bhControlEnemy();
 
+#ifdef TARGET_PC
+    bhScdPtr = (unsigned short*)(uintptr_t)rom->evtp->scd0;   /* (offsets: bhScenarioCheck adds evtp) */
+    bhScd2Ptr = (unsigned short*)(uintptr_t)rom->evtp->scd1;
+#else
     bhScdPtr = rom->evtp->scd0;
     bhScd2Ptr = rom->evtp->scd1;
+#endif
     
+#ifdef TARGET_PC
+    bhEvdPtr = (unsigned char*)(uintptr_t)rom->evtp->evd;
+#else
     bhEvdPtr = (unsigned char*)rom->evtp->evd;
+#endif
     
     bhCetask = bhEtask;
     

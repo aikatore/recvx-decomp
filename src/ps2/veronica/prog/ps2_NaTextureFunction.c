@@ -4,6 +4,27 @@
 #include "../../../ps2/veronica/prog/ps2_texture.h"
 #include "../../../ps2/veronica/prog/main.h"
 
+/* a texture's TIM2 header (in the disc's data, then the texture heap) keeps the heap's list in its ADMIN record */
+#ifdef PC_ILP32
+#define ADM(f) (f)
+#define ADM_SET(f, p) ((f) = (p))
+#else
+/* 64-bit: the record has the disc's 24 bytes, its pointers are 32-bit codes (types.h ADMIN): the offset from adm_anchor
+   (the heap, the disc's data and the list heads all lie in the executable's data), 0 NULL, -1 (void*)-1 */
+static char adm_anchor;
+static void* adm_ptr(int c) { return c == 0 ? NULL : c == -1 ? (void*)-1 : (void*)((uintptr_t)&adm_anchor + (intptr_t)c); }   /* (integer arithmetic: the pointer is not adm_anchor's) */
+static int adm_code(const void* p)
+{
+    intptr_t d = (intptr_t)((uintptr_t)p - (uintptr_t)&adm_anchor);
+    if (p == NULL) return 0;
+    if (p == (void*)-1) return -1;
+    if (d != (int)d || d == 0 || d == -1) host_fatal("A texture lies outside the game's memory (%p).", p);
+    return (int)d;
+}
+#define ADM(f) adm_ptr(f)
+#define ADM_SET(f, p) ((f) = adm_code(p))
+#endif
+
 NJS_TEXMEMLIST* Ps2_tex_info __attribute__((aligned(64)));
 unsigned int Ps2_texmemlist_num;
 void* Ps2_tex_buff;
@@ -67,19 +88,19 @@ void	njInitTexture(NJS_TEXMEMLIST *addr,Uint32 n)
     
     Ps2_tm_list_1st.admin.size = 0;                  
     
-    Ps2_tm_list_1st.admin.addr = Ps2_tex_buff;      
+    ADM_SET(Ps2_tm_list_1st.admin.addr, Ps2_tex_buff);      
     
-    Ps2_tm_list_1st.admin.before = (void*)-1;
-    Ps2_tm_list_1st.admin.after = &Ps2_tm_list_last;   
+    ADM_SET(Ps2_tm_list_1st.admin.before, (void*)-1);
+    ADM_SET(Ps2_tm_list_1st.admin.after, &Ps2_tm_list_last);   
     
     Ps2_tm_list_last.admin.gindex = -1;                
     
     Ps2_tm_list_last.admin.size = 0;               
     
-    Ps2_tm_list_last.admin.addr = (void*)-1;           
+    ADM_SET(Ps2_tm_list_last.admin.addr, (void*)-1);           
     
-    Ps2_tm_list_last.admin.before = &Ps2_tm_list_1st;  
-    Ps2_tm_list_last.admin.after = (void*)-1;
+    ADM_SET(Ps2_tm_list_last.admin.before, &Ps2_tm_list_1st);  
+    ADM_SET(Ps2_tm_list_last.admin.after, (void*)-1);
     
     Ps2_tex_info = addr;  
     
@@ -590,18 +611,18 @@ int Ps2TextureMalloc(NJS_TEXMEMLIST* p)
         
         timp->admin.gindex = p->globalIndex;
         
-        last2 = Ps2_tm_list_last.admin.before;
+        last2 = ADM(Ps2_tm_list_last.admin.before);
         
-        timp->admin.before = Ps2_tm_list_last.admin.before;
-        timp->admin.after = &Ps2_tm_list_last;
+        ADM_SET(timp->admin.before, ADM(Ps2_tm_list_last.admin.before));
+        ADM_SET(timp->admin.after, &Ps2_tm_list_last);
         
-        last2->admin.after = Ps2_now_free;
+        ADM_SET(last2->admin.after, Ps2_now_free);
         
-        Ps2_tm_list_last.admin.before = Ps2_now_free;
+        ADM_SET(Ps2_tm_list_last.admin.before, Ps2_now_free);
         
         timp->admin.count = 1;
         
-        timp->admin.addr = p->texinfo.texsurface.pSurface = Ps2_now_free;
+        ADM_SET(timp->admin.addr, p->texinfo.texsurface.pSurface = Ps2_now_free);
         
         Ps2_render_p = Ps2_now_free;
         
@@ -627,18 +648,18 @@ int Ps2TextureMalloc(NJS_TEXMEMLIST* p)
     
     timp->admin.gindex = p->globalIndex;
     
-    last2 = Ps2_tm_list_last.admin.before;
+    last2 = ADM(Ps2_tm_list_last.admin.before);
     
-    timp->admin.before = last2;
-    timp->admin.after = &Ps2_tm_list_last;
+    ADM_SET(timp->admin.before, last2);
+    ADM_SET(timp->admin.after, &Ps2_tm_list_last);
     
-    last2->admin.after = Ps2_now_free;
+    ADM_SET(last2->admin.after, Ps2_now_free);
     
-    Ps2_tm_list_last.admin.before = Ps2_now_free;
+    ADM_SET(Ps2_tm_list_last.admin.before, Ps2_now_free);
     
     timp->admin.count = 1;
     
-    timp->admin.addr = p->texinfo.texsurface.pSurface = Ps2_now_free;
+    ADM_SET(timp->admin.addr, p->texinfo.texsurface.pSurface = Ps2_now_free);
     
     Ps2MemCopy4(Ps2_now_free, p->texinfo.texaddr, size >> 2);
     
@@ -677,11 +698,11 @@ int Ps2TextureFree(NJS_TEXMEMLIST* p)
     
     if (*temp2 == 0) 
     {
-        before = timp->admin.before;
-        after = timp->admin.after;
+        before = ADM(timp->admin.before);
+        after = ADM(timp->admin.after);
         
-        before->admin.after = after;
-        after->admin.before = before;
+        ADM_SET(before->admin.after, after);
+        ADM_SET(after->admin.before, before);
         
         timp->admin.gindex = 0;
         
@@ -689,10 +710,10 @@ int Ps2TextureFree(NJS_TEXMEMLIST* p)
         
         *temp2 = 0;
         
-        timp->admin.addr = NULL;
+        ADM_SET(timp->admin.addr, NULL);
         
-        timp->admin.before = NULL;
-        timp->admin.after = NULL;
+        ADM_SET(timp->admin.before, NULL);
+        ADM_SET(timp->admin.after, NULL);
         
         p->texinfo.texsurface.TextureSize = 0;
         
@@ -744,26 +765,26 @@ int Ps2TextureGarbageCollectionAll()
     
     ring_check();
     
-    for (p = &Ps2_tm_list_1st; p->admin.after != &Ps2_tm_list_last; p = (TIM2_PICTUREHEADER_EX*)real_p)
+    for (p = &Ps2_tm_list_1st; ADM(p->admin.after) != &Ps2_tm_list_last; p = (TIM2_PICTUREHEADER_EX*)real_p)
     {
         if (0) // FAKE
         {
             &p != NULL;
         }
         
-        temp = p->admin.after; 
+        temp = ADM(p->admin.after); 
         
-        after2 = temp->admin.after; 
+        after2 = ADM(temp->admin.after); 
 
-        real_p = (unsigned char*)((intptr_t)p->admin.addr + p->admin.size); 
+        real_p = (unsigned char*)((intptr_t)ADM(p->admin.addr) + p->admin.size); 
 
         if (((TIM2_PICTUREHEADER_EX*)real_p != temp) && (temp != &Ps2_tm_list_last))
         {
-            after2->admin.before = real_p; 
+            ADM_SET(after2->admin.before, real_p); 
             
-            temp->admin.addr = real_p;  
+            ADM_SET(temp->admin.addr, real_p);  
             
-            p->admin.after = real_p;
+            ADM_SET(p->admin.after, real_p);
 
             after2 = (TIM2_PICTUREHEADER_EX*)real_p;
 
@@ -777,11 +798,11 @@ int Ps2TextureGarbageCollectionAll()
 
     ring_check();
 
-    p = Ps2_tm_list_last.admin.before;
+    p = ADM(Ps2_tm_list_last.admin.before);
     
     size = p->admin.size;
     
-    Ps2_now_free = (void*)((intptr_t)p->admin.addr + size);
+    Ps2_now_free = (void*)((intptr_t)ADM(p->admin.addr) + size);
 
     return 1;
 }
@@ -796,7 +817,7 @@ int ring_check()
   
     do 
     {
-        p = p->admin.after;
+        p = ADM(p->admin.after);
         
         if (p == &Ps2_tm_list_last) 
         {
@@ -806,5 +827,5 @@ int ring_check()
 
     after = p;
     
-    return printf("RING ERROR %x\n", after->admin.addr);
+    return printf("RING ERROR %x\n", ADM(after->admin.addr));
 }

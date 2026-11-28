@@ -28,13 +28,21 @@ static const NJS_MKEY_A_MOD NullMka;
    first key (frame frm_num of a looping motion is its frame 0); everything else reads as retail. */
 typedef struct { void** slot[3]; void* orig[3]; int n; } PcKeyPatch;
 static unsigned char pc_keybuf[3][0x10000];
+#ifdef PC_ILP32
+#define PC_MD2_TBL(m) ((unsigned char*)(m)->md2P)   /* the key pointer table, where the keys' reads run into */
+#define PC_MD2_ENT sizeof(NJS_MDATA2_MOD)
+#else   /* 64-bit: md2P is the converted copy (pc/glue/disc64.c); the reads run into the disc's table */
+unsigned char* pc_mnb_md2(const MN_WORK* mnwP);
+#define PC_MD2_TBL(m) pc_mnb_md2(m)
+#define PC_MD2_ENT 8
+#endif
 
 static void pc_patch_key(PcKeyPatch* pp, MN_WORK* mnwP, void** slot, int size, int frm)
 {
     unsigned char* keys = *slot;
-    unsigned char* tbl = (unsigned char*)mnwP->md2P;
+    unsigned char* tbl = PC_MD2_TBL(mnwP);
 
-    if (keys == NULL || keys + (frm + 1) * size <= tbl || keys + frm * size >= tbl + mnwP->obj_num * sizeof(NJS_MDATA2_MOD))
+    if (keys == NULL || keys + (frm + 1) * size <= tbl || keys + frm * size >= tbl + mnwP->obj_num * PC_MD2_ENT)
         return;
     if (pp->n == 3 || (frm + 1) * size > (int)sizeof(pc_keybuf[0]))   /* ponytail: then retail's read */
         return;

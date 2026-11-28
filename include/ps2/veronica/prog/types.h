@@ -1,6 +1,10 @@
 #ifndef _TYPES_H_
 #define _TYPES_H_
 
+#ifndef TARGET_PC
+#define PC_ILP32 1   /* the EE's 32-bit pointers (the PC: pc_prelude.h, i686 only) */
+#endif
+
 #include "override_katana.h"
 #include <ninja.h>
 #include <sg_gd.h>
@@ -433,9 +437,15 @@ typedef struct LGT_WORK
     int wax;              // offset 0xC8, size 0x4
     int way;              // offset 0xCC, size 0x4
     int waz;              // offset 0xD0, size 0x4
+#ifdef PC_ILP32
     unsigned char* lkwkp; // offset 0xD4, size 0x4
     unsigned char* exp;   // offset 0xD8, size 0x4
 	NJS_LIGHT_PTR* light; // offset 0xDC, size 0x4
+#else   /* 64-bit: only ever cleared, never read: the room file's 32 bits (the light table keeps its disc layout) */
+    unsigned int lkwkp;
+    unsigned int exp;
+    unsigned int light;
+#endif
 } LGT_WORK;
 
 typedef struct LGT_WRK
@@ -968,9 +978,15 @@ typedef struct HWS_WORK
 typedef struct EVT_WORK
 {
 	// total size: 0xC
+#ifndef PC_ILP32   /* 64-bit: offsets into the room's event data (bhInitEvent adds evtp), the disc's 32 bits */
+    unsigned int scd0;    // offset 0x0, size 0x4
+    unsigned int scd1;    // offset 0x4, size 0x4
+    unsigned int evd;     // offset 0x8, size 0x4
+#else
     unsigned short* scd0; // offset 0x0, size 0x4
     unsigned short* scd1; // offset 0x4, size 0x4
     unsigned short* evd;  // offset 0x8, size 0x4
+#endif
 } EVT_WORK;
 
 typedef struct NJS_POINT4
@@ -1198,7 +1214,11 @@ typedef struct CAM_KEYF_WORK
     float prm_2;            // offset 0x70, size 0x4
     float prm_3;            // offset 0x74, size 0x4
     float prm_4;            // offset 0x78, size 0x4
+#ifdef PC_ILP32
     unsigned char* recp;    // offset 0x7C, size 0x4
+#else
+    unsigned int recp;      /* 64-bit: unused, the room file's 32 bits (EVC_WORK keeps its disc layout) */
+#endif
 } CAM_KEYF_WORK;
 
 typedef struct EVC_WORK
@@ -1583,9 +1603,15 @@ typedef struct ADMIN
     unsigned int gindex; // offset 0x0, size 0x4
     unsigned int size;   // offset 0x4, size 0x4
     unsigned int count;  // offset 0x8, size 0x4
+#ifdef PC_ILP32
     void* addr;          // offset 0xC, size 0x4
     void* before;        // offset 0x10, size 0x4
     void* after;         // offset 0x14, size 0x4
+#else   /* 64-bit: in the TIM2 header, the disc's 24 bytes: codes of ps2_NaTextureFunction.c ADM_SET */
+    int addr;
+    int before;
+    int after;
+#endif
 } ADMIN;
 
 typedef struct TIM2_PICTUREHEADER_EX 

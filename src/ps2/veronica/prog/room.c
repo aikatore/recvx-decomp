@@ -76,23 +76,32 @@ void bhSetRoom()
         return;
     }
     
+#ifndef PC_ILP32
+    {   /* 64-bit: the header, its cuts and lights into the native structs (pc/glue/disc64.c) */
+        void pc_rom_convert(ROM_WORK* rom, unsigned char* base, const unsigned char* hdr);
+        pc_rom_convert(rom, sys->rdtp, &reladr[*(unsigned int*)(reladr + 16)]);
+    }
+#else
     njMemCopy(rom, &reladr[*(unsigned int*)(reladr + 16)], 1004);
     
     for (romp = (unsigned int*)rom; (uintptr_t)romp < (uintptr_t)&rom->dmp00; romp++) 
     {
         *romp = (uintptr_t)sys->rdtp + *romp;
     }
+#endif
     
 #ifdef TARGET_PC
     rom->mesp = pc_lang_room_mes(rom->mesp);   /* the language's messages (pc/glue/lang_glue.c) */
     
 #endif
+#ifdef PC_ILP32
     cp = rom->cutp;
     
     for (i = 0; i < rom->cut_n; i++, cp++)
     {
         cp->cuttp = (CUT_WRK*)&sys->rdtp[*(unsigned int*)&cp->cuttp];
     }
+#endif
     
     rom->grand[31] = 0;
     
@@ -699,9 +708,13 @@ void bhSetEneMtn(unsigned char* datp, BH_PWORK* ep, int id)
     unsigned char* emtnp; 
     unsigned int* memp; // not from the debugging symbols
 
+#ifdef PC_ILP32
     memp = (unsigned int*)&sys->memp;
     
     *memp = (*memp + 7) & ~0x7;
+#else
+    sys->memp = (unsigned char*)(((uintptr_t)sys->memp + 7) & ~(uintptr_t)7);   /* (the original: the pointer's low word) */
+#endif
     
     ep->mnwP = (MN_WORK*)sys->memp;
     ep->mnwPb = ep->mnwP;
@@ -740,9 +753,13 @@ void bhSetRoomMtn(unsigned char* datp)
     unsigned char* emtnp; 
     unsigned int* memp; // not from the debugging symbols
 
+#ifdef PC_ILP32
     memp = (unsigned int*)&sys->memp;
     
     *memp = (*memp + 7) & ~0x7;
+#else
+    sys->memp = (unsigned char*)(((uintptr_t)sys->memp + 7) & ~(uintptr_t)7);   /* (the original: the pointer's low word) */
+#endif
     
     sys->rmthp = (MN_WORK*)sys->memp;
     
