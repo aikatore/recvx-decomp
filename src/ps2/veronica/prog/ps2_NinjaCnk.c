@@ -1394,6 +1394,33 @@ CHUNK_HEAD* njCnkCvVnPs2(CHUNK_HEAD* pCnk)
     fog = 0;
 
     lp = pNaCnkCrntLighting->pLightTop;
+#ifdef TARGET_PC
+    if (lp == &NaCnkLightEs || lp == &NaCnkLightSs)
+    {
+        /* Lightings 0 and 2 hold one light, but lights 1-3 are read too (lLightMax masks their mode and state bits, not
+           their values): the data after the light. This is the i686 build's (ps2_NinjaCnk.c's definitions in reverse
+           order, the VU1_COLORs 64-byte aligned): NaCnkLightEm[0..2] after NaCnkLightSs, and NaCnkAmbientSm, Ss, Em
+           each with its padding (0) after NaCnkLightEs. Given explicitly, so that every build reads the same */
+        static CNK_LIGHT next[4];
+        static VU1_COLOR* const amb[3] = { &NaCnkAmbientSm, &NaCnkAmbientSs, &NaCnkAmbientEm };
+        int i;
+
+        next[0] = *lp;
+        for (i = 0; i < 3; i++)
+        {
+            if (lp == &NaCnkLightSs)
+            {
+                next[1 + i] = NaCnkLightEm[i];
+            }
+            else
+            {
+                memset(&next[1 + i], 0, sizeof(CNK_LIGHT));
+                memcpy(&next[1 + i], amb[i], sizeof(VU1_COLOR));
+            }
+        }
+        lp = next;
+    }
+#endif
     
     v[0][0] = lp->fCx;
     v[0][1] = lp[1].fCx;
