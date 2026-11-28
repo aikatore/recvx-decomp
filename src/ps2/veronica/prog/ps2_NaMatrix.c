@@ -1586,15 +1586,8 @@ void	njTransposeMatrix(NJS_MATRIX *m)
 // 100% matching!
 static float njAtan2b(float a, float b)
 {
-#if defined(TARGET_PC) && defined(RECVX_PORTABLE_MATH)
-    return pm_atan2_x87(a, b);   /* the same bits in plain C (pc_math.h: non-x86 builds) */
-#elif defined(TARGET_PC) && (defined(__x86_64__) || (defined(_WIN32) && defined(__i386__)))
-    /* the x87 fpatan the Linux i686 build's libm computes atan2 with (glibc i386), so every build gets the same bits:
-       x86-64's glibc rounds some results the other way, and Windows' UCRT has an atan2 of its own (fpatan's result
-       does not depend on the x87 precision control, which Windows threads start at 53 bits) */
-    __float80 r;   /* (long: the prelude's long long) */
-    __asm__("fpatan" : "=t"(r) : "0"((__float80)b), "u"((__float80)a) : "st(1)");
-    return (double)r;
+#ifdef TARGET_PC
+    return pm_atan2_x87(a, b);   /* the x87 fpatan's atan2, rounded to double, then to float (the Linux i686 build's libm), in plain C on every build (pc_math.h) */
 #else
     return atan2(a, b);
 #endif
