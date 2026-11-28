@@ -738,13 +738,96 @@ void pc_send_end(const void* tags)
 {
     const uint32_t* t = (const uint32_t*)tags;
 
+    if (pc_native_3d())
+    {
+        pc_send_regs(tags);
+        return;
+    }
     ps2_gif_transfer(3, t + 4, t[0] & 0xFFFF);
+}
+
+/* The native path: qwc qwords of GIF data whose tags are PACKED lists of A+D and XYZF2 (render
+   state: FRAME, TEST, ALPHA, TEX0, ..., and the full-screen and shadow sprites' PRIM, RGBAQ, UV,
+   XYZ writes) handed to the frame stream as those register writes, as the GIF makes them
+   (pc/src/gs/gs.c packed_write); from a tag of another kind on (none in the game's state
+   packets) the GIF takes the rest. */
+void pc_gif_regs(const void* gif, unsigned int qwc)
+{
+    const unsigned long* q = (const unsigned long*)gif;
+    unsigned int i = 0, k, r;
+
+    while (i < qwc)
+    {
+        unsigned long tag = q[i * 2], regs = q[(i * 2) + 1];
+        unsigned int nloop = (unsigned int)(tag & 0x7FFF), nreg = (unsigned int)((tag >> 60) & 0xF);
+        int other = 0;
+
+        if (nreg == 0)
+        {
+            nreg = 16;
+        }
+        if (nloop == 0)   /* a tag without data: its PRE only, as the GIF */
+        {
+            if (((tag >> 46) & 1))
+            {
+                gs_write_reg(0x00, (tag >> 47) & 0x7FF);
+            }
+            i++;
+            continue;
+        }
+        for (r = 0; r < nreg; r++)
+        {
+            other |= (((regs >> (r * 4)) & 0xF) != 0xE) && (((regs >> (r * 4)) & 0xF) != 0x4);
+        }
+        if ((((tag >> 58) & 3) != 0) || other || ((i + 1 + (nloop * nreg)) > qwc))
+        {
+            ps2_gif_transfer(3, (const uint32_t*)&q[i * 2], qwc - i);
+            return;
+        }
+        if (((tag >> 46) & 1))   /* PRE */
+        {
+            gs_write_reg(0x00, (tag >> 47) & 0x7FF);
+        }
+        i++;
+        for (k = 0; k < nloop; k++)
+        {
+            for (r = 0; r < nreg; r++, i++)
+            {
+                const unsigned long lo = q[i * 2], hi = q[(i * 2) + 1];
+
+                if (((regs >> (r * 4)) & 0xF) == 0xE)
+                {
+                    gs_write_reg((int)(hi & 0xFF), lo);
+                }
+                else   /* XYZF2, XYZF3 by ADC */
+                {
+                    gs_write_reg((int)(((hi >> 47) & 1) ? 0x0C : 0x04), (lo & 0xFFFF) | (((lo >> 32) & 0xFFFF) << 16) |
+                                 (((hi >> 4) & 0xFFFFFF) << 32) | (((hi >> 36) & 0xFF) << 56));
+                }
+            }
+        }
+    }
+}
+
+/* a scratchpad packet (one END tag, then its qwords) on the native path: its register writes */
+void pc_send_regs(const void* tags)
+{
+    const unsigned long* q = (const unsigned long*)tags;
+
+    pc_gif_regs(q + 2, (unsigned int)(q[0] & 0xFFFF));
 }
 #endif
 
 // 100% matching! 
 void loadImage(void* tags)
 {
+#ifdef TARGET_PC
+    if ((tags == (void*)0xF0000000) && pc_native_3d())   /* the scratchpad's packet: no DMA (pc_send_regs) */
+    {
+        pc_send_regs((const void*)WORKBASE);
+        return;
+    }
+#endif
 #ifndef TARGET_PC
     asm volatile (bc0t label_0f);
 #else

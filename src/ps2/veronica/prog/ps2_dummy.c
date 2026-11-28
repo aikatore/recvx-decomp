@@ -1844,15 +1844,15 @@ static void pc_ot_send(PS2_OT* p)
     {
         const unsigned long* q = (const unsigned long*)p->p;
 
-        ps2_gif_transfer(3, (const uint32_t*)&Ps2_tp_tag[q[0] >> 32], 4);
-
-        if (p->pad != 0)
+        if (p->pad != 0)   /* (the native path): the texture tag's and the ALPHA writes, then the record */
         {
-            ps2_gif_transfer(3, (const uint32_t*)(q + 4), 2);
+            pc_gif_regs(&Ps2_tp_tag[q[0] >> 32], 4);
+            pc_gif_regs(q + 4, 2);
             native_emit(p->pad - 1);
         }
         else
         {
+            ps2_gif_transfer(3, (const uint32_t*)&Ps2_tp_tag[q[0] >> 32], 4);
             ps2_gif_transfer(3, (const uint32_t*)(q + 4), (uint32_t)(q[2] & 0xFFFF));
         }
 
