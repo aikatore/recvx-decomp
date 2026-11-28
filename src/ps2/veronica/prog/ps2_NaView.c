@@ -291,12 +291,11 @@ void _Make_ClipMatrix(sceVu0FMATRIX sc, float scr, float near, float far)
     }
 #else
     { /* asm2c */
-        ee_reg cv_mp2 = {{0}};
-        cv_mp2.sd[0] = (int32_t)(uintptr_t)(mp2);
-        vu_load_vf(24, EE_PTR((cv_mp2.w[0] + (uint32_t)(0))));
-        vu_load_vf(25, EE_PTR((cv_mp2.w[0] + (uint32_t)(16))));
-        vu_load_vf(26, EE_PTR((cv_mp2.w[0] + (uint32_t)(32))));
-        vu_load_vf(27, EE_PTR((cv_mp2.w[0] + (uint32_t)(48))));
+        char* const cv_mp2 = (char*)(mp2);
+        vu_load_vf(24, cv_mp2);
+        vu_load_vf(25, (cv_mp2 + 16));
+        vu_load_vf(26, (cv_mp2 + 32));
+        vu_load_vf(27, (cv_mp2 + 48));
     }
 #endif
 
@@ -321,16 +320,13 @@ void _Make_ClipMatrix(sceVu0FMATRIX sc, float scr, float near, float far)
 #else
     { /* asm2c */
         float F8 = 0.0f, F9 = 0.0f;
-        ee_reg cv_fM = {{0}};
-        ee_reg cv_fh = {{0}};
-        ee_reg cv_fw = {{0}};
-        cv_fM.sd[0] = (int32_t)(uintptr_t)(fM);
-        cv_fh.sd[0] = (int32_t)(uintptr_t)(fh);
-        cv_fw.sd[0] = (int32_t)(uintptr_t)(fw);
-        F8 = EE_LWF((cv_fw.w[0] + (uint32_t)(0)));
-        F9 = EE_LWF((cv_fh.w[0] + (uint32_t)(0)));
-        EE_SWF((cv_fM.w[0] + (uint32_t)(44)), F8);
-        EE_SWF((cv_fM.w[0] + (uint32_t)(40)), F9);
+        char* const cv_fM = (char*)(fM);
+        char* const cv_fh = (char*)(fh);
+        char* const cv_fw = (char*)(fw);
+        F8 = EE_LWFP(cv_fw);
+        F9 = EE_LWFP(cv_fh);
+        EE_SWFP(cv_fM + 44, F8);
+        EE_SWFP(cv_fM + 40, F9);
     }
 #endif
 } 

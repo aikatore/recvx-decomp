@@ -208,42 +208,38 @@ void	njCalcPoints(NJS_MATRIX *m, NJS_POINT3 *ps, NJS_POINT3 *pd, Int num)
     { /* asm2c */
         ee_reg R8 = {{0}}, R10 = {{0}}, R11 = {{0}}, R13 = {{0}}, R14 = {{0}};
         int ee_cond;
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        ee_reg op2 = {{0}};
-        ee_reg op3 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        op1.sd[0] = (int32_t)(uintptr_t)(ps);
-        op2.sd[0] = (int32_t)(uintptr_t)(pd);
-        op3.sd[0] = (int32_t)(uintptr_t)(&num);
-        R8.sd[0] = EE_LW((op3.w[0] + (uint32_t)(0)));
-        R10.d[0] = ee_ldl(R10.d[0], (op1.w[0] + (uint32_t)(7)));
-        R10.d[0] = ee_ldr(R10.d[0], (op1.w[0] + (uint32_t)(0)));
-        R11.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        char* const op0 = (char*)(m);
+        char* op1 = (char*)(ps);
+        char* op2 = (char*)(pd);
+        char* const op3 = (char*)(&num);
+        R8.sd[0] = EE_LWP(op3);
+        R10.d[0] = ee_ldlp(R10.d[0], op1 + 7);
+        R10.d[0] = ee_ldrp(R10.d[0], op1);
+        R11.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R10, &R11, &R10);
         vu_load_vf(4, &R10);
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(48))));
+        vu_load_vf(5, op0);
+        vu_load_vf(6, (op0 + 16));
+        vu_load_vf(7, (op0 + 32));
+        vu_load_vf(8, (op0 + 48));
     l_002D67C4:;
-        op1.sd[0] = (int32_t)(op1.w[0] + (uint32_t)(12));
+        op1 += 12;
         vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
         vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
         vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
         vu_upper(U_MADD, 14, 18, 8, 0, BC_W);
         R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(-1));
-        R10.d[0] = ee_ldl(R10.d[0], (op1.w[0] + (uint32_t)(7)));
-        R10.d[0] = ee_ldr(R10.d[0], (op1.w[0] + (uint32_t)(0)));
-        R11.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        R10.d[0] = ee_ldlp(R10.d[0], op1 + 7);
+        R10.d[0] = ee_ldrp(R10.d[0], op1);
+        R11.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R10, &R11, &R10);
         vu_load_vf(4, &R10);
         vu_store_vf(&R13, 18);
         ee_pcpyud(&R14, &R13, &R13);
-        ee_sdl((op2.w[0] + (uint32_t)(7)), R13.d[0]);
-        ee_sdr((op2.w[0] + (uint32_t)(0)), R13.d[0]);
-        EE_SW((op2.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))), R14.d[0]);
-        op2.sd[0] = (int32_t)(op2.w[0] + (uint32_t)(12));
+        ee_sdlp(op2 + 7, R13.d[0]);
+        ee_sdrp(op2, R13.d[0]);
+        EE_SWP(op2 + offsetof(NJS_VECTOR, z), R14.d[0]);
+        op2 += 12;
         ee_cond = (R8.sd[0] > 0);
         if (ee_cond) goto l_002D67C4;
     }
@@ -275,16 +271,14 @@ void    njGetTranslation(NJS_MATRIX *m, NJS_POINT3 *p)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        op1.sd[0] = (int32_t)(uintptr_t)(p);
-        R8.sd[0] = EE_LW((op0.w[0] + (uint32_t)(48)));
-        R9.sd[0] = EE_LW((op0.w[0] + (uint32_t)(52)));
-        R10.sd[0] = EE_LW((op0.w[0] + (uint32_t)(56)));
-        EE_SW((op1.w[0] + (uint32_t)(offsetof(NJS_POINT3, x))), R8.d[0]);
-        EE_SW((op1.w[0] + (uint32_t)(offsetof(NJS_POINT3, y))), R9.d[0]);
-        EE_SW((op1.w[0] + (uint32_t)(offsetof(NJS_POINT3, z))), R10.d[0]);
+        char* const op0 = (char*)(m);
+        char* const op1 = (char*)(p);
+        R8.sd[0] = EE_LWP(op0 + 48);
+        R9.sd[0] = EE_LWP(op0 + 52);
+        R10.sd[0] = EE_LWP(op0 + 56);
+        EE_SWP(op1 + offsetof(NJS_POINT3, x), R8.d[0]);
+        EE_SWP(op1 + offsetof(NJS_POINT3, y), R9.d[0]);
+        EE_SWP(op1 + offsetof(NJS_POINT3, z), R10.d[0]);
     }
 #endif
 }
@@ -307,9 +301,8 @@ void    njUnitTransPortion(NJS_MATRIX *m)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(48))), 0);
+        char* const op0 = (char*)(m);
+        vu_store_vf((op0 + 48), 0);
     }
 #endif
 }
@@ -340,15 +333,14 @@ void    njUnitRotPortion(NJS_MATRIX *m)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
+        char* const op0 = (char*)(m);
         vu_upper(U_MUL, 15, 4, 0, 0, BC_W);
         vu_mr32(15, 5, 4);
         vu_mr32(15, 6, 5);
         vu_mr32(15, 7, 6);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 5);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 6);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 7);
+        vu_store_vf((op0 + 32), 5);
+        vu_store_vf((op0 + 16), 6);
+        vu_store_vf(op0, 7);
     }
 #endif
 }
@@ -407,18 +399,16 @@ Bool	njPushMatrix(NJS_MATRIX *m)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(fpSrc);
-        op1.sd[0] = (int32_t)(uintptr_t)(fpDst);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(48))));
-        vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(0))), 4);
-        vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(16))), 5);
-        vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(32))), 6);
-        vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(48))), 7);
+        char* const op0 = (char*)(fpSrc);
+        char* const op1 = (char*)(fpDst);
+        vu_load_vf(4, op0);
+        vu_load_vf(5, (op0 + 16));
+        vu_load_vf(6, (op0 + 32));
+        vu_load_vf(7, (op0 + 48));
+        vu_store_vf(op1, 4);
+        vu_store_vf((op1 + 16), 5);
+        vu_store_vf((op1 + 32), 6);
+        vu_store_vf((op1 + 48), 7);
     }
 #endif
 
@@ -472,16 +462,15 @@ void	njUnitMatrix(register NJS_MATRIX *m)
     }
 #else
     { /* asm2c */
-        ee_reg cv_m = {{0}};
-        cv_m.sd[0] = (int32_t)(uintptr_t)(m);
+        char* const cv_m = (char*)(m);
         vu_upper(U_MUL, 15, 4, 0, 0, BC_W);
         vu_mr32(15, 5, 4);
         vu_mr32(15, 6, 5);
         vu_mr32(15, 7, 6);
-        vu_store_vf(EE_PTR((cv_m.w[0] + (uint32_t)(48))), 4);
-        vu_store_vf(EE_PTR((cv_m.w[0] + (uint32_t)(32))), 5);
-        vu_store_vf(EE_PTR((cv_m.w[0] + (uint32_t)(16))), 6);
-        vu_store_vf(EE_PTR((cv_m.w[0] + (uint32_t)(0))), 7);
+        vu_store_vf((cv_m + 48), 4);
+        vu_store_vf((cv_m + 32), 5);
+        vu_store_vf((cv_m + 16), 6);
+        vu_store_vf(cv_m, 7);
     }
 #endif
 }
@@ -514,18 +503,16 @@ void	njSetMatrix(NJS_MATRIX *md, NJS_MATRIX *ms)
     }
 #else
     { /* asm2c */
-        ee_reg cv_fpDst = {{0}};
-        ee_reg cv_fpSrc = {{0}};
-        cv_fpDst.sd[0] = (int32_t)(uintptr_t)(fpDst);
-        cv_fpSrc.sd[0] = (int32_t)(uintptr_t)(fpSrc);
-        vu_load_vf(4, EE_PTR((cv_fpSrc.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((cv_fpSrc.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((cv_fpSrc.w[0] + (uint32_t)(32))));
-        vu_load_vf(7, EE_PTR((cv_fpSrc.w[0] + (uint32_t)(48))));
-        vu_store_vf(EE_PTR((cv_fpDst.w[0] + (uint32_t)(0))), 4);
-        vu_store_vf(EE_PTR((cv_fpDst.w[0] + (uint32_t)(16))), 5);
-        vu_store_vf(EE_PTR((cv_fpDst.w[0] + (uint32_t)(32))), 6);
-        vu_store_vf(EE_PTR((cv_fpDst.w[0] + (uint32_t)(48))), 7);
+        char* const cv_fpDst = (char*)(fpDst);
+        char* const cv_fpSrc = (char*)(fpSrc);
+        vu_load_vf(4, cv_fpSrc);
+        vu_load_vf(5, (cv_fpSrc + 16));
+        vu_load_vf(6, (cv_fpSrc + 32));
+        vu_load_vf(7, (cv_fpSrc + 48));
+        vu_store_vf(cv_fpDst, 4);
+        vu_store_vf((cv_fpDst + 16), 5);
+        vu_store_vf((cv_fpDst + 32), 6);
+        vu_store_vf((cv_fpDst + 48), 7);
     }
 #endif
 }
@@ -546,12 +533,11 @@ void njSetMatrixCN(NJS_MATRIX* pMat)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pMat);
-        vu_load_vf(28, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(29, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(30, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(31, EE_PTR((op0.w[0] + (uint32_t)(48))));
+        char* const op0 = (char*)(pMat);
+        vu_load_vf(28, op0);
+        vu_load_vf(29, (op0 + 16));
+        vu_load_vf(30, (op0 + 32));
+        vu_load_vf(31, (op0 + 48));
     }
 #endif
 }
@@ -584,18 +570,16 @@ void	njGetMatrix(NJS_MATRIX *m)
     }
 #else
     { /* asm2c */
-        ee_reg cv_fpDst = {{0}};
-        ee_reg cv_fpSrc = {{0}};
-        cv_fpDst.sd[0] = (int32_t)(uintptr_t)(fpDst);
-        cv_fpSrc.sd[0] = (int32_t)(uintptr_t)(fpSrc);
-        vu_load_vf(4, EE_PTR((cv_fpSrc.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((cv_fpSrc.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((cv_fpSrc.w[0] + (uint32_t)(32))));
-        vu_load_vf(7, EE_PTR((cv_fpSrc.w[0] + (uint32_t)(48))));
-        vu_store_vf(EE_PTR((cv_fpDst.w[0] + (uint32_t)(0))), 4);
-        vu_store_vf(EE_PTR((cv_fpDst.w[0] + (uint32_t)(16))), 5);
-        vu_store_vf(EE_PTR((cv_fpDst.w[0] + (uint32_t)(32))), 6);
-        vu_store_vf(EE_PTR((cv_fpDst.w[0] + (uint32_t)(48))), 7);
+        char* const cv_fpDst = (char*)(fpDst);
+        char* const cv_fpSrc = (char*)(fpSrc);
+        vu_load_vf(4, cv_fpSrc);
+        vu_load_vf(5, (cv_fpSrc + 16));
+        vu_load_vf(6, (cv_fpSrc + 32));
+        vu_load_vf(7, (cv_fpSrc + 48));
+        vu_store_vf(cv_fpDst, 4);
+        vu_store_vf((cv_fpDst + 16), 5);
+        vu_store_vf((cv_fpDst + 32), 6);
+        vu_store_vf((cv_fpDst + 48), 7);
     }
 #endif
 }
@@ -651,18 +635,16 @@ void	njMultiMatrix(NJS_MATRIX *md, NJS_MATRIX *ms)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(md);
-        op1.sd[0] = (int32_t)(uintptr_t)(ms);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(48))));
-        vu_load_vf(8, EE_PTR((op1.w[0] + (uint32_t)(0))));
-        vu_load_vf(9, EE_PTR((op1.w[0] + (uint32_t)(16))));
-        vu_load_vf(10, EE_PTR((op1.w[0] + (uint32_t)(32))));
-        vu_load_vf(11, EE_PTR((op1.w[0] + (uint32_t)(48))));
+        char* const op0 = (char*)(md);
+        char* const op1 = (char*)(ms);
+        vu_load_vf(4, op0);
+        vu_load_vf(5, (op0 + 16));
+        vu_load_vf(6, (op0 + 32));
+        vu_load_vf(7, (op0 + 48));
+        vu_load_vf(8, op1);
+        vu_load_vf(9, (op1 + 16));
+        vu_load_vf(10, (op1 + 32));
+        vu_load_vf(11, (op1 + 48));
         vu_upper(U_MULA, 14, 0, 4, 8, BC_X);
         vu_upper(U_MADDA, 14, 0, 5, 8, BC_Y);
         vu_upper(U_MADD, 14, 8, 6, 8, BC_Z);
@@ -676,10 +658,10 @@ void	njMultiMatrix(NJS_MATRIX *md, NJS_MATRIX *ms)
         vu_upper(U_MADDA, 14, 0, 5, 11, BC_Y);
         vu_upper(U_MADDA, 14, 0, 6, 11, BC_Z);
         vu_upper(U_MADD, 14, 11, 7, 0, BC_W);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 8);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 9);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 10);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(48))), 11);
+        vu_store_vf(op0, 8);
+        vu_store_vf((op0 + 16), 9);
+        vu_store_vf((op0 + 32), 10);
+        vu_store_vf((op0 + 48), 11);
     }
 #endif
 }
@@ -722,11 +704,10 @@ void	njTranslate(NJS_MATRIX *m, Float x, Float y, Float z)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}};
-        ee_reg op0 = {{0}};
         ee_reg op1 = {{0}};
         ee_reg op2 = {{0}};
         ee_reg op3 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
+        char* const op0 = (char*)(m);
         op1.f[0] = (float)(x);
         op2.f[0] = (float)(y);
         op3.f[0] = (float)(z);
@@ -736,15 +717,15 @@ void	njTranslate(NJS_MATRIX *m, Float x, Float y, Float z)
         vu_load_vf(4, &R8);
         vu_load_vf(5, &R9);
         vu_load_vf(6, &R10);
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(9, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(10, EE_PTR((op0.w[0] + (uint32_t)(48))));
+        vu_load_vf(7, op0);
+        vu_load_vf(8, (op0 + 16));
+        vu_load_vf(9, (op0 + 32));
+        vu_load_vf(10, (op0 + 48));
         vu_upper(U_MULA, 14, 0, 7, 4, BC_X);
         vu_upper(U_MADDA, 14, 0, 8, 5, BC_X);
         vu_upper(U_MADDA, 14, 0, 9, 6, BC_X);
         vu_upper(U_MADD, 14, 11, 10, 0, BC_W);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(48))), 11);
+        vu_store_vf((op0 + 48), 11);
     }
 #endif
 }
@@ -788,24 +769,22 @@ void	njTranslateV(NJS_MATRIX *m, NJS_VECTOR *v)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        op1.sd[0] = (int32_t)(uintptr_t)(v);
-        R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        char* const op0 = (char*)(m);
+        char* const op1 = (char*)(v);
+        R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op1);
+        R9.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(48))));
+        vu_load_vf(5, op0);
+        vu_load_vf(6, (op0 + 16));
+        vu_load_vf(7, (op0 + 32));
+        vu_load_vf(8, (op0 + 48));
         vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
         vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
         vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
         vu_upper(U_MADD, 14, 9, 8, 0, BC_W);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(48))), 9);
+        vu_store_vf((op0 + 48), 9);
     }
 #endif
 }
@@ -856,18 +835,17 @@ void	njRotateX(NJS_MATRIX *m, Angle ang)
 #else
     { /* asm2c */
         ee_reg R14 = {{0}}, R15 = {{0}};
-        ee_reg op0 = {{0}};
         ee_reg op1 = {{0}};
         ee_reg op2 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
+        char* const op0 = (char*)(m);
         op1.f[0] = (float)(fSin);
         op2.f[0] = (float)(fCos);
         R14.sd[0] = (int32_t)(ee_f2u(op1.f[0]));
         R15.sd[0] = (int32_t)(ee_f2u(op2.f[0]));
         vu_load_vf(11, &R14);
         vu_load_vf(12, &R15);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(32))));
+        vu_load_vf(4, (op0 + 16));
+        vu_load_vf(5, (op0 + 32));
         vu_upper(U_SUB, 8, 10, 0, 11, BC_NONE);
         vu_upper(U_MUL, 14, 6, 4, 12, BC_X);
         vu_upper(U_MUL, 14, 7, 5, 11, BC_X);
@@ -875,8 +853,8 @@ void	njRotateX(NJS_MATRIX *m, Angle ang)
         vu_upper(U_MUL, 14, 5, 5, 12, BC_X);
         vu_upper(U_ADD, 14, 8, 6, 7, BC_NONE);
         vu_upper(U_ADD, 14, 9, 4, 5, BC_NONE);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 8);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 9);
+        vu_store_vf((op0 + 16), 8);
+        vu_store_vf((op0 + 32), 9);
     }
 #endif
 }
@@ -927,18 +905,17 @@ void	njRotateY(NJS_MATRIX *m, Angle ang)
 #else
     { /* asm2c */
         ee_reg R14 = {{0}}, R15 = {{0}};
-        ee_reg op0 = {{0}};
         ee_reg op1 = {{0}};
         ee_reg op2 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
+        char* const op0 = (char*)(m);
         op1.f[0] = (float)(fSin);
         op2.f[0] = (float)(fCos);
         R14.sd[0] = (int32_t)(ee_f2u(op1.f[0]));
         R15.sd[0] = (int32_t)(ee_f2u(op2.f[0]));
         vu_load_vf(11, &R14);
         vu_load_vf(12, &R15);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(32))));
+        vu_load_vf(4, op0);
+        vu_load_vf(5, (op0 + 32));
         vu_upper(U_SUB, 8, 10, 0, 11, BC_NONE);
         vu_upper(U_MUL, 14, 6, 4, 12, BC_X);
         vu_upper(U_MUL, 14, 7, 5, 10, BC_X);
@@ -946,8 +923,8 @@ void	njRotateY(NJS_MATRIX *m, Angle ang)
         vu_upper(U_MUL, 14, 5, 5, 12, BC_X);
         vu_upper(U_ADD, 14, 8, 6, 7, BC_NONE);
         vu_upper(U_ADD, 14, 9, 4, 5, BC_NONE);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 8);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 9);
+        vu_store_vf(op0, 8);
+        vu_store_vf((op0 + 32), 9);
     }
 #endif
 }
@@ -998,18 +975,17 @@ void	njRotateZ(NJS_MATRIX *m, Angle ang)
 #else
     { /* asm2c */
         ee_reg R14 = {{0}}, R15 = {{0}};
-        ee_reg op0 = {{0}};
         ee_reg op1 = {{0}};
         ee_reg op2 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
+        char* const op0 = (char*)(m);
         op1.f[0] = (float)(fSin);
         op2.f[0] = (float)(fCos);
         R14.sd[0] = (int32_t)(ee_f2u(op1.f[0]));
         R15.sd[0] = (int32_t)(ee_f2u(op2.f[0]));
         vu_load_vf(11, &R14);
         vu_load_vf(12, &R15);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
+        vu_load_vf(4, op0);
+        vu_load_vf(5, (op0 + 16));
         vu_upper(U_SUB, 8, 10, 0, 11, BC_NONE);
         vu_upper(U_MUL, 14, 6, 4, 12, BC_X);
         vu_upper(U_MUL, 14, 7, 5, 11, BC_X);
@@ -1017,8 +993,8 @@ void	njRotateZ(NJS_MATRIX *m, Angle ang)
         vu_upper(U_MUL, 14, 5, 5, 12, BC_X);
         vu_upper(U_ADD, 14, 8, 6, 7, BC_NONE);
         vu_upper(U_ADD, 14, 9, 4, 5, BC_NONE);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 8);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 9);
+        vu_store_vf(op0, 8);
+        vu_store_vf((op0 + 16), 9);
     }
 #endif
 }
@@ -1068,11 +1044,10 @@ void njRotXYZ(NJS_MATRIX* pMatrix, int lAngleX, int lAngleY, int lAngleZ)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pMatrix);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
+        char* const op0 = (char*)(pMatrix);
+        vu_load_vf(4, op0);
+        vu_load_vf(5, (op0 + 16));
+        vu_load_vf(6, (op0 + 32));
         vu_upper(U_SUB, 8, 10, 0, 11, BC_NONE);
         vu_upper(U_MUL, 14, 7, 5, 12, BC_X);
         vu_upper(U_MUL, 14, 8, 6, 11, BC_X);
@@ -1141,8 +1116,7 @@ void njRotXYZ(NJS_MATRIX* pMatrix, int lAngleX, int lAngleY, int lAngleZ)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pMatrix);
+        char* const op0 = (char*)(pMatrix);
         vu_upper(U_SUB, 8, 10, 0, 11, BC_NONE);
         vu_upper(U_MUL, 14, 7, 4, 12, BC_X);
         vu_upper(U_MUL, 14, 8, 5, 11, BC_X);
@@ -1150,9 +1124,9 @@ void njRotXYZ(NJS_MATRIX* pMatrix, int lAngleX, int lAngleY, int lAngleZ)
         vu_upper(U_MUL, 14, 5, 5, 12, BC_X);
         vu_upper(U_ADD, 14, 8, 7, 8, BC_NONE);
         vu_upper(U_ADD, 14, 9, 4, 5, BC_NONE);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 8);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 9);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 6);
+        vu_store_vf(op0, 8);
+        vu_store_vf((op0 + 16), 9);
+        vu_store_vf((op0 + 32), 6);
     }
 #endif
 }
@@ -1270,17 +1244,15 @@ void	njRotate(NJS_MATRIX *m, NJS_VECTOR *v, Angle ang)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R12 = {{0}}, R13 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
         ee_reg op2 = {{0}};
         ee_reg op3 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        op1.sd[0] = (int32_t)(uintptr_t)(v);
+        char* const op0 = (char*)(m);
+        char* const op1 = (char*)(v);
         op2.f[0] = (float)(fSin);
         op3.f[0] = (float)(fCos);
-        R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op1);
+        R9.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
         vu_upper(U_MUL, 14, 5, 4, 4, BC_NONE);
@@ -1320,9 +1292,9 @@ void	njRotate(NJS_MATRIX *m, NJS_VECTOR *v, Angle ang)
         vu_upper(U_SUB, 2, 13, 5, 6, BC_X);
         vu_upper(U_SUB, 2, 13, 13, 7, BC_Y);
         vu_upper(U_ADD, 2, 13, 13, 8, BC_NONE);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
+        vu_load_vf(4, op0);
+        vu_load_vf(5, (op0 + 16));
+        vu_load_vf(6, (op0 + 32));
         vu_upper(U_MUL, 14, 7, 4, 11, BC_X);
         vu_upper(U_MUL, 14, 10, 5, 11, BC_Y);
         vu_upper(U_MUL, 14, 11, 6, 11, BC_Z);
@@ -1338,9 +1310,9 @@ void	njRotate(NJS_MATRIX *m, NJS_VECTOR *v, Angle ang)
         vu_upper(U_MUL, 14, 13, 6, 13, BC_Z);
         vu_upper(U_ADD, 14, 9, 9, 10, BC_NONE);
         vu_upper(U_ADD, 14, 9, 9, 13, BC_NONE);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 7);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 8);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 9);
+        vu_store_vf(op0, 7);
+        vu_store_vf((op0 + 16), 8);
+        vu_store_vf((op0 + 32), 9);
     }
 #endif
 }
@@ -1382,11 +1354,10 @@ void	njScale(NJS_MATRIX *m, Float sx, Float sy, Float sz)
 #else
     { /* asm2c */
         ee_reg R10 = {{0}}, R11 = {{0}}, R12 = {{0}};
-        ee_reg op0 = {{0}};
         ee_reg op1 = {{0}};
         ee_reg op2 = {{0}};
         ee_reg op3 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
+        char* const op0 = (char*)(m);
         op1.f[0] = (float)(sx);
         op2.f[0] = (float)(sy);
         op3.f[0] = (float)(sz);
@@ -1396,15 +1367,15 @@ void	njScale(NJS_MATRIX *m, Float sx, Float sy, Float sz)
         vu_load_vf(4, &R10);
         vu_load_vf(5, &R11);
         vu_load_vf(6, &R12);
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(9, EE_PTR((op0.w[0] + (uint32_t)(32))));
+        vu_load_vf(7, op0);
+        vu_load_vf(8, (op0 + 16));
+        vu_load_vf(9, (op0 + 32));
         vu_upper(U_MUL, 14, 7, 7, 4, BC_X);
         vu_upper(U_MUL, 14, 8, 8, 5, BC_X);
         vu_upper(U_MUL, 14, 9, 9, 6, BC_X);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 7);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 8);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 9);
+        vu_store_vf(op0, 7);
+        vu_store_vf((op0 + 16), 8);
+        vu_store_vf((op0 + 32), 9);
     }
 #endif
 }
@@ -1447,24 +1418,22 @@ void	njScaleV(NJS_MATRIX *m, NJS_VECTOR *v)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        op1.sd[0] = (int32_t)(uintptr_t)(v);
-        R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        char* const op0 = (char*)(m);
+        char* const op1 = (char*)(v);
+        R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op1);
+        R9.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(32))));
+        vu_load_vf(5, op0);
+        vu_load_vf(6, (op0 + 16));
+        vu_load_vf(7, (op0 + 32));
         vu_upper(U_MUL, 14, 5, 5, 4, BC_X);
         vu_upper(U_MUL, 14, 6, 6, 4, BC_Y);
         vu_upper(U_MUL, 14, 7, 7, 4, BC_Z);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 5);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 6);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 7);
+        vu_store_vf(op0, 5);
+        vu_store_vf((op0 + 16), 6);
+        vu_store_vf((op0 + 32), 7);
     }
 #endif
 }
@@ -1525,12 +1494,11 @@ Bool	njInvertMatrix(NJS_MATRIX *m)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}}, R13 = {{0}}, R14 = {{0}}, R15 = {{0}};
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        ee_lq(&R8, (op0.w[0] + (uint32_t)(0)));
-        ee_lq(&R9, (op0.w[0] + (uint32_t)(16)));
-        ee_lq(&R10, (op0.w[0] + (uint32_t)(32)));
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(48))));
+        char* const op0 = (char*)(m);
+        ee_lqp(&R8, op0);
+        ee_lqp(&R9, op0 + 16);
+        ee_lqp(&R10, op0 + 32);
+        vu_load_vf(4, (op0 + 48));
         vu_move(15, 5, 4);
         vu_upper(U_SUB, 14, 4, 4, 4, BC_NONE);
         vu_move(15, 10, 4);
@@ -1549,10 +1517,10 @@ Bool	njInvertMatrix(NJS_MATRIX *m)
         vu_upper(U_MADDA, 14, 0, 8, 5, BC_Y);
         vu_upper(U_MADD, 14, 4, 9, 5, BC_Z);
         vu_upper(U_SUB, 14, 4, 10, 4, BC_NONE);
-        ee_sq((op0.w[0] + (uint32_t)(0)), &R8);
-        ee_sq((op0.w[0] + (uint32_t)(16)), &R9);
-        ee_sq((op0.w[0] + (uint32_t)(32)), &R10);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(48))), 4);
+        ee_sqp(op0, &R8);
+        ee_sqp(op0 + 16, &R9);
+        ee_sqp(op0 + 32, &R10);
+        vu_store_vf((op0 + 48), 4);
     }
 #endif
 
@@ -1595,11 +1563,10 @@ void	njTransposeMatrix(NJS_MATRIX *m)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
+        char* const op0 = (char*)(m);
+        vu_load_vf(4, op0);
+        vu_load_vf(5, (op0 + 16));
+        vu_load_vf(6, (op0 + 32));
         vu_upper(U_ADD, 8, 7, 0, 4, BC_X);
         vu_upper(U_ADD, 4, 7, 0, 5, BC_X);
         vu_upper(U_ADD, 2, 7, 0, 6, BC_X);
@@ -1609,9 +1576,9 @@ void	njTransposeMatrix(NJS_MATRIX *m)
         vu_upper(U_ADD, 8, 9, 0, 4, BC_Z);
         vu_upper(U_ADD, 4, 9, 0, 5, BC_Z);
         vu_upper(U_ADD, 2, 9, 0, 6, BC_Z);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 7);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 8);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 9);
+        vu_store_vf(op0, 7);
+        vu_store_vf((op0 + 16), 8);
+        vu_store_vf((op0 + 32), 9);
     }
 #endif
 }
@@ -1934,30 +1901,27 @@ void	njCalcPoint(NJS_MATRIX *m, NJS_POINT3 *ps, NJS_POINT3 *pd)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        ee_reg op2 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        op1.sd[0] = (int32_t)(uintptr_t)(ps);
-        op2.sd[0] = (int32_t)(uintptr_t)(pd);
-        R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(8)));
+        char* const op0 = (char*)(m);
+        char* const op1 = (char*)(ps);
+        char* const op2 = (char*)(pd);
+        R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op1);
+        R9.sd[0] = EE_LWP(op1 + 8);
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(48))));
+        vu_load_vf(5, op0);
+        vu_load_vf(6, (op0 + 16));
+        vu_load_vf(7, (op0 + 32));
+        vu_load_vf(8, (op0 + 48));
         vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
         vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
         vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
         vu_upper(U_MADD, 14, 18, 8, 0, BC_W);
         vu_store_vf(&R8, 18);
         ee_pcpyud(&R9, &R8, &R8);
-        ee_sdl((op2.w[0] + (uint32_t)(7)), R8.d[0]);
-        ee_sdr((op2.w[0] + (uint32_t)(0)), R8.d[0]);
-        EE_SW((op2.w[0] + (uint32_t)(8)), R9.d[0]);
+        ee_sdlp(op2 + 7, R8.d[0]);
+        ee_sdrp(op2, R8.d[0]);
+        EE_SWP(op2 + 8, R9.d[0]);
     }
 #endif
 }
@@ -1992,22 +1956,19 @@ void njCalcPoint4(NJS_MATRIX* pMatrix, NJS_POINT4* pSrcPoint, NJS_POINT4* pDstPo
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        ee_reg op2 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pMatrix);
-        op1.sd[0] = (int32_t)(uintptr_t)(pSrcPoint);
-        op2.sd[0] = (int32_t)(uintptr_t)(pDstPoint);
-        vu_load_vf(4, EE_PTR((op1.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(48))));
+        char* const op0 = (char*)(pMatrix);
+        char* const op1 = (char*)(pSrcPoint);
+        char* const op2 = (char*)(pDstPoint);
+        vu_load_vf(4, op1);
+        vu_load_vf(5, op0);
+        vu_load_vf(6, (op0 + 16));
+        vu_load_vf(7, (op0 + 32));
+        vu_load_vf(8, (op0 + 48));
         vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
         vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
         vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
         vu_upper(U_MADD, 14, 18, 8, 0, BC_W);
-        vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(0))), 18);
+        vu_store_vf(op2, 18);
     }
 #endif
 }
@@ -2049,13 +2010,11 @@ void njCalcPointCN(NJS_POINT3* pSrcPoint, NJS_POINT3* pDstPoint)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pSrcPoint);
-        op1.sd[0] = (int32_t)(uintptr_t)(pDstPoint);
-        R10.d[0] = ee_ldl(R10.d[0], (op0.w[0] + (uint32_t)(7)));
-        R10.d[0] = ee_ldr(R10.d[0], (op0.w[0] + (uint32_t)(0)));
-        R11.sd[0] = EE_LW((op0.w[0] + (uint32_t)(8)));
+        char* const op0 = (char*)(pSrcPoint);
+        char* const op1 = (char*)(pDstPoint);
+        R10.d[0] = ee_ldlp(R10.d[0], op0 + 7);
+        R10.d[0] = ee_ldrp(R10.d[0], op0);
+        R11.sd[0] = EE_LWP(op0 + 8);
         ee_pcpyld(&R10, &R11, &R10);
         vu_load_vf(4, &R10);
         vu_upper(U_MULA, 14, 0, 28, 4, BC_X);
@@ -2064,9 +2023,9 @@ void njCalcPointCN(NJS_POINT3* pSrcPoint, NJS_POINT3* pDstPoint)
         vu_upper(U_MADD, 14, 18, 31, 0, BC_W);
         vu_store_vf(&R8, 18);
         ee_pcpyud(&R9, &R8, &R8);
-        ee_sdl((op1.w[0] + (uint32_t)(7)), R8.d[0]);
-        ee_sdr((op1.w[0] + (uint32_t)(0)), R8.d[0]);
-        EE_SW((op1.w[0] + (uint32_t)(8)), R9.d[0]);
+        ee_sdlp(op1 + 7, R8.d[0]);
+        ee_sdrp(op1, R8.d[0]);
+        EE_SWP(op1 + 8, R9.d[0]);
     }
 #endif
 }
@@ -2099,22 +2058,20 @@ void	njAddVector(NJS_VECTOR *vd, NJS_VECTOR *vs)
 #else
 	{ /* asm2c */
 	    float F8 = 0.0f, F9 = 0.0f, F10 = 0.0f, F11 = 0.0f, F12 = 0.0f, F13 = 0.0f;
-	    ee_reg op0 = {{0}};
-	    ee_reg op1 = {{0}};
-	    op0.sd[0] = (int32_t)(uintptr_t)(vd);
-	    op1.sd[0] = (int32_t)(uintptr_t)(vs);
-	    F8 = EE_LWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, x))));
-	    F9 = EE_LWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, y))));
-	    F10 = EE_LWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
-	    F11 = EE_LWF((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, x))));
-	    F12 = EE_LWF((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, y))));
-	    F13 = EE_LWF((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+	    char* const op0 = (char*)(vd);
+	    char* const op1 = (char*)(vs);
+	    F8 = EE_LWFP(op0 + offsetof(NJS_VECTOR, x));
+	    F9 = EE_LWFP(op0 + offsetof(NJS_VECTOR, y));
+	    F10 = EE_LWFP(op0 + offsetof(NJS_VECTOR, z));
+	    F11 = EE_LWFP(op1 + offsetof(NJS_VECTOR, x));
+	    F12 = EE_LWFP(op1 + offsetof(NJS_VECTOR, y));
+	    F13 = EE_LWFP(op1 + offsetof(NJS_VECTOR, z));
 	    F8 = vu_clampf(F8 + F11);
 	    F9 = vu_clampf(F9 + F12);
 	    F10 = vu_clampf(F10 + F13);
-	    EE_SWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, x))), F8);
-	    EE_SWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, y))), F9);
-	    EE_SWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))), F10);
+	    EE_SWFP(op0 + offsetof(NJS_VECTOR, x), F8);
+	    EE_SWFP(op0 + offsetof(NJS_VECTOR, y), F9);
+	    EE_SWFP(op0 + offsetof(NJS_VECTOR, z), F10);
 	}
 #endif
 }
@@ -2147,22 +2104,20 @@ void	njSubVector(NJS_VECTOR *vd, NJS_VECTOR *vs)
 #else
 	{ /* asm2c */
 	    float F8 = 0.0f, F9 = 0.0f, F10 = 0.0f, F11 = 0.0f, F12 = 0.0f, F13 = 0.0f;
-	    ee_reg op0 = {{0}};
-	    ee_reg op1 = {{0}};
-	    op0.sd[0] = (int32_t)(uintptr_t)(vd);
-	    op1.sd[0] = (int32_t)(uintptr_t)(vs);
-	    F8 = EE_LWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, x))));
-	    F9 = EE_LWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, y))));
-	    F10 = EE_LWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
-	    F11 = EE_LWF((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, x))));
-	    F12 = EE_LWF((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, y))));
-	    F13 = EE_LWF((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+	    char* const op0 = (char*)(vd);
+	    char* const op1 = (char*)(vs);
+	    F8 = EE_LWFP(op0 + offsetof(NJS_VECTOR, x));
+	    F9 = EE_LWFP(op0 + offsetof(NJS_VECTOR, y));
+	    F10 = EE_LWFP(op0 + offsetof(NJS_VECTOR, z));
+	    F11 = EE_LWFP(op1 + offsetof(NJS_VECTOR, x));
+	    F12 = EE_LWFP(op1 + offsetof(NJS_VECTOR, y));
+	    F13 = EE_LWFP(op1 + offsetof(NJS_VECTOR, z));
 	    F8 = vu_clampf(F8 - F11);
 	    F9 = vu_clampf(F9 - F12);
 	    F10 = vu_clampf(F10 - F13);
-	    EE_SWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, x))), F8);
-	    EE_SWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, y))), F9);
-	    EE_SWF((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))), F10);
+	    EE_SWFP(op0 + offsetof(NJS_VECTOR, x), F8);
+	    EE_SWFP(op0 + offsetof(NJS_VECTOR, y), F9);
+	    EE_SWFP(op0 + offsetof(NJS_VECTOR, z), F10);
 	}
 #endif
 }
@@ -2211,28 +2166,25 @@ void	njCalcVector(NJS_MATRIX *m, NJS_VECTOR *vs, NJS_VECTOR *vd)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        ee_reg op2 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(m);
-        op1.sd[0] = (int32_t)(uintptr_t)(vs);
-        op2.sd[0] = (int32_t)(uintptr_t)(vd);
-        R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(8)));
+        char* const op0 = (char*)(m);
+        char* const op1 = (char*)(vs);
+        char* const op2 = (char*)(vd);
+        R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op1);
+        R9.sd[0] = EE_LWP(op1 + 8);
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(9, EE_PTR((op0.w[0] + (uint32_t)(32))));
+        vu_load_vf(7, op0);
+        vu_load_vf(8, (op0 + 16));
+        vu_load_vf(9, (op0 + 32));
         vu_upper(U_MULA, 14, 0, 7, 4, BC_X);
         vu_upper(U_MADDA, 14, 0, 8, 4, BC_Y);
         vu_upper(U_MADD, 14, 18, 9, 4, BC_Z);
         vu_store_vf(&R8, 18);
         ee_pcpyud(&R9, &R8, &R8);
-        ee_sdl((op2.w[0] + (uint32_t)(7)), R8.d[0]);
-        ee_sdr((op2.w[0] + (uint32_t)(0)), R8.d[0]);
-        EE_SW((op2.w[0] + (uint32_t)(8)), R9.d[0]);
+        ee_sdlp(op2 + 7, R8.d[0]);
+        ee_sdrp(op2, R8.d[0]);
+        EE_SWP(op2 + 8, R9.d[0]);
     }
 #endif
 }
@@ -2286,12 +2238,11 @@ Float	njUnitVector(NJS_VECTOR *v)
     { /* asm2c */
         ee_reg R2 = {{0}}, R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}};
         ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
         op0.f[0] = (float)(ret);
-        op1.sd[0] = (int32_t)(uintptr_t)(v);
-        R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        char* const op1 = (char*)(v);
+        R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op1);
+        R9.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
         vu_upper(U_MUL, 14, 5, 4, 4, BC_NONE);
@@ -2302,9 +2253,9 @@ Float	njUnitVector(NJS_VECTOR *v)
         vu_upper(U_MUL, 8, 7, 5, 0, BC_Q);
         vu_store_vf(&R10, 6);
         ee_pcpyud(&R11, &R10, &R10);
-        ee_sdl((op1.w[0] + (uint32_t)(7)), R10.d[0]);
-        ee_sdr((op1.w[0] + (uint32_t)(0)), R10.d[0]);
-        EE_SW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))), R11.d[0]);
+        ee_sdlp(op1 + 7, R10.d[0]);
+        ee_sdrp(op1, R10.d[0]);
+        EE_SWP(op1 + offsetof(NJS_VECTOR, z), R11.d[0]);
         vu_store_vf(&R2, 7);
         op0.f[0] = ee_u2f(R2.w[0]);
         ret = op0.f[0];
@@ -2353,12 +2304,11 @@ Float	njScalor(NJS_VECTOR *v)
     { /* asm2c */
         ee_reg R2 = {{0}}, R8 = {{0}}, R9 = {{0}};
         ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
         op0.f[0] = (float)(ret);
-        op1.sd[0] = (int32_t)(uintptr_t)(v);
-        R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        char* const op1 = (char*)(v);
+        R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op1);
+        R9.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
         vu_upper(U_MUL, 14, 5, 4, 4, BC_NONE);
@@ -2408,12 +2358,11 @@ Float	njScalor2(NJS_VECTOR *v)
     { /* asm2c */
         ee_reg R2 = {{0}}, R8 = {{0}}, R9 = {{0}};
         ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
         op0.f[0] = (float)(ret);
-        op1.sd[0] = (int32_t)(uintptr_t)(v);
-        R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        char* const op1 = (char*)(v);
+        R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op1);
+        R9.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
         vu_upper(U_MUL, 14, 5, 4, 4, BC_NONE);
@@ -2481,11 +2430,9 @@ void	njProjectScreen(NJS_MATRIX *m, NJS_POINT3 *p3, NJS_POINT2 *p2)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
         ee_reg op2 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(p2);
-        op1.sd[0] = (int32_t)(uintptr_t)(&Point);
+        char* const op0 = (char*)(p2);
+        char* const op1 = (char*)(&Point);
         op2.f[0] = (float)(_nj_screen_.dist);
         R8.sd[0] = (int32_t)(ee_f2u(op2.f[0]));
         vu_load_vf(4, &R8);
@@ -2500,9 +2447,9 @@ void	njProjectScreen(NJS_MATRIX *m, NJS_POINT3 *p3, NJS_POINT2 *p2)
         vu_upper(U_ADD, 4, 8, 7, 6, BC_X);
         vu_store_vf(&R8, 8);
         ee_pcpyud(&R9, &R8, &R8);
-        ee_sdl((op0.w[0] + (uint32_t)(7)), R8.d[0]);
-        ee_sdr((op0.w[0] + (uint32_t)(0)), R8.d[0]);
-        EE_SW((op1.w[0] + (uint32_t)(8)), R9.d[0]);
+        ee_sdlp(op0 + 7, R8.d[0]);
+        ee_sdrp(op0, R8.d[0]);
+        EE_SWP(op1 + 8, R9.d[0]);
     }
 #endif
 }
@@ -2565,19 +2512,16 @@ Float	njOuterProduct(NJS_VECTOR *v1, NJS_VECTOR *v2, NJS_VECTOR *ov)
 	{ /* asm2c */
 	    ee_reg R2 = {{0}}, R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}};
 	    ee_reg op0 = {{0}};
-	    ee_reg op1 = {{0}};
-	    ee_reg op2 = {{0}};
-	    ee_reg op3 = {{0}};
 	    op0.f[0] = (float)(ret);
-	    op1.sd[0] = (int32_t)(uintptr_t)(v1);
-	    op2.sd[0] = (int32_t)(uintptr_t)(v2);
-	    op3.sd[0] = (int32_t)(uintptr_t)(ov);
-	    R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-	    R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-	    R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
-	    R10.d[0] = ee_ldl(R10.d[0], (op2.w[0] + (uint32_t)(7)));
-	    R10.d[0] = ee_ldr(R10.d[0], (op2.w[0] + (uint32_t)(0)));
-	    R11.sd[0] = EE_LW((op2.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+	    char* const op1 = (char*)(v1);
+	    char* const op2 = (char*)(v2);
+	    char* const op3 = (char*)(ov);
+	    R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+	    R8.d[0] = ee_ldrp(R8.d[0], op1);
+	    R9.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
+	    R10.d[0] = ee_ldlp(R10.d[0], op2 + 7);
+	    R10.d[0] = ee_ldrp(R10.d[0], op2);
+	    R11.sd[0] = EE_LWP(op2 + offsetof(NJS_VECTOR, z));
 	    ee_pcpyld(&R8, &R9, &R8);
 	    ee_pcpyld(&R10, &R11, &R10);
 	    vu_load_vf(4, &R8);
@@ -2590,9 +2534,9 @@ Float	njOuterProduct(NJS_VECTOR *v1, NJS_VECTOR *v2, NJS_VECTOR *ov)
 	    vu_sqrt(7, 0);
 	    vu_store_vf(&R8, 6);
 	    ee_pcpyud(&R9, &R8, &R8);
-	    ee_sdl((op3.w[0] + (uint32_t)(7)), R8.d[0]);
-	    ee_sdr((op3.w[0] + (uint32_t)(0)), R8.d[0]);
-	    EE_SW((op3.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))), R9.d[0]);
+	    ee_sdlp(op3 + 7, R8.d[0]);
+	    ee_sdrp(op3, R8.d[0]);
+	    EE_SWP(op3 + offsetof(NJS_VECTOR, z), R9.d[0]);
 	    vu_upper(U_ADD, 8, 8, 0, 0, BC_Q);
 	    vu_store_vf(&R2, 8);
 	    op0.f[0] = ee_u2f(R2.w[0]);
@@ -2643,17 +2587,15 @@ Float	njInnerProduct(NJS_VECTOR *v1, NJS_VECTOR *v2)
 	{ /* asm2c */
 	    ee_reg R2 = {{0}}, R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}};
 	    ee_reg op0 = {{0}};
-	    ee_reg op1 = {{0}};
-	    ee_reg op2 = {{0}};
 	    op0.f[0] = (float)(ret);
-	    op1.sd[0] = (int32_t)(uintptr_t)(v1);
-	    op2.sd[0] = (int32_t)(uintptr_t)(v2);
-	    R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-	    R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-	    R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
-	    R10.d[0] = ee_ldl(R10.d[0], (op2.w[0] + (uint32_t)(7)));
-	    R10.d[0] = ee_ldr(R10.d[0], (op2.w[0] + (uint32_t)(0)));
-	    R11.sd[0] = EE_LW((op2.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+	    char* const op1 = (char*)(v1);
+	    char* const op2 = (char*)(v2);
+	    R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+	    R8.d[0] = ee_ldrp(R8.d[0], op1);
+	    R9.sd[0] = EE_LWP(op1 + offsetof(NJS_VECTOR, z));
+	    R10.d[0] = ee_ldlp(R10.d[0], op2 + 7);
+	    R10.d[0] = ee_ldrp(R10.d[0], op2);
+	    R11.sd[0] = EE_LWP(op2 + offsetof(NJS_VECTOR, z));
 	    ee_pcpyld(&R8, &R9, &R8);
 	    ee_pcpyld(&R10, &R11, &R10);
 	    vu_load_vf(4, &R8);
@@ -2704,24 +2646,22 @@ void njTranslateEx(NJS_VECTOR *v)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(v);
-        op1.sd[0] = (int32_t)(uintptr_t)(pNaMatMatrixStuckPtr);
-        R8.d[0] = ee_ldl(R8.d[0], (op0.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op0.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        char* const op0 = (char*)(v);
+        char* const op1 = (char*)(pNaMatMatrixStuckPtr);
+        R8.d[0] = ee_ldlp(R8.d[0], op0 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op0);
+        R9.sd[0] = EE_LWP(op0 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
-        vu_load_vf(28, EE_PTR((op1.w[0] + (uint32_t)(0))));
-        vu_load_vf(29, EE_PTR((op1.w[0] + (uint32_t)(16))));
-        vu_load_vf(30, EE_PTR((op1.w[0] + (uint32_t)(32))));
-        vu_load_vf(31, EE_PTR((op1.w[0] + (uint32_t)(48))));
+        vu_load_vf(28, op1);
+        vu_load_vf(29, (op1 + 16));
+        vu_load_vf(30, (op1 + 32));
+        vu_load_vf(31, (op1 + 48));
         vu_upper(U_MULA, 14, 0, 28, 4, BC_X);
         vu_upper(U_MADDA, 14, 0, 29, 4, BC_Y);
         vu_upper(U_MADDA, 14, 0, 30, 4, BC_Z);
         vu_upper(U_MADD, 14, 31, 31, 0, BC_W);
-        vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(48))), 31);
+        vu_store_vf((op1 + 48), 31);
     }
 #endif
 }
@@ -2776,24 +2716,22 @@ void njScaleEx(NJS_VECTOR *v)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(v);
-        op1.sd[0] = (int32_t)(uintptr_t)(pNaMatMatrixStuckPtr);
-        vu_load_vf(28, EE_PTR((op1.w[0] + (uint32_t)(0))));
-        vu_load_vf(29, EE_PTR((op1.w[0] + (uint32_t)(16))));
-        vu_load_vf(30, EE_PTR((op1.w[0] + (uint32_t)(32))));
-        R8.d[0] = ee_ldl(R8.d[0], (op0.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op0.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op0.w[0] + (uint32_t)(offsetof(NJS_VECTOR, z))));
+        char* const op0 = (char*)(v);
+        char* const op1 = (char*)(pNaMatMatrixStuckPtr);
+        vu_load_vf(28, op1);
+        vu_load_vf(29, (op1 + 16));
+        vu_load_vf(30, (op1 + 32));
+        R8.d[0] = ee_ldlp(R8.d[0], op0 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op0);
+        R9.sd[0] = EE_LWP(op0 + offsetof(NJS_VECTOR, z));
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(4, &R8);
         vu_upper(U_MUL, 15, 28, 28, 4, BC_X);
         vu_upper(U_MUL, 15, 29, 29, 4, BC_Y);
         vu_upper(U_MUL, 15, 30, 30, 4, BC_Z);
-        vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(0))), 28);
-        vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(16))), 29);
-        vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(32))), 30);
+        vu_store_vf(op1, 28);
+        vu_store_vf((op1 + 16), 29);
+        vu_store_vf((op1 + 32), 30);
     }
 #endif
 }
@@ -2857,9 +2795,8 @@ void njRotTransPers(NJS_POINT3* pPoint, NJS_SCRVECTOR* pScreen)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}};
-        ee_reg op1 = {{0}};
         ee_reg op2 = {{0}};
-        op1.sd[0] = (int32_t)(uintptr_t)(pScreen);
+        char* const op1 = (char*)(pScreen);
         op2.f[0] = (float)(_nj_screen_.dist);
         vu_div(0, 3, 18, 2);
         R8.sd[0] = (int32_t)(ee_f2u(op2.f[0]));
@@ -2875,9 +2812,9 @@ void njRotTransPers(NJS_POINT3* pPoint, NJS_SCRVECTOR* pScreen)
         vu_upper(U_ADD, 4, 14, 8, 6, BC_X);
         vu_store_vf(&R10, 14);
         ee_pcpyud(&R11, &R10, &R10);
-        ee_sdl((op1.w[0] + (uint32_t)(7)), R10.d[0]);
-        ee_sdr((op1.w[0] + (uint32_t)(0)), R10.d[0]);
-        EE_SW((op1.w[0] + (uint32_t)(offsetof(NJS_SCRVECTOR, iz))), R11.d[0]);
+        ee_sdlp(op1 + 7, R10.d[0]);
+        ee_sdrp(op1, R10.d[0]);
+        EE_SWP(op1 + offsetof(NJS_SCRVECTOR, iz), R11.d[0]);
     }
 #endif
 
@@ -2944,13 +2881,12 @@ void njPers(NJS_SCRVECTOR* pScreen)
 #else
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}};
-        ee_reg op0 = {{0}};
         ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pScreen);
+        char* const op0 = (char*)(pScreen);
         op1.f[0] = (float)(_nj_screen_.dist);
-        R8.d[0] = ee_ldl(R8.d[0], (op0.w[0] + (uint32_t)(7)));
-        R8.d[0] = ee_ldr(R8.d[0], (op0.w[0] + (uint32_t)(0)));
-        R9.sd[0] = EE_LW((op0.w[0] + (uint32_t)(8)));
+        R8.d[0] = ee_ldlp(R8.d[0], op0 + 7);
+        R8.d[0] = ee_ldrp(R8.d[0], op0);
+        R9.sd[0] = EE_LWP(op0 + 8);
         ee_pcpyld(&R8, &R9, &R8);
         vu_load_vf(18, &R8);
         vu_div(0, 3, 18, 2);
@@ -2967,9 +2903,9 @@ void njPers(NJS_SCRVECTOR* pScreen)
         vu_upper(U_ADD, 4, 14, 8, 6, BC_X);
         vu_store_vf(&R10, 14);
         ee_pcpyud(&R11, &R10, &R10);
-        ee_sdl((op0.w[0] + (uint32_t)(7)), R10.d[0]);
-        ee_sdr((op0.w[0] + (uint32_t)(0)), R10.d[0]);
-        EE_SW((op0.w[0] + (uint32_t)(12)), R11.d[0]);
+        ee_sdlp(op0 + 7, R10.d[0]);
+        ee_sdrp(op0, R10.d[0]);
+        EE_SWP(op0 + 12, R11.d[0]);
     }
 #endif
 }
@@ -2995,18 +2931,16 @@ void njCopyMatrix(NJS_MATRIX* pDstMat, NJS_MATRIX* pSrcMat)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pDstMat);
-        op1.sd[0] = (int32_t)(uintptr_t)(pSrcMat);
-        vu_load_vf(4, EE_PTR((op1.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op1.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((op1.w[0] + (uint32_t)(32))));
-        vu_load_vf(7, EE_PTR((op1.w[0] + (uint32_t)(48))));
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(0))), 4);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(16))), 5);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(32))), 6);
-        vu_store_vf(EE_PTR((op0.w[0] + (uint32_t)(48))), 7);
+        char* const op0 = (char*)(pDstMat);
+        char* const op1 = (char*)(pSrcMat);
+        vu_load_vf(4, op1);
+        vu_load_vf(5, (op1 + 16));
+        vu_load_vf(6, (op1 + 32));
+        vu_load_vf(7, (op1 + 48));
+        vu_store_vf(op0, 4);
+        vu_store_vf((op0 + 16), 5);
+        vu_store_vf((op0 + 32), 6);
+        vu_store_vf((op0 + 48), 7);
     }
 #endif
 }
@@ -3057,18 +2991,16 @@ void njMulMatrixCN(NJS_MATRIX* pSrcMat1, NJS_MATRIX* pSrcMat2)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pSrcMat1);
-        op1.sd[0] = (int32_t)(uintptr_t)(pSrcMat2);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(48))));
-        vu_load_vf(8, EE_PTR((op1.w[0] + (uint32_t)(0))));
-        vu_load_vf(9, EE_PTR((op1.w[0] + (uint32_t)(16))));
-        vu_load_vf(10, EE_PTR((op1.w[0] + (uint32_t)(32))));
-        vu_load_vf(11, EE_PTR((op1.w[0] + (uint32_t)(48))));
+        char* const op0 = (char*)(pSrcMat1);
+        char* const op1 = (char*)(pSrcMat2);
+        vu_load_vf(4, op0);
+        vu_load_vf(5, (op0 + 16));
+        vu_load_vf(6, (op0 + 32));
+        vu_load_vf(7, (op0 + 48));
+        vu_load_vf(8, op1);
+        vu_load_vf(9, (op1 + 16));
+        vu_load_vf(10, (op1 + 32));
+        vu_load_vf(11, (op1 + 48));
         vu_upper(U_MULA, 15, 0, 4, 8, BC_X);
         vu_upper(U_MADDA, 15, 0, 5, 8, BC_Y);
         vu_upper(U_MADD, 15, 28, 6, 8, BC_Z);

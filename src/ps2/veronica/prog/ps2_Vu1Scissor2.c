@@ -60,10 +60,9 @@ void DrawScissorPolygonOpaque2(int count, unsigned long ulType)
         ee_reg R8 = {{0}}, R9 = {{0}};
         const ee_reg ee_zero = {{0}};
         ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
         op0.sd[0] = (int32_t)(uintptr_t)(vu1ScessorBuf);
-        op1.sd[0] = (int32_t)(uintptr_t)(&count);
-        R8.sd[0] = EE_LW((op1.w[0] + (uint32_t)(0)));
+        char* const op1 = (char*)(&count);
+        R8.sd[0] = EE_LWP(op1);
         R9.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(80));
         vu_ctc2(3, R9.w[0]);
     l_002D3B2C:;
@@ -130,9 +129,8 @@ unsigned int _Clip_ViewVolume2(NJS_POINT4* vec)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(vec);
-        vu_load_vf(14, EE_PTR((op0.w[0] + (uint32_t)(offsetof(NJS_POINT4, x)))));
+        char* const op0 = (char*)(vec);
+        vu_load_vf(14, (op0 + offsetof(NJS_POINT4, x)));
         vu0_callms(VU0_ADDR_VU0_CLIP_VIEW_VOLUME);
     }
 #endif
@@ -213,9 +211,8 @@ void _Check_ClipViewAll(NJS_POINT4* vec)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(vec);
-        vu_load_vf(14, EE_PTR((op0.w[0] + (uint32_t)(offsetof(NJS_POINT4, x)))));
+        char* const op0 = (char*)(vec);
+        vu_load_vf(14, (op0 + offsetof(NJS_POINT4, x)));
         vu0_callms(VU0_ADDR_VU0_CLIP_VIEW_VOLUME_ALL);
     }
 #endif
@@ -244,19 +241,17 @@ void _Set_NodeArray(VU1_STRIP_BUF* pS, VU1_PRIM_BUF* pP)
     );
 #else
     { /* asm2c */
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(pS);
-        op1.sd[0] = (int32_t)(uintptr_t)(pP);
-        vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(-96))));
-        vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(-32))));
-        vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
-        vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(-128))));
-        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(-64))));
-        vu_load_vf(9, EE_PTR((op0.w[0] + (uint32_t)(0))));
-        vu_load_vf(10, EE_PTR((op1.w[0] + (uint32_t)(-80))));
-        vu_load_vf(11, EE_PTR((op1.w[0] + (uint32_t)(-32))));
-        vu_load_vf(12, EE_PTR((op1.w[0] + (uint32_t)(16))));
+        char* const op0 = (char*)(pS);
+        char* const op1 = (char*)(pP);
+        vu_load_vf(4, (op0 - 96));
+        vu_load_vf(5, (op0 - 32));
+        vu_load_vf(6, (op0 + 32));
+        vu_load_vf(7, (op0 - 128));
+        vu_load_vf(8, (op0 - 64));
+        vu_load_vf(9, op0);
+        vu_load_vf(10, (op1 - 80));
+        vu_load_vf(11, (op1 - 32));
+        vu_load_vf(12, (op1 + 16));
         vu0_callms(VU0_ADDR_VU0_SET_NODE_ARRAY);
     }
 #endif

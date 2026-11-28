@@ -1534,21 +1534,19 @@ CHUNK_HEAD* njCnkCvVnPs2(CHUNK_HEAD* pCnk)
     { /* asm2c */
         ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}};
         ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        ee_reg op2 = {{0}};
         op0.f[0] = (float)(fog);
-        op1.sd[0] = (int32_t)(uintptr_t)(pBuffer);
-        op2.sd[0] = (int32_t)(uintptr_t)(fpCnk);
+        char* const op1 = (char*)(pBuffer);
+        char* const op2 = (char*)(fpCnk);
         vu0_callms(VU0_ADDR_VU0_CALCPOINT_INIT);
-        vu_load_vf(4, EE_PTR((op2.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((op2.w[0] + (uint32_t)(16))));
+        vu_load_vf(4, op2);
+        vu_load_vf(5, (op2 + 16));
         vu0_callms(VU0_ADDR_VU0_CALCPOINT);
         vu_store_vf(&R8, 7);
         vu_store_vf(&R9, 18);
         vu_store_vf(&R10, 6);
-        ee_sq((op1.w[0] + (uint32_t)(16)), &R8);
-        ee_sq((op1.w[0] + (uint32_t)(32)), &R9);
-        ee_sq((op1.w[0] + (uint32_t)(48)), &R10);
+        ee_sqp(op1 + 16, &R8);
+        ee_sqp(op1 + 32, &R9);
+        ee_sqp(op1 + 48, &R10);
         vu_store_vf(&R11, 11);
         op0.f[0] = ee_u2f(R11.w[0]);
         fog = op0.f[0];
@@ -1603,10 +1601,9 @@ CHUNK_HEAD* njCnkCvVnPs2(CHUNK_HEAD* pCnk)
         );
 #else
         { /* asm2c */
-            ee_reg op0 = {{0}};
-            op0.sd[0] = (int32_t)(uintptr_t)(fpCnk);
-            vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-            vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
+            char* const op0 = (char*)(fpCnk);
+            vu_load_vf(4, op0);
+            vu_load_vf(5, (op0 + 16));
             vu0_callms(VU0_ADDR_VU0_CALCPOINT);
         }
 #endif 
@@ -1639,21 +1636,19 @@ CHUNK_HEAD* njCnkCvVnPs2(CHUNK_HEAD* pCnk)
         { /* asm2c */
             ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}};
             ee_reg op0 = {{0}};
-            ee_reg op1 = {{0}};
-            ee_reg op2 = {{0}};
             op0.f[0] = (float)(fog);
-            op1.sd[0] = (int32_t)(uintptr_t)(&Vu0ClipFlag);
-            op2.sd[0] = (int32_t)(uintptr_t)(pBuffer);
+            char* const op1 = (char*)(&Vu0ClipFlag);
+            char* const op2 = (char*)(pBuffer);
             vu_store_vf(&R8, 7);
             vu_store_vf(&R9, 18);
             vu_store_vf(&R10, 6);
-            ee_sq((op2.w[0] + (uint32_t)(16)), &R8);
-            ee_sq((op2.w[0] + (uint32_t)(32)), &R9);
-            ee_sq((op2.w[0] + (uint32_t)(48)), &R10);
+            ee_sqp(op2 + 16, &R8);
+            ee_sqp(op2 + 32, &R9);
+            ee_sqp(op2 + 48, &R10);
             vu_store_vf(&R11, 11);
             op0.f[0] = ee_u2f(R11.w[0]);
             R8.sd[0] = (int32_t)(vu_cfc2(11));
-            EE_SW((op1.w[0] + (uint32_t)(0)), R8.d[0]);
+            EE_SWP(op1, R8.d[0]);
             fog = op0.f[0];
         }
 #endif 
@@ -2379,9 +2374,8 @@ CHUNK_HEAD* njCnkCsUvh(CHUNK_HEAD* pCnk)
                     );
 #else
                     { /* asm2c */
-                        ee_reg op0 = {{0}};
-                        op0.sd[0] = (int32_t)(uintptr_t)(zbuff);
-                        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(0))));
+                        char* const op0 = (char*)(zbuff);
+                        vu_load_vf(8, op0);
                     }
 #endif  
    
@@ -2913,9 +2907,8 @@ CHUNK_HEAD* njCnkCsUvn(CHUNK_HEAD* pCnk)
                     );
 #else
                     { /* asm2c */
-                        ee_reg op0 = {{0}};
-                        op0.sd[0] = (int32_t)(uintptr_t)(zbuff);
-                        vu_load_vf(8, EE_PTR((op0.w[0] + (uint32_t)(0))));
+                        char* const op0 = (char*)(zbuff);
+                        vu_load_vf(8, op0);
                     }
 #endif  
    

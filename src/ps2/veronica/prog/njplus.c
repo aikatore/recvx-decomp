@@ -785,19 +785,16 @@ void npTransform(NJS_CNK_OBJECT* srcobj, NJS_CNK_OBJECT* dstobj, register float 
 #else
             { /* asm2c */
                 ee_reg R8 = {{0}};
-                ee_reg cv_dp = {{0}};
-                ee_reg cv_fp = {{0}};
                 ee_reg cv_no = {{0}};
-                ee_reg cv_sp = {{0}};
-                cv_dp.sd[0] = (int32_t)(uintptr_t)(dp);
-                cv_fp.sd[0] = (int32_t)(uintptr_t)(fp);
+                char* const cv_dp = (char*)(dp);
+                char* const cv_fp = (char*)(fp);
                 cv_no.f[0] = no;
-                cv_sp.sd[0] = (int32_t)(uintptr_t)(sp);
+                char* const cv_sp = (char*)(sp);
                 R8.sd[0] = (int32_t)(ee_f2u(cv_no.f[0]));
-                vu_load_vf(4, EE_PTR((cv_sp.w[0] + (uint32_t)(0))));
-                vu_load_vf(5, EE_PTR((cv_dp.w[0] + (uint32_t)(0))));
-                vu_load_vf(6, EE_PTR((cv_sp.w[0] + (uint32_t)(16))));
-                vu_load_vf(7, EE_PTR((cv_dp.w[0] + (uint32_t)(16))));
+                vu_load_vf(4, cv_sp);
+                vu_load_vf(5, cv_dp);
+                vu_load_vf(6, (cv_sp + 16));
+                vu_load_vf(7, (cv_dp + 16));
                 vu_load_vf(12, &R8);
                 vu_upper(U_SUB, 14, 5, 5, 4, BC_NONE);
                 vu_upper(U_SUB, 14, 7, 7, 6, BC_NONE);
@@ -805,8 +802,8 @@ void npTransform(NJS_CNK_OBJECT* srcobj, NJS_CNK_OBJECT* dstobj, register float 
                 vu_upper(U_MUL, 14, 7, 7, 12, BC_X);
                 vu_upper(U_ADD, 14, 5, 5, 4, BC_NONE);
                 vu_upper(U_ADD, 14, 7, 7, 6, BC_NONE);
-                vu_store_vf(EE_PTR((cv_fp.w[0] + (uint32_t)(0))), 5);
-                vu_store_vf(EE_PTR((cv_fp.w[0] + (uint32_t)(16))), 7);
+                vu_store_vf(cv_fp, 5);
+                vu_store_vf((cv_fp + 16), 7);
             }
 #endif
                 
@@ -831,14 +828,12 @@ void npTransform(NJS_CNK_OBJECT* srcobj, NJS_CNK_OBJECT* dstobj, register float 
             }
 #else
             { /* asm2c */
-                ee_reg cv_fp = {{0}};
-                ee_reg cv_sp = {{0}};
-                cv_fp.sd[0] = (int32_t)(uintptr_t)(fp);
-                cv_sp.sd[0] = (int32_t)(uintptr_t)(sp);
-                vu_load_vf(4, EE_PTR((cv_sp.w[0] + (uint32_t)(0))));
-                vu_load_vf(6, EE_PTR((cv_sp.w[0] + (uint32_t)(16))));
-                vu_store_vf(EE_PTR((cv_fp.w[0] + (uint32_t)(0))), 4);
-                vu_store_vf(EE_PTR((cv_fp.w[0] + (uint32_t)(16))), 6);
+                char* const cv_fp = (char*)(fp);
+                char* const cv_sp = (char*)(sp);
+                vu_load_vf(4, cv_sp);
+                vu_load_vf(6, (cv_sp + 16));
+                vu_store_vf(cv_fp, 4);
+                vu_store_vf((cv_fp + 16), 6);
             }
 #endif
             
@@ -1960,30 +1955,27 @@ void npInitCalcSkin(void* pwp, int obj_n, int* sknp)
 #else
             { /* asm2c */
                 ee_reg R8 = {{0}}, R9 = {{0}};
-                ee_reg op0 = {{0}};
-                ee_reg op1 = {{0}};
-                ee_reg op2 = {{0}};
-                op0.sd[0] = (int32_t)(uintptr_t)(&owp->mtx);
-                op1.sd[0] = (int32_t)(uintptr_t)(&((BH_PWORK*)pwp)->px);
-                op2.sd[0] = (int32_t)(uintptr_t)(np.mxp[i][0]);
-                R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-                R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-                R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(8)));
+                char* const op0 = (char*)(&owp->mtx);
+                char* const op1 = (char*)(&((BH_PWORK*)pwp)->px);
+                char* const op2 = (char*)(np.mxp[i][0]);
+                R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+                R8.d[0] = ee_ldrp(R8.d[0], op1);
+                R9.sd[0] = EE_LWP(op1 + 8);
                 ee_pcpyld(&R8, &R9, &R8);
                 vu_load_vf(8, &R8);
-                vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(48))));
-                vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-                vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
-                vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
+                vu_load_vf(7, (op0 + 48));
+                vu_load_vf(4, op0);
+                vu_load_vf(5, (op0 + 16));
+                vu_load_vf(6, (op0 + 32));
                 vu_upper(U_SUB, 14, 7, 7, 8, BC_NONE);
-                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(0))), 4);
-                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(16))), 5);
-                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(32))), 6);
-                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(48))), 7);
-                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(64))), 4);
-                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(80))), 5);
-                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(96))), 6);
-                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(112))), 7);
+                vu_store_vf(op2, 4);
+                vu_store_vf((op2 + 16), 5);
+                vu_store_vf((op2 + 32), 6);
+                vu_store_vf((op2 + 48), 7);
+                vu_store_vf((op2 + 64), 4);
+                vu_store_vf((op2 + 80), 5);
+                vu_store_vf((op2 + 96), 6);
+                vu_store_vf((op2 + 112), 7);
             }
 #endif
                 
@@ -2108,30 +2100,26 @@ void npCalcSkin(void* pwp, int obj_n, int* sknp)
                             { /* asm2c */
                                 ee_reg R8 = {{0}};
                                 ee_reg op0 = {{0}};
-                                ee_reg op1 = {{0}};
-                                ee_reg op2 = {{0}};
-                                ee_reg op3 = {{0}};
-                                ee_reg op4 = {{0}};
                                 op0.f[0] = (float)(lv);
-                                op1.sd[0] = (int32_t)(uintptr_t)(p0);
-                                op2.sd[0] = (int32_t)(uintptr_t)(p1);
-                                op3.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][0]);
-                                op4.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][1]);
+                                char* const op1 = (char*)(p0);
+                                char* const op2 = (char*)(p1);
+                                char* const op3 = (char*)(np.mxp[rg0][0]);
+                                char* const op4 = (char*)(np.mxp[rg0][1]);
                                 R8.sd[0] = (int32_t)(ee_f2u(op0.f[0]));
                                 vu_load_vf(13, &R8);
-                                vu_load_vf(4, EE_PTR((op1.w[0] + (uint32_t)(0))));
-                                vu_load_vf(5, EE_PTR((op3.w[0] + (uint32_t)(0))));
-                                vu_load_vf(6, EE_PTR((op3.w[0] + (uint32_t)(16))));
-                                vu_load_vf(7, EE_PTR((op3.w[0] + (uint32_t)(32))));
-                                vu_load_vf(8, EE_PTR((op3.w[0] + (uint32_t)(48))));
+                                vu_load_vf(4, op1);
+                                vu_load_vf(5, op3);
+                                vu_load_vf(6, (op3 + 16));
+                                vu_load_vf(7, (op3 + 32));
+                                vu_load_vf(8, (op3 + 48));
                                 vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
                                 vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
                                 vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
                                 vu_upper(U_MADD, 14, 9, 8, 0, BC_W);
-                                vu_load_vf(5, EE_PTR((op4.w[0] + (uint32_t)(0))));
-                                vu_load_vf(6, EE_PTR((op4.w[0] + (uint32_t)(16))));
-                                vu_load_vf(7, EE_PTR((op4.w[0] + (uint32_t)(32))));
-                                vu_load_vf(8, EE_PTR((op4.w[0] + (uint32_t)(48))));
+                                vu_load_vf(5, op4);
+                                vu_load_vf(6, (op4 + 16));
+                                vu_load_vf(7, (op4 + 32));
+                                vu_load_vf(8, (op4 + 48));
                                 vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
                                 vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
                                 vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
@@ -2139,7 +2127,7 @@ void npCalcSkin(void* pwp, int obj_n, int* sknp)
                                 vu_upper(U_SUB, 14, 5, 10, 9, BC_NONE);
                                 vu_upper(U_MUL, 14, 6, 5, 13, BC_X);
                                 vu_upper(U_ADD, 14, 7, 6, 9, BC_NONE);
-                                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(0))), 7);
+                                vu_store_vf(op2, 7);
                             }
 #endif
                             
@@ -2190,24 +2178,20 @@ void npCalcSkin(void* pwp, int obj_n, int* sknp)
                             { /* asm2c */
                                 ee_reg R8 = {{0}};
                                 ee_reg op0 = {{0}};
-                                ee_reg op1 = {{0}};
-                                ee_reg op2 = {{0}};
-                                ee_reg op3 = {{0}};
-                                ee_reg op4 = {{0}};
                                 op0.f[0] = (float)(lv);
-                                op1.sd[0] = (int32_t)(uintptr_t)(p0);
-                                op2.sd[0] = (int32_t)(uintptr_t)(p1);
-                                op3.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][0]);
-                                op4.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][1]);
+                                char* const op1 = (char*)(p0);
+                                char* const op2 = (char*)(p1);
+                                char* const op3 = (char*)(np.mxp[rg0][0]);
+                                char* const op4 = (char*)(np.mxp[rg0][1]);
                                 R8.sd[0] = (int32_t)(ee_f2u(op0.f[0]));
                                 vu_load_vf(13, &R8);
-                                vu_load_vf(4, EE_PTR((op1.w[0] + (uint32_t)(0))));
-                                vu_load_vf(5, EE_PTR((op3.w[0] + (uint32_t)(0))));
-                                vu_load_vf(6, EE_PTR((op3.w[0] + (uint32_t)(16))));
-                                vu_load_vf(7, EE_PTR((op3.w[0] + (uint32_t)(32))));
-                                vu_load_vf(8, EE_PTR((op4.w[0] + (uint32_t)(0))));
-                                vu_load_vf(9, EE_PTR((op4.w[0] + (uint32_t)(16))));
-                                vu_load_vf(10, EE_PTR((op4.w[0] + (uint32_t)(32))));
+                                vu_load_vf(4, op1);
+                                vu_load_vf(5, op3);
+                                vu_load_vf(6, (op3 + 16));
+                                vu_load_vf(7, (op3 + 32));
+                                vu_load_vf(8, op4);
+                                vu_load_vf(9, (op4 + 16));
+                                vu_load_vf(10, (op4 + 32));
                                 vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
                                 vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
                                 vu_upper(U_MADD, 14, 11, 7, 4, BC_Z);
@@ -2217,7 +2201,7 @@ void npCalcSkin(void* pwp, int obj_n, int* sknp)
                                 vu_upper(U_SUB, 14, 5, 12, 11, BC_NONE);
                                 vu_upper(U_MUL, 14, 6, 5, 13, BC_X);
                                 vu_upper(U_ADD, 14, 7, 6, 11, BC_NONE);
-                                vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(0))), 7);
+                                vu_store_vf(op2, 7);
                             }
 #endif
                             
@@ -2259,18 +2243,15 @@ void npCalcSkin(void* pwp, int obj_n, int* sknp)
                             );
 #else
                             { /* asm2c */
-                                ee_reg op0 = {{0}};
-                                ee_reg op1 = {{0}};
-                                ee_reg op2 = {{0}};
-                                op0.sd[0] = (int32_t)(uintptr_t)(p0);
-                                op1.sd[0] = (int32_t)(uintptr_t)(p1);
-                                op2.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][1]);
-                                vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-                                vu_load_vf(11, EE_PTR((op0.w[0] + (uint32_t)(16))));
-                                vu_load_vf(5, EE_PTR((op2.w[0] + (uint32_t)(0))));
-                                vu_load_vf(6, EE_PTR((op2.w[0] + (uint32_t)(16))));
-                                vu_load_vf(7, EE_PTR((op2.w[0] + (uint32_t)(32))));
-                                vu_load_vf(8, EE_PTR((op2.w[0] + (uint32_t)(48))));
+                                char* const op0 = (char*)(p0);
+                                char* const op1 = (char*)(p1);
+                                char* const op2 = (char*)(np.mxp[rg0][1]);
+                                vu_load_vf(4, op0);
+                                vu_load_vf(11, (op0 + 16));
+                                vu_load_vf(5, op2);
+                                vu_load_vf(6, (op2 + 16));
+                                vu_load_vf(7, (op2 + 32));
+                                vu_load_vf(8, (op2 + 48));
                                 vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
                                 vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
                                 vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
@@ -2278,8 +2259,8 @@ void npCalcSkin(void* pwp, int obj_n, int* sknp)
                                 vu_upper(U_MULA, 14, 0, 5, 11, BC_X);
                                 vu_upper(U_MADDA, 14, 0, 6, 11, BC_Y);
                                 vu_upper(U_MADD, 14, 10, 7, 11, BC_Z);
-                                vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(0))), 9);
-                                vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(16))), 10);
+                                vu_store_vf(op1, 9);
+                                vu_store_vf((op1 + 16), 10);
                             }
 #endif 
                             
@@ -2389,30 +2370,27 @@ void npInitCalcSkinFM(void* pwp, int obj_n, int* sknp)
 #else
                 { /* asm2c */
                     ee_reg R8 = {{0}}, R9 = {{0}};
-                    ee_reg op0 = {{0}};
-                    ee_reg op1 = {{0}};
-                    ee_reg op2 = {{0}};
-                    op0.sd[0] = (int32_t)(uintptr_t)(&owp->mtx);
-                    op1.sd[0] = (int32_t)(uintptr_t)(&((BH_PWORK*)pwp)->px);
-                    op2.sd[0] = (int32_t)(uintptr_t)(np.mxp[i][0]);
-                    R8.d[0] = ee_ldl(R8.d[0], (op1.w[0] + (uint32_t)(7)));
-                    R8.d[0] = ee_ldr(R8.d[0], (op1.w[0] + (uint32_t)(0)));
-                    R9.sd[0] = EE_LW((op1.w[0] + (uint32_t)(8)));
+                    char* const op0 = (char*)(&owp->mtx);
+                    char* const op1 = (char*)(&((BH_PWORK*)pwp)->px);
+                    char* const op2 = (char*)(np.mxp[i][0]);
+                    R8.d[0] = ee_ldlp(R8.d[0], op1 + 7);
+                    R8.d[0] = ee_ldrp(R8.d[0], op1);
+                    R9.sd[0] = EE_LWP(op1 + 8);
                     ee_pcpyld(&R8, &R9, &R8);
                     vu_load_vf(8, &R8);
-                    vu_load_vf(7, EE_PTR((op0.w[0] + (uint32_t)(48))));
-                    vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-                    vu_load_vf(5, EE_PTR((op0.w[0] + (uint32_t)(16))));
-                    vu_load_vf(6, EE_PTR((op0.w[0] + (uint32_t)(32))));
+                    vu_load_vf(7, (op0 + 48));
+                    vu_load_vf(4, op0);
+                    vu_load_vf(5, (op0 + 16));
+                    vu_load_vf(6, (op0 + 32));
                     vu_upper(U_SUB, 14, 7, 7, 8, BC_NONE);
-                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(0))), 4);
-                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(16))), 5);
-                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(32))), 6);
-                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(48))), 7);
-                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(64))), 4);
-                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(80))), 5);
-                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(96))), 6);
-                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(112))), 7);
+                    vu_store_vf(op2, 4);
+                    vu_store_vf((op2 + 16), 5);
+                    vu_store_vf((op2 + 32), 6);
+                    vu_store_vf((op2 + 48), 7);
+                    vu_store_vf((op2 + 64), 4);
+                    vu_store_vf((op2 + 80), 5);
+                    vu_store_vf((op2 + 96), 6);
+                    vu_store_vf((op2 + 112), 7);
                 }
 #endif
                     
@@ -2545,30 +2523,26 @@ void npCalcSkinFM(void* pwp, int obj_n, int* sknp)
                                 { /* asm2c */
                                     ee_reg R8 = {{0}};
                                     ee_reg op0 = {{0}};
-                                    ee_reg op1 = {{0}};
-                                    ee_reg op2 = {{0}};
-                                    ee_reg op3 = {{0}};
-                                    ee_reg op4 = {{0}};
                                     op0.f[0] = (float)(lv);
-                                    op1.sd[0] = (int32_t)(uintptr_t)(p0);
-                                    op2.sd[0] = (int32_t)(uintptr_t)(p1);
-                                    op3.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][0]);
-                                    op4.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][1]);
+                                    char* const op1 = (char*)(p0);
+                                    char* const op2 = (char*)(p1);
+                                    char* const op3 = (char*)(np.mxp[rg0][0]);
+                                    char* const op4 = (char*)(np.mxp[rg0][1]);
                                     R8.sd[0] = (int32_t)(ee_f2u(op0.f[0]));
                                     vu_load_vf(13, &R8);
-                                    vu_load_vf(4, EE_PTR((op1.w[0] + (uint32_t)(0))));
-                                    vu_load_vf(5, EE_PTR((op3.w[0] + (uint32_t)(0))));
-                                    vu_load_vf(6, EE_PTR((op3.w[0] + (uint32_t)(16))));
-                                    vu_load_vf(7, EE_PTR((op3.w[0] + (uint32_t)(32))));
-                                    vu_load_vf(8, EE_PTR((op3.w[0] + (uint32_t)(48))));
+                                    vu_load_vf(4, op1);
+                                    vu_load_vf(5, op3);
+                                    vu_load_vf(6, (op3 + 16));
+                                    vu_load_vf(7, (op3 + 32));
+                                    vu_load_vf(8, (op3 + 48));
                                     vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
                                     vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
                                     vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
                                     vu_upper(U_MADD, 14, 9, 8, 0, BC_W);
-                                    vu_load_vf(5, EE_PTR((op4.w[0] + (uint32_t)(0))));
-                                    vu_load_vf(6, EE_PTR((op4.w[0] + (uint32_t)(16))));
-                                    vu_load_vf(7, EE_PTR((op4.w[0] + (uint32_t)(32))));
-                                    vu_load_vf(8, EE_PTR((op4.w[0] + (uint32_t)(48))));
+                                    vu_load_vf(5, op4);
+                                    vu_load_vf(6, (op4 + 16));
+                                    vu_load_vf(7, (op4 + 32));
+                                    vu_load_vf(8, (op4 + 48));
                                     vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
                                     vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
                                     vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
@@ -2576,7 +2550,7 @@ void npCalcSkinFM(void* pwp, int obj_n, int* sknp)
                                     vu_upper(U_SUB, 14, 5, 10, 9, BC_NONE);
                                     vu_upper(U_MUL, 14, 6, 5, 13, BC_X);
                                     vu_upper(U_ADD, 14, 7, 6, 9, BC_NONE);
-                                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(0))), 7);
+                                    vu_store_vf(op2, 7);
                                 }
 #endif
                                 
@@ -2627,24 +2601,20 @@ void npCalcSkinFM(void* pwp, int obj_n, int* sknp)
                                 { /* asm2c */
                                     ee_reg R8 = {{0}};
                                     ee_reg op0 = {{0}};
-                                    ee_reg op1 = {{0}};
-                                    ee_reg op2 = {{0}};
-                                    ee_reg op3 = {{0}};
-                                    ee_reg op4 = {{0}};
                                     op0.f[0] = (float)(lv);
-                                    op1.sd[0] = (int32_t)(uintptr_t)(p0);
-                                    op2.sd[0] = (int32_t)(uintptr_t)(p1);
-                                    op3.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][0]);
-                                    op4.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][1]);
+                                    char* const op1 = (char*)(p0);
+                                    char* const op2 = (char*)(p1);
+                                    char* const op3 = (char*)(np.mxp[rg0][0]);
+                                    char* const op4 = (char*)(np.mxp[rg0][1]);
                                     R8.sd[0] = (int32_t)(ee_f2u(op0.f[0]));
                                     vu_load_vf(13, &R8);
-                                    vu_load_vf(4, EE_PTR((op1.w[0] + (uint32_t)(0))));
-                                    vu_load_vf(5, EE_PTR((op3.w[0] + (uint32_t)(0))));
-                                    vu_load_vf(6, EE_PTR((op3.w[0] + (uint32_t)(16))));
-                                    vu_load_vf(7, EE_PTR((op3.w[0] + (uint32_t)(32))));
-                                    vu_load_vf(8, EE_PTR((op4.w[0] + (uint32_t)(0))));
-                                    vu_load_vf(9, EE_PTR((op4.w[0] + (uint32_t)(16))));
-                                    vu_load_vf(10, EE_PTR((op4.w[0] + (uint32_t)(32))));
+                                    vu_load_vf(4, op1);
+                                    vu_load_vf(5, op3);
+                                    vu_load_vf(6, (op3 + 16));
+                                    vu_load_vf(7, (op3 + 32));
+                                    vu_load_vf(8, op4);
+                                    vu_load_vf(9, (op4 + 16));
+                                    vu_load_vf(10, (op4 + 32));
                                     vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
                                     vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
                                     vu_upper(U_MADD, 14, 11, 7, 4, BC_Z);
@@ -2654,7 +2624,7 @@ void npCalcSkinFM(void* pwp, int obj_n, int* sknp)
                                     vu_upper(U_SUB, 14, 5, 12, 11, BC_NONE);
                                     vu_upper(U_MUL, 14, 6, 5, 13, BC_X);
                                     vu_upper(U_ADD, 14, 7, 6, 11, BC_NONE);
-                                    vu_store_vf(EE_PTR((op2.w[0] + (uint32_t)(0))), 7);
+                                    vu_store_vf(op2, 7);
                                 }
 #endif
                                 
@@ -2696,18 +2666,15 @@ void npCalcSkinFM(void* pwp, int obj_n, int* sknp)
                                 );
 #else
                                 { /* asm2c */
-                                    ee_reg op0 = {{0}};
-                                    ee_reg op1 = {{0}};
-                                    ee_reg op2 = {{0}};
-                                    op0.sd[0] = (int32_t)(uintptr_t)(p0);
-                                    op1.sd[0] = (int32_t)(uintptr_t)(p1);
-                                    op2.sd[0] = (int32_t)(uintptr_t)(np.mxp[rg0][1]);
-                                    vu_load_vf(4, EE_PTR((op0.w[0] + (uint32_t)(0))));
-                                    vu_load_vf(11, EE_PTR((op0.w[0] + (uint32_t)(16))));
-                                    vu_load_vf(5, EE_PTR((op2.w[0] + (uint32_t)(0))));
-                                    vu_load_vf(6, EE_PTR((op2.w[0] + (uint32_t)(16))));
-                                    vu_load_vf(7, EE_PTR((op2.w[0] + (uint32_t)(32))));
-                                    vu_load_vf(8, EE_PTR((op2.w[0] + (uint32_t)(48))));
+                                    char* const op0 = (char*)(p0);
+                                    char* const op1 = (char*)(p1);
+                                    char* const op2 = (char*)(np.mxp[rg0][1]);
+                                    vu_load_vf(4, op0);
+                                    vu_load_vf(11, (op0 + 16));
+                                    vu_load_vf(5, op2);
+                                    vu_load_vf(6, (op2 + 16));
+                                    vu_load_vf(7, (op2 + 32));
+                                    vu_load_vf(8, (op2 + 48));
                                     vu_upper(U_MULA, 14, 0, 5, 4, BC_X);
                                     vu_upper(U_MADDA, 14, 0, 6, 4, BC_Y);
                                     vu_upper(U_MADDA, 14, 0, 7, 4, BC_Z);
@@ -2715,8 +2682,8 @@ void npCalcSkinFM(void* pwp, int obj_n, int* sknp)
                                     vu_upper(U_MULA, 14, 0, 5, 11, BC_X);
                                     vu_upper(U_MADDA, 14, 0, 6, 11, BC_Y);
                                     vu_upper(U_MADD, 14, 10, 7, 11, BC_Z);
-                                    vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(0))), 9);
-                                    vu_store_vf(EE_PTR((op1.w[0] + (uint32_t)(16))), 10);
+                                    vu_store_vf(op1, 9);
+                                    vu_store_vf((op1 + 16), 10);
                                 }
 #endif 
                                 
