@@ -760,6 +760,23 @@ void Ps2AddPrim3D(unsigned long prim, void* dp, unsigned int num)
         vu_upper(U_MUL, 1, 4, 9, 0, BC_Q);
         vu_store_vf(op5, 4);
     }
+    if (pc_native_3d())
+    {
+        /* native path: the vertices as a record (pc_native_prim_gs), drawn where the packet would be */
+        unsigned int h = pc_native_prim_gs((unsigned int)((prim >> 47) & 0x7FF), (const unsigned int*)p, num);
+        if ((prim & 0x20000000000000))
+        {
+            pc_ot_poly = pc_effect_poly();
+            pc_ot_native = h + 1;
+            Ps2AddOT((void*)WORKBASE, num, ((float*)p)[(12 * num) + 3], prim);   /* (the packet as before: the table fills as before) */
+        }
+        else
+        {
+            SyncPath();
+            pc_native_send(h);
+        }
+        return;
+    }
 #endif
 
     if ((prim & 0x20000000000000)) 
@@ -1057,10 +1074,11 @@ static void pc_native_packet_test(unsigned int h, unsigned long test)
     *p++ = 0xFFFFFFFF;  *p++ = NATIVE_MARKER_REG;
 }
 
-/* the native record h now: the TEST write of the packet pc_native_packet_test made, then the record */
+/* the native record h now: the TEST write of the packet in WORKBASE (pc_native_packet_test or the
+   original's), then the record */
 static void pc_native_send(unsigned int h)
 {
-    ps2_gif_transfer(3, (const uint32_t*)WORKBASE + 4, 2);
+    gs_write_reg((int)(((unsigned long*)WORKBASE)[5] & 0xFF), ((unsigned long*)WORKBASE)[4]);
     native_emit(h);
 }
 
@@ -1600,6 +1618,14 @@ void Ps2AddPrim3DMod(unsigned long prim, void* dp, unsigned int num)
     }
 #endif
 
+#ifdef TARGET_PC
+    if (pc_native_3d())   /* the vertices as a record, as Ps2AddPrim3D */
+    {
+        SyncPath();
+        pc_native_send(pc_native_prim_gs((unsigned int)((prim >> 47) & 0x7FF), (const unsigned int*)p, num));
+        return;
+    }
+#endif
     SyncPath();
     
     loadImage((void*)0xF0000000); 
@@ -1772,6 +1798,11 @@ void Ps2AddOT(void* p, unsigned int num, float z, unsigned long prim)
 #ifdef TARGET_PC
     if (pc_ot_poly != 0)   /* after the vertices (the walker patches the entry's first qwords): the effect's tag (pc/src/gs/native.h STREAM_TAG_REG) */
     {
+        if (Ps2_ot_list[Ps2_ot_list_no].pad != 0)   /* a native record's entry: sent after the record instead (pc_ot_send) */
+        {
+            native_tag_last(Ps2_ot_list[Ps2_ot_list_no].pad - 1, pc_ot_poly);
+        }
+
         PS2_POSTINC(long, Ps2_PP) = SCE_GIF_SET_TAG(1, 1, 0, 0, SCE_GIF_PACKED, 1);
         PS2_POSTINC(long, Ps2_PP) = SCE_GIF_PACKED_AD;
         PS2_POSTINC(long, Ps2_PP) = pc_ot_poly;
