@@ -710,18 +710,30 @@ static EN05_SWITCH_WORK DeadSwitchTbl[14] =
     { -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
 
+/* WaterEffectTbl's counts are larger than five of these tables: the entries past them are what
+   follows each in the i686 build's .data (in reverse order of definition), given explicitly so
+   every build reads the same */
+#ifdef TARGET_PC
+#define PC_WE(n, pc) pc
+#else
+#define PC_WE(n, pc) n
+#endif
+
 static EN05_WE_WORK WE_01[2] =
 {
     {0, 0.0f, 0.0f, 0},
     {30, 0.0f, 0.0f, 0}
 };
 
-static EN05_WE_WORK WE_02[4] =
+static EN05_WE_WORK WE_02[PC_WE(4, 5)] =
 {
     {0, 2.0f, -1.0f, 0},
     {2, 2.0f, 3.0f, 1},
     {15, -2.0f, -1.0f, 0},
     {17, -2.0f, 3.0f, 1}
+#ifdef TARGET_PC
+    , {0, 0.0f, 0.0f, 0}     /* WE_01[0] */
+#endif
 };
 
 static EN05_WE_WORK WE_34[1] =
@@ -735,14 +747,17 @@ static EN05_WE_WORK WE_12[2] =
     {40, 0.0f, -10.0f, 2}
 };
 
-static EN05_WE_WORK WE_13[3] =
+static EN05_WE_WORK WE_13[PC_WE(3, 4)] =
 {
     {8, 0.0f, 10.0f, 2},
     {16, 0.0f, 10.0f, 2},
     {20, 0.0f, 10.0f, 1}
+#ifdef TARGET_PC
+    , {0, 0.0f, 0.0f, 0}     /* padding */
+#endif
 };
 
-static EN05_WE_WORK WE_40[6] =
+static EN05_WE_WORK WE_40[PC_WE(6, 8)] =
 {
     {0, 0.0f, 0.0f, 2},
     {10, 0.0f, 5.0f, 2},
@@ -750,17 +765,24 @@ static EN05_WE_WORK WE_40[6] =
     {20, 0.0f, 5.0f, 1},
     {25, 0.0f, 5.0f, 1},
     {30, 0.0f, 5.0f, 1}
+#ifdef TARGET_PC
+    , {8, 0.0f, 10.0f, 2},   /* WE_13[0], [1] */
+    {16, 0.0f, 10.0f, 2}
+#endif
 };
 
-static EN05_WE_WORK WE_41[4] =
+static EN05_WE_WORK WE_41[PC_WE(4, 5)] =
 {
     {10, 0.0f, 0.0f, 1},
     {20, 0.0f, 0.0f, 1},
     {60, 0.0f, 10.0f, 2},
     {68, 0.0f, 10.0f, 1}
+#ifdef TARGET_PC
+    , {0, 0.0f, 0.0f, 2}     /* WE_40[0] */
+#endif
 };
 
-static EN05_WE_WORK WE_23[6] =
+static EN05_WE_WORK WE_23[PC_WE(6, 8)] =
 {
     {0, -2.0f, 5.0f, 1},
     {3, -2.0f, 5.0f, 0},
@@ -768,6 +790,10 @@ static EN05_WE_WORK WE_23[6] =
     {17, 2.0f, 2.0f, 1},
     {20, 2.0f, 2.0f, 0},
     {22, 2.0f, 1.0f, 0}
+#ifdef TARGET_PC
+    , {10, 0.0f, 0.0f, 1},   /* WE_41[0], [1] */
+    {20, 0.0f, 0.0f, 1}
+#endif
 };
 
 static EN05_WATER_EFFECT_WORK WaterEffectTbl[14] =

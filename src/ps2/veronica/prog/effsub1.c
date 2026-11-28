@@ -8194,11 +8194,30 @@ void bhEff121(O_WRK* op)
 void bhEff122(O_WRK* op)
 {
     UV_WORK* uvp;
-	static UV_WORK uvinfo_p0[3] = 
+#ifdef TARGET_PC
+    /* mode1 goes past the 3 entries (3 in 4/2); entries 3..12 are what follows the table in the
+       i686 build's .data: 16 bytes of padding, then bhEff121's table */
+	static UV_WORK uvinfo_p0[13] =
+#else
+	static UV_WORK uvinfo_p0[3] =
+#endif
     {
         { 0.0f,   0.0f, 0.125f, 0.125f },
         { 0.125f, 0.0f, 0.125f, 0.125f },
         { 0.25f,  0.0f, 0.125f, 0.125f }
+#ifdef TARGET_PC
+        ,
+        { 0.0f,  0.0f, 0.0f,  0.0f },
+        { 0.0f,  0.0f, 0.25f, 0.5f },
+        { 0.0f,  0.5f, 0.25f, 0.5f },
+        { 0.25f, 0.0f, 0.25f, 0.5f },
+        { 0.25f, 0.5f, 0.25f, 0.5f },
+        { 0.5f,  0.0f, 0.25f, 0.5f },
+        { 0.5f,  0.5f, 0.25f, 0.5f },
+        { 0.75f, 0.0f, 0.25f, 0.5f },
+        { 0.75f, 0.5f, 0.25f, 0.5f },
+        { -1.0f, 0.0f, 0.0f,  0.0f }
+#endif
     };
     
     switch (op->mode0) 

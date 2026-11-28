@@ -11373,9 +11373,15 @@ void bhEne01_LinkFireEffect(BH_PWORK* epw, int type)
     
     for (i = 0; i < 8; i++, ftbl_p++)
     {
+#ifdef TARGET_PC
+        if (*ftbl_p != -1)   /* (the original takes the address of entry -1 before the test, never read) */
+        {
+            eff_p = &en01_fire_tbl[*ftbl_p];
+#else
         eff_p = &en01_fire_tbl[*ftbl_p];
         if (*ftbl_p != -1)
         {
+#endif
             flg = 1 << *ftbl_p;
             if (!(EXP0_I(0x38) & flg))
             {

@@ -149,7 +149,15 @@ SDE_ERR	sdBankDownload( SDMEMBLK handle, const SDE_DATA_TYPE bank_type, const Si
                 
                 for (i = 0; i < __shot_value; i++, chk_snd_work++) 
                 {
+#ifdef TARGET_PC
+                    /* se_info[port_num] reads past se_info's 6 entries: port 6 is midi_info, a free work's
+                       port 255 goes 510 bytes past the status (into other variables). Only the port of the
+                       bank being loaded decides (a read has no effect), so that is tested first, and the
+                       status read as a row of halfwords (banks are below its 33) */
+                    if ((bank_num == chk_snd_work->port_num) && ((1 << chk_snd_work->channel_num) & ((unsigned short*)&get_iop_snddata)[chk_snd_work->port_num]))
+#else
                     if ((((1 << chk_snd_work->channel_num) & get_iop_snddata.se_info[chk_snd_work->port_num])) && (bank_num == chk_snd_work->port_num))
+#endif
                     {
                         SdrSeCancel((char)chk_snd_work->channel_num | ((chk_snd_work->port_num << 16) | (chk_snd_work->bank_num << 8)));
                     }

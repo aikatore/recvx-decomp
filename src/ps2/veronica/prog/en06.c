@@ -58,7 +58,15 @@ static ETTY_WORK ene06_child =
     {0, 0, 0, 0}                            /* hide */
 };
 
+#ifdef TARGET_PC
+/* bhEne06_Init reads 14 (its children 12 and 13 too): the two bytes after the table in the i686
+   build's .rodata (the low bytes of a switch table's code address), so the two children's matrix
+   pointers are owP[-96] and owP[109] of the moth's model, outside its object array; given here so
+   every build computes the same */
+static char BrokenParts[14] = {0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, (char)0xA0, 0x6D};
+#else
 static char BrokenParts[12] = {0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16};
+#endif
 
 static ETTY_WORK ene27 =
 {

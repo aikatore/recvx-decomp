@@ -3086,7 +3086,11 @@ void bhDrawWeaponEffect2(O_WRK* op)
     int ani;               
     NJS_TEXTURE_VTX tv[4], tvb[4];  
     float off;              
+#ifdef TARGET_PC
+	static UV_WORK uvinfo_t01[3][6] =   /* (read as one row of 15) */
+#else
 	static UV_WORK uvinfo_t01[2][6] = 
+#endif
 	{
 		{
 			{ 0.625f,         0.0f,   0.0625f,  0.0625f  },
@@ -3104,6 +3108,17 @@ void bhDrawWeaponEffect2(O_WRK* op)
 			{ 0.109375f,   0.1875f,  0.09375f,   0.0625f  },
 			{  0.71875f,  0.34375f,   0.0625f,   0.125f   }
 		}
+#ifdef TARGET_PC
+        ,
+        /* the animation's third frame (ani 2) reads 3 entries past a row: of row 0 row 1's first,
+           of row 1 the bytes after the table in the i686 build's .rodata (akpal, then
+           pEff225UvInfoTop's pointers and lEff225UvInfoMax), here with their bits */
+        {
+			{ 0.0f, 0x1p-149f, 0x1.0001p-133f, 0x1.2e6ecp-30f },
+			{ 0x1.2e6f4p-30f, 0x1.2e6fcp-30f, 0x1.2e704p-30f, 0x1.6p-146f },
+			{ 0x1.2p-146f, 0x1.ap-146f, 0x1.4p-146f, 0.0f }
+        }
+#endif
 	};
 	static short akpal[2][3] = 
 	{
@@ -3157,7 +3172,11 @@ void bhDrawWeaponEffect2(O_WRK* op)
         off = 0;
     }
 
+#ifdef TARGET_PC
+    uvp = &((UV_WORK*)uvinfo_t01)[(op->mdlver * 6) + (ani * 3)];
+#else
     uvp = &uvinfo_t01[op->mdlver][ani * 3];
+#endif
 
     tv[0].z = 0.3f;
     tv[0].y = -0.25f - off;
@@ -3189,7 +3208,11 @@ void bhDrawWeaponEffect2(O_WRK* op)
 
     njDrawTexture3DEx(tv, op->pn, 1);
 
+#ifdef TARGET_PC
+    uvp = &((UV_WORK*)uvinfo_t01)[(op->mdlver * 6) + (ani * 3) + 1];
+#else
     uvp = &uvinfo_t01[op->mdlver][(ani * 3) + 1];
+#endif
 
     tv[0].z = 0;
     tv[0].y = 0;
@@ -3244,7 +3267,11 @@ void bhDrawWeaponEffect2(O_WRK* op)
     njColorBlendingMode(0, 8);
     njColorBlendingMode(1, 10);
 
+#ifdef TARGET_PC
+    uvp = &((UV_WORK*)uvinfo_t01)[(op->mdlver * 6) + (ani * 3) + 2];
+#else
     uvp = &uvinfo_t01[op->mdlver][(ani * 3) + 2];
+#endif
 
     tv[0].z = 0.3f;
     tv[0].y = -0.2f - off;

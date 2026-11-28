@@ -635,14 +635,39 @@ void SetVolumeAdxEx(unsigned int SlotNo, float Volume, float MaxVolume)
     SetVolumeAdx2(SlotNo, Volume);
 }
 
+#ifdef TARGET_PC
+/* AdxVolTbl[-Volume]: a volume above 0 reads before the table, one below -127 after it. Before
+   it, what the i686 build's .data holds there (SaveLoadMessage, 20 bytes of padding,
+   ADX_STREAM_BUFF_OFFSET, 24 bytes of padding; a volume of 1..12 reads 0, full volume), so every
+   build reads the same. After it, i686 has cf_prm's string pointers (not reproducible): the
+   table's last value (-999, silent) */
+extern unsigned char SaveLoadMessage[10956];   /* adv.c (the language's save/load messages) */
+static short pc_adx_vol(int i)
+{
+    unsigned char b[2];
+    int k;
+    if (i >= 128) return AdxVolTbl[127];
+    if (i >= 0) return AdxVolTbl[i];
+    for (k = 0; k < 2; k++)
+    {
+        int o = 10956 + 20 + 8 + 24 + 2 * i + k;   /* byte offset from SaveLoadMessage's start */
+        b[k] = o >= 0 && o < 10956 ? SaveLoadMessage[o] : o >= 10976 && o < 10984 ? ((unsigned char*)ADX_STREAM_BUFF_OFFSET)[o - 10976] : 0;
+    }
+    return (short)(b[0] | (b[1] << 8));
+}
+#define AdxVolTbl_At(i) pc_adx_vol(i)
+#else
+#define AdxVolTbl_At(i) AdxVolTbl[i]
+#endif
+
 // 100% matching!
 void SetVolumeAdx2(unsigned int SlotNo, float Volume)
 {
-    if (AdxTInfo[SlotNo].Handle->used != 0) 
+    if (AdxTInfo[SlotNo].Handle->used != 0)
     {
         ADXPS2_Lock();
-        
-        ADXT_SetOutVol(AdxTInfo[SlotNo].Handle, AdxVolTbl[(int)-Volume]);
+
+        ADXT_SetOutVol(AdxTInfo[SlotNo].Handle, AdxVolTbl_At((int)-Volume));
         
         ADXPS2_Unlock();
     }

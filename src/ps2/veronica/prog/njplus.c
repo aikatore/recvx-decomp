@@ -685,7 +685,13 @@ void npCalcMorphing(NJS_CNK_OBJECT* obj_a, NJS_CNK_OBJECT* obj_b, float no, int 
     
     njPushMatrix(NULL);
     
+#ifdef TARGET_PC
+    /* the original uses np.mxp[128][1] and [2], past the array: the pointers after it, np.buff2
+       and np.bp2, on every build; named here */
+    np.bp2 = np.buff2;
+#else
     np.mxp[128][2] = np.mxp[128][1];
+#endif
 
     for (i = 0; i < obj_n; i++, obj_a++, obj_b++) 
     {
@@ -697,13 +703,21 @@ void npCalcMorphing(NJS_CNK_OBJECT* obj_a, NJS_CNK_OBJECT* obj_b, float no, int 
 
             nb = ((unsigned short*)obj_a->model->vlist)[3];
 
+#ifdef TARGET_PC
+            np.vlp2[i] = (int*)np.bp2;
+#else
             np.vlp2[i] = (int*)np.mxp[128][2]; 
+#endif
             
             ulSize = (nb * 32) + 76;
             
             ulSize += 64 - (ulSize & 0x3F);
             
+#ifdef TARGET_PC
+            np.bp2 += ulSize;
+#else
             np.mxp[128][2] = (NJS_MATRIX*)((intptr_t)np.mxp[128][2] + ulSize);
+#endif
             
             npTransform(obj_a, obj_b, no, i);
         }
