@@ -1011,10 +1011,15 @@ void _fmCnkCalcMuscle(MASK_WORK* fm)
             F2 = vu_clampf(F2 + F5);
             F3 = vu_clampf(F3 + F6);
             op7.sd[0] = (int32_t)(op7.w[0] + (uint32_t)(-1));
-            F7 = EE_LWFP(op3);
             ee_cond = (op7.sd[0] >= ee_zero.sd[0]);
-            memcpy(&R9, op2, sizeof(R9));
-            if (ee_cond) goto lbl_1D0;
+            /* the next weight and muscle, loaded ahead as the MIPS loop does; in the last round that was from one before
+               the arrays (a stack array: ASan stopped there), unused */
+            if (ee_cond)
+            {
+                F7 = EE_LWFP(op3);
+                memcpy(&R9, op2, sizeof(R9));
+                goto lbl_1D0;
+            }
             EE_SWFP(op1, F1);
             EE_SWFP(op1 + 4, F2);
             EE_SWFP(op1 + 8, F3);
