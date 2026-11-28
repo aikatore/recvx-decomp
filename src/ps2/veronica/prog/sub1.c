@@ -10168,10 +10168,10 @@ void FadePolyDisp()
     p[3].x = 640.0f + p[0].x;
     p[3].y = p[0].y;
     
-    col[0].color = (unsigned int)sfe->alpha << 24;
-    col[1].color = (unsigned int)sfe->alpha << 24;
-    col[2].color = (unsigned int)sfe->alpha << 24;
-    col[3].color = (unsigned int)sfe->alpha << 24;
+    col[0].color = PM_FTOU(sfe->alpha) << 24;
+    col[1].color = PM_FTOU(sfe->alpha) << 24;
+    col[2].color = PM_FTOU(sfe->alpha) << 24;
+    col[3].color = PM_FTOU(sfe->alpha) << 24;
     
     njDrawPolygon2D(&p2c, 4, -1.5f, 0x60);
 #ifdef TARGET_PC

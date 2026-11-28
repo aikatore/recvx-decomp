@@ -438,7 +438,7 @@ void AdvDrawFadePolygon(int Type, float Rate, unsigned int BaseColor)
         1.98f
     };
     
-    BaseColor |= ((unsigned int)(255.0f * Rate) & 0xFF) << 24;
+    BaseColor |= (PM_FTOU(255.0f * Rate) & 0xFF) << 24;
     
     poly[0].x = -2.0f; 
     poly[0].y = -2.0f; 
@@ -1660,10 +1660,10 @@ void FlushPlate()
         ap->FlushSpeed2 = -2.0f; 
     }
 
-    ap->FontBaseColor = (unsigned int)ap->FlushCount2 + 255; 
+    ap->FontBaseColor = PM_FTOU(ap->FlushCount2) + 255; 
     
-    ap->FontBaseColor |= ((unsigned int)ap->FlushCount2 + 255) << 16;
-    ap->FontBaseColor |= ((unsigned int)ap->FlushCount2 + 255) << 8;
+    ap->FontBaseColor |= (PM_FTOU(ap->FlushCount2) + 255) << 16;
+    ap->FontBaseColor |= (PM_FTOU(ap->FlushCount2) + 255) << 8;
 } 
 
 // 98.31% matching
@@ -1708,13 +1708,13 @@ void DisplayPressStartPlate(float FadeRate)
 
     temp = 0.5f;
     
-    AdvEasyDrawTextureS(1, ((unsigned int)FadeRate << 24) | 0xFFFFFF, qp, FadeRate, 1, temp);
+    AdvEasyDrawTextureS(1, (PM_FTOU(FadeRate) << 24) | 0xFFFFFF, qp, FadeRate, 1, temp);
 #ifdef TARGET_PC
     if (lang_picture(2) == 1)   /* the French title picture: "APPUYEZ SUR" on the row above (pc/glue/lang_glue.c) */
     {
         SetQuadPos(64.0f, 272.0f, 512.0f, 32.0f, qp);
         SetQuadUv2(0, 0.0f, 512.0f, 32.0f, 1, qp);
-        AdvEasyDrawTextureS(1, ((unsigned int)FadeRate << 24) | 0xFFFFFF, qp, FadeRate, 1, temp);
+        AdvEasyDrawTextureS(1, (PM_FTOU(FadeRate) << 24) | 0xFFFFFF, qp, FadeRate, 1, temp);
     }
 
 #endif
@@ -1755,11 +1755,11 @@ void DisplayGameModePlate(int Cursor, int CursorMax, float FadeRate, int Flag)
 
     for (i = 0; i < CursorMax; i++) 
     {
-        Alpha = FadeRate;
+        Alpha = PM_FTOU(FadeRate);
         
         if (DivTbl[i] == 1) 
         {
-            Alpha += (unsigned int)ap->FlushCount2;
+            Alpha += PM_FTOU(ap->FlushCount2);
             
             Alpha <<= 24;
             
@@ -1768,7 +1768,7 @@ void DisplayGameModePlate(int Cursor, int CursorMax, float FadeRate, int Flag)
                 Alpha = 0xFF000000;
             }
             
-            AdvEasyDrawTextureS(1, Alpha | ap->FontBaseColor, &Qtex[i + 1], 0.5f, 1, FadeRate);
+            AdvEasyDrawTextureS(1, Alpha | ap->FontBaseColor, &Qtex[i + 1], 0.5f, 1, PM_FTOU(FadeRate));
         } 
         else 
         {
@@ -1779,7 +1779,7 @@ void DisplayGameModePlate(int Cursor, int CursorMax, float FadeRate, int Flag)
                 Alpha = 0xFF000000;
             }
             
-            AdvEasyDrawTextureS(1, Alpha | 0x7F7F7F, &Qtex[i + 1], 0.5f, 1, FadeRate);
+            AdvEasyDrawTextureS(1, Alpha | 0x7F7F7F, &Qtex[i + 1], 0.5f, 1, PM_FTOU(FadeRate));
         }
     } 
 
@@ -1818,11 +1818,11 @@ void DisplayNewGamePlate(int Cursor, float FadeRate, int Flag)
     
     for (i = 0; i < 3; i++)
     {
-        Alpha = FadeRate;
+        Alpha = PM_FTOU(FadeRate);
         
         if (DivTbl[i] == 1) 
         {
-            Alpha += (unsigned int)ap->FlushCount2;
+            Alpha += PM_FTOU(ap->FlushCount2);
                        
             Alpha <<= 24;
             
@@ -1831,7 +1831,7 @@ void DisplayNewGamePlate(int Cursor, float FadeRate, int Flag)
                 Alpha = 0xFF000000;
             }
             
-            AdvEasyDrawTextureS(1, Alpha | ap->FontBaseColor, &Qtex[i + 1], 0.5f, 1, FadeRate);
+            AdvEasyDrawTextureS(1, Alpha | ap->FontBaseColor, &Qtex[i + 1], 0.5f, 1, PM_FTOU(FadeRate));
         } 
         else 
         {
@@ -1842,11 +1842,11 @@ void DisplayNewGamePlate(int Cursor, float FadeRate, int Flag)
                 Alpha = 0xFF000000;
             }
             
-            AdvEasyDrawTextureS(1, Alpha | 0x7F7F7F, &Qtex[i + 1], 0.5f, 1, FadeRate);
+            AdvEasyDrawTextureS(1, Alpha | 0x7F7F7F, &Qtex[i + 1], 0.5f, 1, PM_FTOU(FadeRate));
         }
     } 
    
-    AdvEasyDrawTextureS(1, ((unsigned int)FadeRate << 24) | 0xFFFFFF, &Qtex[4], 0.5f, 1, FadeRate);
+    AdvEasyDrawTextureS(1, (PM_FTOU(FadeRate) << 24) | 0xFFFFFF, &Qtex[4], 0.5f, 1, PM_FTOU(FadeRate));
     
     FlushPlate();
     
@@ -1877,11 +1877,11 @@ void DisplayExtraGamePlate(int Cursor, float FadeRate, int Flag)
     
     for (i = 0; i < 2; i++)
     {
-        Alpha = FadeRate;
+        Alpha = PM_FTOU(FadeRate);
         
         if (DivTbl[i] == 1) 
         {
-            Alpha += (unsigned int)ap->FlushCount2;
+            Alpha += PM_FTOU(ap->FlushCount2);
                        
             Alpha <<= 24;
             
@@ -1890,7 +1890,7 @@ void DisplayExtraGamePlate(int Cursor, float FadeRate, int Flag)
                 Alpha = 0xFF000000;
             }
             
-            AdvEasyDrawTextureS(1, Alpha | ap->FontBaseColor, &Qtex[i + 1], 0.5f, 1, FadeRate);
+            AdvEasyDrawTextureS(1, Alpha | ap->FontBaseColor, &Qtex[i + 1], 0.5f, 1, PM_FTOU(FadeRate));
         } 
         else 
         {
@@ -1901,11 +1901,11 @@ void DisplayExtraGamePlate(int Cursor, float FadeRate, int Flag)
                 Alpha = 0xFF000000;
             }
             
-            AdvEasyDrawTextureS(1, Alpha | 0x7F7F7F, &Qtex[i + 1], 0.5f, 1, FadeRate);
+            AdvEasyDrawTextureS(1, Alpha | 0x7F7F7F, &Qtex[i + 1], 0.5f, 1, PM_FTOU(FadeRate));
         }
     } 
    
-    AdvEasyDrawTextureS(1, ((unsigned int)FadeRate << 24) | 0xFFFFFF, &Qtex[3], 0.5f, 1, FadeRate);
+    AdvEasyDrawTextureS(1, (PM_FTOU(FadeRate) << 24) | 0xFFFFFF, &Qtex[3], 0.5f, 1, PM_FTOU(FadeRate));
     
     FlushPlate();
     
@@ -2587,7 +2587,7 @@ int Adv_BioCvTitle()
             
             if ((ap->GenFlag != 0) && (ap->FlushCount != 0)) 
             { 
-                a = (((unsigned int)ap->FlushCount & 0xFF) << 24) | 0xFFFFFF; 
+                a = ((PM_FTOU(ap->FlushCount) & 0xFF) << 24) | 0xFFFFFF; 
                 
                 poly[0].x = -2.0f; 
                 poly[0].y = -2.0f; 
@@ -3153,7 +3153,7 @@ int DisplayOptionPlateLevel0(int PortId, int Flag)
         
         if (OptionDef[i].SelectFlag != 0) 
         {
-            Alpha += (unsigned int)ap->FlushCount2;
+            Alpha += PM_FTOU(ap->FlushCount2);
             
             Alpha <<= 24;
             
@@ -3327,12 +3327,12 @@ int DisplayOptionPlateLevel1(int PortId, int Flag)
     SetQuadPos(224.0f, 148.0f, 32.0f, 32.0f, qp);
     SetQuadUv2(224.0f, 288.0f, 32.0f, 32.0f, 0, qp);
     
-    AdvEasyDrawTexture(0, (((unsigned int)ap->FlushCount2 + 255) << 24) | 0xFFFFFF, qp, 0.05f, 1);
+    AdvEasyDrawTexture(0, ((PM_FTOU(ap->FlushCount2) + 255) << 24) | 0xFFFFFF, qp, 0.05f, 1);
     
     SetQuadPos(392.0f, 148.0f, 32.0f, 32.0f, qp);
     SetQuadUv2(256.0f, 288.0f, 32.0f, 32.0f, 0, qp);
     
-    AdvEasyDrawTexture(0, (((unsigned int)ap->FlushCount2 + 255) << 24) | 0xFFFFFF, qp, 0.05f, 1);
+    AdvEasyDrawTexture(0, ((PM_FTOU(ap->FlushCount2) + 255) << 24) | 0xFFFFFF, qp, 0.05f, 1);
     
     for (i = 0; i < 3; i++) 
     {
@@ -3645,7 +3645,7 @@ int DisplayOptionPlateLevel3(int PortId, int Flag)
     SetQuadPos(32.0f, 408.0f, 576.0f, 32.0f, qp);
     SetQuadUv2(400.0f, 320.0f, 576.0f, 32.0f, 0, qp);
     
-    AdvEasyDrawTexture(0, (((unsigned int)ap->FlushCount2 + 255) << 24) | 0xBFBFBF, qp, 0.05f, 1);
+    AdvEasyDrawTexture(0, ((PM_FTOU(ap->FlushCount2) + 255) << 24) | 0xBFBFBF, qp, 0.05f, 1);
     
     SetQuadPos(56.0f, 232.0f, 528.0f, 160.0f, qp);
     SetQuadUv2(400.0f, 0, 528.0f, 160.0f, 0, qp);

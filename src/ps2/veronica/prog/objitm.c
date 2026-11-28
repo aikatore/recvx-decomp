@@ -790,7 +790,7 @@ void bhControlAlphaFadeObject(O_WRK* op)
                 alpha = 255.0f; 
             }
             
-            npSetAllMatAlphaColor(objp, 1, (unsigned int)alpha); 
+            npSetAllMatAlphaColor(objp, 1, PM_FTOU(alpha)); 
         }
     }
     

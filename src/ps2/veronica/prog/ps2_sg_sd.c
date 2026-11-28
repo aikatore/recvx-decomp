@@ -1103,7 +1103,7 @@ static unsigned char Panpot_Control(SND_WORK* set_snd_work)
             set_snd_work->pan_timer--;
         }
 
-        return dpan;
+        return PM_FTOI(dpan);
     }
 
     set_snd_work->pan_timer = 0;
@@ -1274,7 +1274,7 @@ static unsigned char Volume_Control(SND_WORK* set_snd_work)
             set_snd_work->vol_timer--;
         }
         
-        return dvol;
+        return PM_FTOI(dvol);
     }
     
     set_snd_work->vol_timer = 0;

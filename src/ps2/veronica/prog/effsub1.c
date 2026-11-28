@@ -1177,10 +1177,10 @@ void bhEff002(O_WRK* op)
             op->yn = op->yn * 0.9f;
             break;
         case 7:
-            op->tv[0].col = ((unsigned int)op->spd << 24) | 0xFFFFFF;
-            op->tv[1].col = ((unsigned int)op->spd << 24) | 0xFFFFFF;
-            op->tv[2].col = ((unsigned int)op->spd << 24) | 0xFFFFFF;
-            op->tv[3].col = ((unsigned int)op->spd << 24) | 0xFFFFFF;
+            op->tv[0].col = (PM_FTOU(op->spd) << 24) | 0xFFFFFF;
+            op->tv[1].col = (PM_FTOU(op->spd) << 24) | 0xFFFFFF;
+            op->tv[2].col = (PM_FTOU(op->spd) << 24) | 0xFFFFFF;
+            op->tv[3].col = (PM_FTOU(op->spd) << 24) | 0xFFFFFF;
             
             op->spd *= 0.9f;
             break;
@@ -6896,7 +6896,7 @@ void bhEff110(O_WRK* op)
                     
                     for (i = 0; i < 256; i++) 
                     {
-                        sys->rpb[i].ocol = (unsigned short)op->spd << 17;
+                        sys->rpb[i].ocol = (unsigned short)PM_FTOI(op->spd) << 17;
                     } 
                     
                     break;
@@ -6918,7 +6918,7 @@ void bhEff110(O_WRK* op)
                 
                 for (i = 0; i < 256; i++) 
                 {
-                    sys->rpb[i].ocol = (unsigned short)op->spd << 17;
+                    sys->rpb[i].ocol = (unsigned short)PM_FTOI(op->spd) << 17;
                 } 
                 
                 break;

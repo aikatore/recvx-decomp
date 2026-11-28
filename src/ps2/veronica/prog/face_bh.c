@@ -745,7 +745,7 @@ void fmCnkSetCurrentFrame(MASK_WORK* fm, float frame)
 
     for (i = 0; i < fm->fnum; i++)
     {
-        if (fm->face[i].frame > (unsigned int)frame)
+        if (fm->face[i].frame > PM_FTOU(frame))
         {
             break;
         }

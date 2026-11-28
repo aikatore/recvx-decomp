@@ -1111,7 +1111,7 @@ void bhSysCallDoordemo()
         {
             NowLoadDisp = 1;
             
-            argb = ((unsigned int)sys->fade_ap << 24) | ((unsigned int)sys->fade_rp << 16) | ((unsigned int)sys->fade_gp << 8) | (unsigned int)sys->fade_bp;
+            argb = (PM_FTOU(sys->fade_ap) << 24) | (PM_FTOU(sys->fade_rp) << 16) | (PM_FTOU(sys->fade_gp) << 8) | PM_FTOU(sys->fade_bp);
           
             njSetBackColor(argb, argb, argb);
             

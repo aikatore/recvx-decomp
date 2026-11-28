@@ -2819,7 +2819,7 @@ void Ps2ShadowDraw()
     ((u_long*)WORKBASE)[8] = SCE_GS_SET_TEX0_2(12160, 10, SCE_GS_PSMCT16S, 10, 9, 1, SCE_GS_MODULATE, 0, SCE_GS_PSMCT32, 0, 0, 0);
     ((u_long*)WORKBASE)[9] = SCE_GS_TEX0_2;
 
-    ((u_long*)WORKBASE)[10] = SCE_GS_SET_RGBAQ(((unsigned int)Ps2_shadow_fog * 3) / 16, ((unsigned int)Ps2_shadow_fog * 3) / 16, ((unsigned int)Ps2_shadow_fog * 3) / 16, 128, 0);
+    ((u_long*)WORKBASE)[10] = SCE_GS_SET_RGBAQ((PM_FTOU(Ps2_shadow_fog) * 3) / 16, (PM_FTOU(Ps2_shadow_fog) * 3) / 16, (PM_FTOU(Ps2_shadow_fog) * 3) / 16, 128, 0);
     ((u_long*)WORKBASE)[11] = SCE_GS_RGBAQ;
     
     ((u_long*)WORKBASE)[12] = uv0;

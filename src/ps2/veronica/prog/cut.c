@@ -2110,7 +2110,7 @@ void bhControlEventCamera()
             ans[2] = 255.0f;
         }
         
-        cam.fog_col = ((unsigned int)ans[0] << 16) | ((unsigned int)ans[1] << 8) | ((unsigned int)ans[2] << 0);
+        cam.fog_col = (PM_FTOU(ans[0]) << 16) | (PM_FTOU(ans[1]) << 8) | (PM_FTOU(ans[2]) << 0);
         
         if (!(sys->st_flg & 0x80)) 
         {
@@ -2224,7 +2224,7 @@ void bhControlEventCamera()
                 ans[2] = 255.0f;
             }
             
-            cam.fog_col = ((unsigned int)ans[0] << 16) | ((unsigned int)ans[1] << 8) | ((unsigned int)ans[2] << 0);
+            cam.fog_col = (PM_FTOU(ans[0]) << 16) | (PM_FTOU(ans[1]) << 8) | (PM_FTOU(ans[2]) << 0);
         }
         
         break;

@@ -29,7 +29,7 @@ void bhSetScreenFade(unsigned int argb, float ct)
 {
     sys->cb_flg |= 0x2;
     
-    sys->fade_pbk = ((unsigned int)sys->fade_ap << 24) | ((unsigned int)sys->fade_rp << 16) | ((unsigned int)sys->fade_gp << 8) | (unsigned int)sys->fade_bp;
+    sys->fade_pbk = (PM_FTOU(sys->fade_ap) << 24) | (PM_FTOU(sys->fade_rp) << 16) | (PM_FTOU(sys->fade_gp) << 8) | PM_FTOU(sys->fade_bp);
     
     sys->fade_ct = 0;
     
@@ -122,7 +122,7 @@ void bhDrawScreenFade()
     
     p2c.num = 1;
 
-    argb = (unsigned int)sys->fade_bn | (((unsigned int)sys->fade_gn << 8) | (((unsigned int)sys->fade_an << 24) | ((unsigned int)sys->fade_rn << 16)));
+    argb = PM_FTOU(sys->fade_bn) | ((PM_FTOU(sys->fade_gn) << 8) | ((PM_FTOU(sys->fade_an) << 24) | (PM_FTOU(sys->fade_rn) << 16)));
     
     ((int*)&p2c.col->color)[0] = argb;
     ((int*)&p2c.col->color)[1] = argb;
@@ -207,7 +207,7 @@ void bhDrawScreenSaver()
     njColorBlendingMode(0, 8);
     njColorBlendingMode(1, 6);
 
-    argb = (Uint32)sys->ssv_an << 24;
+    argb = PM_FTOU(sys->ssv_an) << 24;
     
     pol[0].x = 0;
     pol[0].y = 0;
@@ -282,7 +282,7 @@ void bhDrawCinesco()
         
         p2c.num = 1;
 
-        argb = (unsigned int)(255.0f * sys->cine_an) << 24;
+        argb = PM_FTOU(255.0f * sys->cine_an) << 24;
     
         p2c.col[3].color = p2c.col[2].color = p2c.col[1].color = p2c.col[0].color = argb;
 

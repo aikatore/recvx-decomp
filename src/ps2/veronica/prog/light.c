@@ -463,7 +463,7 @@ void bhControlLight()
                     g = (fl * lp->g) + (lp->g * 0.75f);
                     b = (fl * lp->b) + (lp->b * 0.75f);
                     
-                    lp->ct0 = (lp->ct0 + (unsigned int)((lp->aspd << 8) * (-rand() / -2.1474836e9f))) & 0x7FFF;
+                    lp->ct0 = (lp->ct0 + PM_FTOU((lp->aspd << 8) * (-rand() / -2.1474836e9f))) & 0x7FFF;
                     break;
                 case 5:                       
                     fl = njSin(lp->ct0) * 0.5f;
@@ -472,7 +472,7 @@ void bhControlLight()
                     g = (fl * lp->g) + (lp->g * 0.5f);
                     b = (fl * lp->b) + (lp->b * 0.5f);
                     
-                    lp->ct0 = (lp->ct0 + (unsigned int)((lp->aspd << 8) * (-rand() / -2.1474836e9f))) & 0x7FFF;
+                    lp->ct0 = (lp->ct0 + PM_FTOU((lp->aspd << 8) * (-rand() / -2.1474836e9f))) & 0x7FFF;
                     break;
                 case 6:                       
                     fl = njSin(lp->ct0);
@@ -481,7 +481,7 @@ void bhControlLight()
                     g = fl * lp->g;
                     b = fl * lp->b;
                     
-                    lp->ct0 = (lp->ct0 + (unsigned int)((lp->aspd << 8) * (-rand() / -2.1474836e9f))) & 0x7FFF;
+                    lp->ct0 = (lp->ct0 + PM_FTOU((lp->aspd << 8) * (-rand() / -2.1474836e9f))) & 0x7FFF;
                     break;
                 case 7:                       
                     fl = fabsf(njSin(sys->thunder << 6));

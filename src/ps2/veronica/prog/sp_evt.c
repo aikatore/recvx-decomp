@@ -1557,7 +1557,7 @@ void bhCalcSpEvtComFade()
         ce->fsrc = ce->fdst;
     }
 
-    nn = (unsigned int)(ce->fsrc * 255.0f);
+    nn = PM_FTOU(ce->fsrc * 255.0f);
 
     if (nn < 0)
     {

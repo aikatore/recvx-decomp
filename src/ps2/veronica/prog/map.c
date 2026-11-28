@@ -2602,10 +2602,10 @@ static NJS_COLOR MapCnvArgb2Color(NJS_ARGB* argbP)
 {
     NJS_COLOR col;
     
-    col.argb.a = 255.0f * argbP->a;
-    col.argb.r = 255.0f * argbP->r;
-    col.argb.g = 255.0f * argbP->g;
-    col.argb.b = 255.0f * argbP->b;
+    col.argb.a = PM_FTON(255.0f * argbP->a);
+    col.argb.r = PM_FTON(255.0f * argbP->r);
+    col.argb.g = PM_FTON(255.0f * argbP->g);
+    col.argb.b = PM_FTON(255.0f * argbP->b);
 
     return col;
 }

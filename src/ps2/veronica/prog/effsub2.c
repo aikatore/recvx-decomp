@@ -2189,7 +2189,7 @@ void bhEff_E11_SearchLightDraw(O_WRK* op)
         
     if (op->ct2 != 0) 
     {
-        c[0].argb.a = 150.0f + (55.0f * op->sx);
+        c[0].argb.a = PM_FTON(150.0f + (55.0f * op->sx));
         
         c[0].argb.r = op->ct0 * 3; 
         c[0].argb.g = 0;
@@ -2201,14 +2201,14 @@ void bhEff_E11_SearchLightDraw(O_WRK* op)
     }
     else
     {
-        c[0].argb.a = 150.0f + (55.0f * op->sx);
+        c[0].argb.a = PM_FTON(150.0f + (55.0f * op->sx));
         
-        c[0].argb.r = 0.8f * op->ct0;
-        c[0].argb.g = 0.8f * op->ct0;
+        c[0].argb.r = PM_FTON(0.8f * op->ct0);
+        c[0].argb.g = PM_FTON(0.8f * op->ct0);
         c[0].argb.b = op->ct0; 
         
-        c[1].argb.r = 0.4f * op->ct0;
-        c[1].argb.g = 0.4f * op->ct0;
+        c[1].argb.r = PM_FTON(0.4f * op->ct0);
+        c[1].argb.g = PM_FTON(0.4f * op->ct0);
         c[1].argb.b = op->ct0; 
     }
 
@@ -2223,8 +2223,8 @@ void bhEff_E11_SearchLightDraw(O_WRK* op)
         area[1] = pt[i];
         area[2] = pt[i + 1];
        
-        c[1].argb.a = (30.0f + (15.0f * op->sx)) * rate[i];
-        c[2].argb.a = (30.0f + (15.0f * op->sx)) * rate[i + 1];
+        c[1].argb.a = PM_FTON((30.0f + (15.0f * op->sx)) * rate[i]);
+        c[2].argb.a = PM_FTON((30.0f + (15.0f * op->sx)) * rate[i + 1]);
         
         njDrawPolygon3D(&p3c, 3, 0x60);
     }
@@ -2232,8 +2232,8 @@ void bhEff_E11_SearchLightDraw(O_WRK* op)
     area[1] = pt[i];
     area[2] = pt[0]; 
         
-    c[1].argb.a = (30.0f + (15.0f * op->sx)) * rate[i];
-    c[2].argb.a = (30.0f + (15.0f * op->sx)) * rate[0]; 
+    c[1].argb.a = PM_FTON((30.0f + (15.0f * op->sx)) * rate[i]);
+    c[2].argb.a = PM_FTON((30.0f + (15.0f * op->sx)) * rate[0]); 
         
     njDrawPolygon3D(&p3c, 3, 0x60);
     }
@@ -2263,12 +2263,12 @@ void bhEff_E11_SearchLightDraw(O_WRK* op)
     p[1].y = ((1.0f - rate) * pt[id1].y) + (rate * pt[id2].y);
     p[1].z = ((1.0f - rate) * pt[id1].z) + (rate * pt[id2].z);
         
-    c[0].argb.a = 64.0f * op->sy;
+    c[0].argb.a = PM_FTON(64.0f * op->sy);
     c[0].argb.r = op->ct2       << 6; 
     c[0].argb.g = (1 - op->ct2) << 6; 
     c[0].argb.b = 0; 
         
-    c[1].argb.a = 128.0f * op->sz;
+    c[1].argb.a = PM_FTON(128.0f * op->sz);
     c[1].argb.r = op->ct2       << 6;
     c[1].argb.g = (1 - op->ct2) << 6;
     c[1].argb.b = 0;
@@ -2568,8 +2568,8 @@ void bhEff_E16_LaserSightDraw(O_WRK* op)
         area[1] = *(NJS_POINT3*)&pt[i + 0]; 
         area[2] = *(NJS_POINT3*)&pt[i + 1];
         
-        c[1].argb.a = 255.0f * rate[i + 0];
-        c[2].argb.a = 255.0f * rate[i + 1]; 
+        c[1].argb.a = PM_FTON(255.0f * rate[i + 0]);
+        c[2].argb.a = PM_FTON(255.0f * rate[i + 1]); 
         
         njDrawPolygon3D(&p3c, 3, 0x60);
     } 
@@ -2577,8 +2577,8 @@ void bhEff_E16_LaserSightDraw(O_WRK* op)
     area[1] = *(NJS_POINT3*)&pt[i];
     area[2] = *(NJS_POINT3*)&pt[0];
         
-    c[1].argb.a = 255.0f * rate[i];
-    c[2].argb.a = 255.0f * rate[0];
+    c[1].argb.a = PM_FTON(255.0f * rate[i]);
+    c[2].argb.a = PM_FTON(255.0f * rate[0]);
         
     njDrawPolygon3D(&p3c, 3, 0x60);
         

@@ -7293,16 +7293,16 @@ unsigned int bhFogParameterStart()
     
     njLinear(ips_w[0], ans, NULL, frm);
 
-    v0 = ans[0];
-    v1 = ans[1];
-    v2 = ans[2];
+    v0 = PM_FTOU(ans[0]);
+    v1 = PM_FTOU(ans[1]);
+    v2 = PM_FTOU(ans[2]);
     
     ips_w[0][0] = bhCetask->e_lgt[1][3];
     ips_w[1][0] = bhCetask->e_lgt[0][3];
     
     njLinear(ips_w[0], ans, NULL, frm);
     
-    sys->fog_col = (unsigned int)ans[0] | ((v2 << 8) | ((v0 << 24) | (v1 << 16)));
+    sys->fog_col = PM_FTOU(ans[0]) | ((v2 << 8) | ((v0 << 24) | (v1 << 16)));
 
     sys->st_flg |= 0x100000;
     sys->gm_flg |= 0x10;
