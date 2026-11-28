@@ -14,6 +14,8 @@
 #ifdef TARGET_PC
 static void pc_native_packet_test(unsigned int h, unsigned long test);
 static unsigned long pc_ot_poly;   /* Ps2AddOT: the entry is this effect polygon (pc_effect_poly) */
+static unsigned int pc_ot_native;  /* Ps2AddOT: the entry is this deferred native record + 1 (pc_ot_send) */
+static void pc_native_send(unsigned int h);
 #endif
 
 // the three vars below were originally defined as unsigned int in ps2_NaFog.c, and redeclared as unsigned long here
@@ -384,12 +386,13 @@ void Ps2AddPrim(unsigned long prim, void* dp, unsigned int num, unsigned int cli
         pc_native_packet_test(h, SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2));
         if ((prim & 0x20000000000000)) 
         {
+            pc_ot_native = h + 1;
             Ps2AddOT((void*)WORKBASE, 1, key, prim);
         }
         else
         {
             SyncPath();
-            loadImage((void*)0xF0000000);
+            pc_native_send(h);
         }
         return;
     }
@@ -1024,10 +1027,12 @@ l_002CC2B0:
 /* Rendering rework: Ps2AddPrim3DEx (mode 0), Ps2AddPrim3DEx1P (1) and Ps2AddPrim3DExI (2) for
    the strips of ps2_Vu1Strip.c in the native 3D path. Same texture handling, TEST and
    ordering-table/immediate split (and, for ExI, the per-triangle sorting with the ViewType
-   keys) as the originals, but the strip goes to pc/glue/native_glue.c and the GS packet
-   carries, in place of the vertices, a write of the deferred strip's number to
-   NATIVE_MARKER_REG (laid out as one vertex of three qwords, so Ps2AddOT copies it like an
-   original entry). */
+   keys) as the originals, but the strip goes to pc/glue/native_glue.c as a deferred record and
+   is drawn where the GS would have drawn its packet: at once (pc_native_send: the packet's
+   TEST, then the record) or from its ordering-table entry (pc_ot_native, pc_ot_send: the
+   entry's texture and ALPHA, then the record). The packet keeps the original's size: in place
+   of the vertices one vertex of three qwords (NATIVE_MARKER_REG writes, never sent), so the
+   ordering table's packet buffer fills as before. */
 static void pc_native_packet_test(unsigned int h, unsigned long test)
 {
     unsigned long* p = (unsigned long*)WORKBASE;
@@ -1043,6 +1048,13 @@ static void pc_native_packet_test(unsigned int h, unsigned long test)
     *p++ = h;           *p++ = NATIVE_MARKER_REG;
     *p++ = 0xFFFFFFFF;  *p++ = NATIVE_MARKER_REG;   /* padding (ignored) */
     *p++ = 0xFFFFFFFF;  *p++ = NATIVE_MARKER_REG;
+}
+
+/* the native record h now: the TEST write of the packet pc_native_packet_test made, then the record */
+static void pc_native_send(unsigned int h)
+{
+    ps2_gif_transfer(3, (const uint32_t*)WORKBASE + 4, 2);
+    native_emit(h);
 }
 
 static void pc_native_packet(unsigned int h)
@@ -1108,19 +1120,24 @@ void Ps2AddPrim3DExNative(unsigned long prim, void* dp, unsigned int num, int mo
             else if (ViewType == 1) key = 0.33333334f * ((float)(int)(v[j].fX * 16.0f) / 16.0f + (float)(int)(v[j].fY * 16.0f) / 16.0f + z0);
             else key = MAX(MAX(z0, z1), z2);
             pc_native_packet(h);
+            pc_ot_native = h + 1;
             Ps2AddOT((void*)WORKBASE, 1, key, prim);
         }
         return;
     }
-    pc_native_packet(pc_native_prim3d((unsigned int)((prim >> 47) & 0x7FF), (const VU1_PRIM_BUF*)dp, (int)num, ot, &zavg));
-    if (ot) 
     {
-        Ps2AddOT((void*)WORKBASE, 1, zavg, prim);
-    }
-    else 
-    {
-        SyncPath();
-        loadImage((void*)0xF0000000); 
+        unsigned int h = pc_native_prim3d((unsigned int)((prim >> 47) & 0x7FF), (const VU1_PRIM_BUF*)dp, (int)num, ot, &zavg);
+        pc_native_packet(h);
+        if (ot) 
+        {
+            pc_ot_native = h + 1;
+            Ps2AddOT((void*)WORKBASE, 1, zavg, prim);
+        }
+        else 
+        {
+            SyncPath();
+            pc_native_send(h);
+        }
     }
 }
 #endif
@@ -1626,6 +1643,7 @@ void Ps2AddOT(void* p, unsigned int num, float z, unsigned long prim)
         }
 
         pc_ot_poly = 0;
+        pc_ot_native = 0;
         return;
     }
 
@@ -1716,6 +1734,10 @@ void Ps2AddOT(void* p, unsigned int num, float z, unsigned long prim)
     Ps2_ot_list[Ps2_ot_list_no].TEX0_NEXT = Ps2_gs_save.TEX0_NEXT & 0xE0F8001FFFFFC000; 
     
     Ps2_ot_list[Ps2_ot_list_no].ALPHA = Ps2_gs_save.ALPHA; 
+#ifdef TARGET_PC
+    Ps2_ot_list[Ps2_ot_list_no].pad = pc_ot_native;   /* (unused on the PS2) */
+    pc_ot_native = 0;
+#endif
     
     num = (num * 3) + 1; 
     
@@ -1775,7 +1797,8 @@ void Ps2DrawOTag()
 /* The walker's chain (Ps2DrawOTagSub) holds numbers instead of addresses: each entry's first tag (REF) the
    number of its texture tag in Ps2_tp_tag, its second (NEXT, END for the last) the number of the next entry in
    Ps2_ot_list. pc_ot_send sends the chain as the DMA would: the texture tag's 4 qwords, then the qwords after
-   the NEXT tag, entry by entry. */
+   the NEXT tag, entry by entry; of an entry with a native record (pad: its number + 1) the ALPHA write, then
+   the record in place of its packet. */
 #define PC_OT_TEXREF(n) (DMAref | 0x4 | ((long)(n) << 32))
 static void pc_ot_send(PS2_OT* p)
 {
@@ -1784,7 +1807,16 @@ static void pc_ot_send(PS2_OT* p)
         const unsigned long* q = (const unsigned long*)p->p;
 
         ps2_gif_transfer(3, (const uint32_t*)&Ps2_tp_tag[q[0] >> 32], 4);
-        ps2_gif_transfer(3, (const uint32_t*)(q + 4), (uint32_t)(q[2] & 0xFFFF));
+
+        if (p->pad != 0)
+        {
+            ps2_gif_transfer(3, (const uint32_t*)(q + 4), 2);
+            native_emit(p->pad - 1);
+        }
+        else
+        {
+            ps2_gif_transfer(3, (const uint32_t*)(q + 4), (uint32_t)(q[2] & 0xFFFF));
+        }
 
         if ((q[2] & 0x70000000) != DMAnext)
         {
