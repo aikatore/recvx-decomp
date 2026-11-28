@@ -17,6 +17,21 @@ static const char NormalTbl[64] =
 };
 static const NJS_MKEY_A_MOD NullMka;
 
+/* A motion with more objects than its model (en88's ten on nine in 3/21) sets objects past the model's array: the 32-bit
+   build the model file's bytes after its object array (there the next model's centre and radius and its vertex chunk's
+   first words, which it reads in place). 64-bit converts the objects into an array of its own (pc/glue/disc64.c), where
+   the next bytes are the converted models: those objects go to the file's bytes as on 32-bit (pc_obj_past), and
+   bhSetMotion hands what changed of the models' centre and radius on to their converted copies (pc_obj_past_sync) */
+#if !defined(TARGET_PC) || defined(PC_ILP32)
+#define MTN_POS(mlwP, k) ((mlwP)->objP[k].pos)
+#define MTN_ANG(mlwP, k) ((mlwP)->objP[k].ang)
+#else
+float* pc_obj_past(ML_WORK* mlwP, int k, int ang);
+void pc_obj_past_sync(void);
+#define MTN_POS(mlwP, k) ((k) < (int)(mlwP)->obj_num ? (mlwP)->objP[k].pos : pc_obj_past(mlwP, k, 0))
+#define MTN_ANG(mlwP, k) ((k) < (int)(mlwP)->obj_num ? (mlwP)->objP[k].ang : (Angle*)pc_obj_past(mlwP, k, 1))
+#endif
+
 #ifdef TARGET_PC
 /* bhGetFrameNum (as retail) returns the new motion's frame count for any frame >= 1, so a motion
    change (bhEne_ChgMtn & co.) can start at frame frm_num, one past the last key, and that frame's
@@ -130,6 +145,9 @@ int bhSetMotion(BH_PWORK* ewP, int add, int mode, void* datP)
         {
             SetMtnFastHokan(ewP, datP, mode, rate);
         }
+#if defined(TARGET_PC) && !defined(PC_ILP32)
+        pc_obj_past_sync();
+#endif
         
         atrP = ewP->mnwP[ewP->mtn_no].atrP;
         
@@ -220,7 +238,7 @@ static void SetMtnNormal(BH_PWORK* ewP, char* datP, int mode)
         {
             if (md2P->p[0] != NULL)
             {
-                posP = ewP->mlwP->objP[*datP].pos;
+                posP = MTN_POS(ewP->mlwP, *datP);
                 
                 mkfP = md2P->p[0];
                 mkfP += ewP->frm_no / 65536;
@@ -232,7 +250,7 @@ static void SetMtnNormal(BH_PWORK* ewP, char* datP, int mode)
             
             if (!(owP->flg & 0x2))
             {
-                dstP = ewP->mlwP->objP[*datP].ang;
+                dstP = MTN_ANG(ewP->mlwP, *datP);
                 
                 if (md2P->p[1] != NULL) 
                 {
@@ -302,7 +320,7 @@ static void SetMtnNormalHokan(BH_PWORK* ewP, char* datP, int mode, float rate)
             
             if (mkfP != NULL) 
             {
-                posP = ewP->mlwP->objP[*datP].pos;
+                posP = MTN_POS(ewP->mlwP, *datP);
                 
                 mkfP += ewP->frm_no / 65536;
                 
@@ -323,7 +341,7 @@ static void SetMtnNormalHokan(BH_PWORK* ewP, char* datP, int mode, float rate)
             if (!(owP->flg & 0x2)) 
             {
                 mkaP = md2P->p[1];
-                angP = ewP->mlwP->objP[*datP].ang;
+                angP = MTN_ANG(ewP->mlwP, *datP);
                 
                 if (mkaP != NULL)
                 {
@@ -427,7 +445,7 @@ static void SetMtnFast(BH_PWORK* ewP, char* datP, int mode)
     }
     
     keyP = &((float*)ewP->mnwP[ewP->mtn_no].md2P->p[0])[(ewP->frm_no / 65536) * 3];
-    posP = ewP->mlwP->objP[*datP].pos;
+    posP = MTN_POS(ewP->mlwP, *datP);
     
     posP[0] = keyP[0] * (((mode & 0x2)) ? -1.0f : 1.0f);
     posP[1] = keyP[1]; 
@@ -453,7 +471,7 @@ static void SetMtnFast(BH_PWORK* ewP, char* datP, int mode)
         { 
             if (!(owP->flg & 0x2)) 
             {
-                dstP = ewP->mlwP->objP[*datP].ang;
+                dstP = MTN_ANG(ewP->mlwP, *datP);
                 
                 if (md2P->p[1] != NULL) 
                 {
@@ -492,7 +510,7 @@ static void SetMtnFastHokan(BH_PWORK* ewP, char* datP, int mode, float rate)
     }
     
     keyP = &((float*)ewP->mnwP[ewP->mtn_no].md2P->p[0])[(ewP->frm_no / 65536) * 3];
-    posP = ewP->mlwP->objP[*datP].pos;  
+    posP = MTN_POS(ewP->mlwP, *datP);  
     
     if ((mode & 0x2))
     {
@@ -550,7 +568,7 @@ static void SetMtnFastHokan(BH_PWORK* ewP, char* datP, int mode, float rate)
                 short dlt;           
                 static int tmpS[3], tmpD[3];  
                 
-                angP = ewP->mlwP->objP[*datP].ang;
+                angP = MTN_ANG(ewP->mlwP, *datP);
                 mkaP = md2P->p[1];
                 
                 if (mkaP != NULL) 
@@ -720,7 +738,7 @@ static void SetMtnSlow(BH_PWORK* ewP, char* datP, int mode)
                 srcP = mkfP[src_no].key; 
                 dstP = mkfP[dst_no].key;
 
-                posP = ewP->mlwP->objP[*datP].pos;
+                posP = MTN_POS(ewP->mlwP, *datP);
                 
                 posP[0] = flp_f * (srcP[0] + (frac * (dstP[0] - srcP[0])));
                 posP[1] = srcP[1]          + (frac * (dstP[1] - srcP[1]));
@@ -731,7 +749,7 @@ static void SetMtnSlow(BH_PWORK* ewP, char* datP, int mode)
             {
                 mkaP = md2P->p[1];
                 
-                angP = ewP->mlwP->objP[*datP].ang;
+                angP = MTN_ANG(ewP->mlwP, *datP);
                 
                 if (mkaP != NULL) 
                 {
@@ -823,7 +841,7 @@ static void SetMtnSlowHokan(BH_PWORK* ewP, char* datP, int mode, float rate)
                 srcP = mkfP[src_no].key;
                 dstP = mkfP[dst_no].key;
                 
-                posP = ewP->mlwP->objP[*datP].pos;
+                posP = MTN_POS(ewP->mlwP, *datP);
                 
                 if ((mode & 0x100)) 
                 {
@@ -841,7 +859,7 @@ static void SetMtnSlowHokan(BH_PWORK* ewP, char* datP, int mode, float rate)
             
             if (!(owP->flg & 0x2)) 
             {
-                angP = ewP->mlwP->objP[*datP].ang;
+                angP = MTN_ANG(ewP->mlwP, *datP);
                 bufP = mka_ang;
                 
                 mkaP = md2P->p[1];
