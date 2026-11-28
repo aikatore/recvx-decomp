@@ -17,7 +17,12 @@ void sbInitSystem(Int mode, Int frame, Int count)
     set_imask(15); 
     
     syHwInit();
+#ifdef PC_ILP32
     syMallocInit(HEAP_AREA, HEAP_SIZE);
+#else   /* 64-bit: Katana's HEAP_AREA and HEAP_SIZE cast the image's end to 32 bits; the PC's heap is Ps2_malloc_mem, and
+           syMallocInit takes neither */
+    syMallocInit(NULL, 0);
+#endif
     
     njSetTextureMemorySize(1310720); 
     
