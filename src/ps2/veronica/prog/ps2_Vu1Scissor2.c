@@ -156,7 +156,7 @@ unsigned int _Get_ClipViewVolume2()
 #else
     { /* asm2c */
         ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(ret);
+        op0.sd[0] = (int32_t)(ret);
         op0.sd[0] = (int32_t)(vu_cfc2(18));
         op0.sd[0] = (int32_t)(op0.w[0] + (uint32_t)(0));
         ret = (__typeof__(ret))(uintptr_t)op0.w[0];
@@ -186,7 +186,7 @@ int _Get_ClipVolumePlane()
 #else
     { /* asm2c */
         ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(ret);
+        op0.sd[0] = (int32_t)(ret);
         op0.sd[0] = (int32_t)(vu_cfc2(2));
         op0.sd[0] = (int32_t)(op0.w[0] + (uint32_t)(0));
         ret = (__typeof__(ret))(uintptr_t)op0.w[0];

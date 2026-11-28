@@ -1494,11 +1494,11 @@ void bhObj005(O_WRK* op)
             ee_reg op0 = {{0}};
             ee_reg op5 = {{0}};
             ee_reg op6 = {{0}};
-            op0.sd[0] = (int32_t)(uintptr_t)(nb);
+            op0.sd[0] = (int32_t)(nb);
             char* op1 = (char*)(pCnk);
             char* op2 = (char*)(pOrg);
-            op5.sd[0] = (int32_t)(uintptr_t)(j);
-            op6.sd[0] = (int32_t)(uintptr_t)(sys->wt_zp);
+            op5.sd[0] = (int32_t)(j);
+            op6.sd[0] = (int32_t)(sys->wt_zp);
             vu0_callms(VU0_ADDR_VU0_WAVE_INIT);
             R8.sd[0] = (int32_t)(op0.w[0] >> 1);
             R9.sd[0] = (int32_t)(op6.w[0] * (uint32_t)(4));
@@ -1618,7 +1618,7 @@ void bhObj005(O_WRK* op)
             int ee_cond;
             ee_reg op0 = {{0}};
             ee_reg op2 = {{0}};
-            op0.sd[0] = (int32_t)(uintptr_t)(sys->wt_nbpt);
+            op0.sd[0] = (int32_t)(sys->wt_nbpt);
             char* op1 = (char*)(sys->wt_wvp);
             op2.f[0] = (float)(0.2f);
             R8.sd[0] = (int32_t)(op0.w[0] >> 2);

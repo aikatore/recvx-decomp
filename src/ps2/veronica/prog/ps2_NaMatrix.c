@@ -2437,8 +2437,8 @@ void	njProjectScreen(NJS_MATRIX *m, NJS_POINT3 *p3, NJS_POINT2 *p2)
         R8.sd[0] = (int32_t)(ee_f2u(op2.f[0]));
         vu_load_vf(4, &R8);
         vu_div(4, 0, 18, 2);
-        R9.sd[0] = EE_LW((uint32_t)(uintptr_t)&fNaViwOffsetX);
-        R10.sd[0] = EE_LW((uint32_t)(uintptr_t)&fNaViwOffsetY);
+        R9.sd[0] = EE_LWP(&fNaViwOffsetX);
+        R10.sd[0] = EE_LWP(&fNaViwOffsetY);
         vu_load_vf(5, &R9);
         vu_load_vf(6, &R10);
         vu_upper(U_ADD, 2, 8, 0, 0, BC_Q);
@@ -2800,8 +2800,8 @@ void njRotTransPers(NJS_POINT3* pPoint, NJS_SCRVECTOR* pScreen)
         op2.f[0] = (float)(_nj_screen_.dist);
         vu_div(0, 3, 18, 2);
         R8.sd[0] = (int32_t)(ee_f2u(op2.f[0]));
-        R9.sd[0] = EE_LW((uint32_t)(uintptr_t)&fNaViwOffsetX);
-        R10.sd[0] = EE_LW((uint32_t)(uintptr_t)&fNaViwOffsetY);
+        R9.sd[0] = EE_LWP(&fNaViwOffsetX);
+        R10.sd[0] = EE_LWP(&fNaViwOffsetY);
         vu_load_vf(4, &R8);
         vu_load_vf(5, &R9);
         vu_load_vf(6, &R10);
@@ -2891,8 +2891,8 @@ void njPers(NJS_SCRVECTOR* pScreen)
         vu_load_vf(18, &R8);
         vu_div(0, 3, 18, 2);
         R8.sd[0] = (int32_t)(ee_f2u(op1.f[0]));
-        R9.sd[0] = EE_LW((uint32_t)(uintptr_t)&fNaViwOffsetX);
-        R10.sd[0] = EE_LW((uint32_t)(uintptr_t)&fNaViwOffsetY);
+        R9.sd[0] = EE_LWP(&fNaViwOffsetX);
+        R10.sd[0] = EE_LWP(&fNaViwOffsetY);
         vu_load_vf(4, &R8);
         vu_load_vf(5, &R9);
         vu_load_vf(6, &R10);

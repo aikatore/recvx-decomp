@@ -699,7 +699,7 @@ void Ps2AddPrim3D(unsigned long prim, void* dp, unsigned int num)
         char* const op3 = (char*)(zbuff_ab_vec);
         char* op4 = (char*)(dp);
         char* op5 = (char*)(p);
-        op6.sd[0] = (int32_t)(uintptr_t)(num);
+        op6.sd[0] = (int32_t)(num);
         vu_load_vf(10, op3);
         vu_load_vf(13, op0);
         vu_load_vf(12, op1);
@@ -947,7 +947,7 @@ void Ps2AddPrim3DEx(unsigned long prim, void* dp, unsigned int num)
         char* const op3 = (char*)(zbuff_ab_vec);
         char* op4 = (char*)(dp);
         char* op5 = (char*)(p);
-        op6.sd[0] = (int32_t)(uintptr_t)(num);
+        op6.sd[0] = (int32_t)(num);
         vu_load_vf(10, op3);
         vu_load_vf(13, op0);
         vu_load_vf(12, op1);
@@ -1320,7 +1320,7 @@ void Ps2AddPrim3DEx1P(unsigned long prim, void* dp, unsigned int num)
         char* const op3 = (char*)(zbuff_ab_vec);
         char* op4 = (char*)(dp);
         char* op5 = (char*)(p);
-        op6.sd[0] = (int32_t)(uintptr_t)(num);
+        op6.sd[0] = (int32_t)(num);
         vu_load_vf(10, op3);
         vu_load_vf(13, op0);
         vu_load_vf(12, op1);
@@ -1536,7 +1536,7 @@ void Ps2AddPrim3DMod(unsigned long prim, void* dp, unsigned int num)
         char* const op3 = (char*)(zbuff_ab_vec);
         char* op4 = (char*)(dp);
         char* op5 = (char*)(p);
-        op6.sd[0] = (int32_t)(uintptr_t)(num);
+        op6.sd[0] = (int32_t)(num);
         vu_load_vf(10, op3);
         vu_load_vf(13, op0);
         vu_load_vf(12, op1);
@@ -2078,7 +2078,7 @@ unsigned int Ps2BitCount(register unsigned int value)
         ee_reg R2 = {{0}}, R3 = {{0}};
         const ee_reg ee_zero = {{0}};
         ee_reg cv_value = {{0}};
-        cv_value.sd[0] = (int32_t)(uintptr_t)(value);
+        cv_value.sd[0] = (int32_t)(value);
         R2.sd[0] = (int32_t)(cv_value.w[0] + (uint32_t)(-1));
         R3.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(31));
         ee_plzcw(&R2, &R2);
@@ -3064,10 +3064,10 @@ void Ps2AddPrim3DExI(unsigned long prim, void* dp, unsigned int num)
         char* const op3 = (char*)(zbuff_ab_vec);
         char* op4 = (char*)(dp);
         char* op5 = (char*)(p);
-        op6.sd[0] = (int32_t)(uintptr_t)(num);
-        op7.sd[0] = (int32_t)(uintptr_t)(clip_flag);
-        op8.sd[0] = (int32_t)(uintptr_t)(st_clip_flag);
-        op9.sd[0] = (int32_t)(uintptr_t)(clut_flag);
+        op6.sd[0] = (int32_t)(num);
+        op7.sd[0] = (int32_t)(clip_flag);
+        op8.sd[0] = (int32_t)(st_clip_flag);
+        op9.sd[0] = (int32_t)(clut_flag);
         vu_load_vf(10, op3);
         vu_load_vf(13, op0);
         vu_load_vf(12, op1);

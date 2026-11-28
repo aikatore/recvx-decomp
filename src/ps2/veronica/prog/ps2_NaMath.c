@@ -244,16 +244,14 @@ void njSinCos(int lAngle, float* sin, float* cos)
     );
 #else
     { /* asm2c */
-        ee_reg R3 = {{0}}, R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}}, R13 = {{0}}, R14 = {{0}}, R15 = {{0}};
+        ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}}, R13 = {{0}}, R14 = {{0}}, R15 = {{0}};
         float F4 = 0.0f, F5 = 0.0f, F6 = 0.0f, F7 = 0.0f;
         int ee_cond;
         const ee_reg ee_zero = {{0}};
-        ee_reg op3 = {{0}};
         char* const op0 = (char*)(&lAngle);
         char* const op1 = (char*)(sin);
         char* const op2 = (char*)(cos);
-        op3.sd[0] = (int32_t)(uintptr_t)(SinTable);
-        R3.d[0] = op3.d[0];
+        char* const R3 = (char*)(SinTable);
         R8.sd[0] = EE_LWP(op0);
         R10.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(16383));
         R11.d[0] = R8.d[0] & (uint64_t)(uint16_t)(16384);
@@ -263,10 +261,8 @@ void njSinCos(int lAngle, float* sin, float* cos)
         R10.sd[0] = (int32_t)(R10.w[0] + -R9.w[0]);
         R9.sd[0] = (int32_t)(R9.w[0] * (uint32_t)(4));
         R10.sd[0] = (int32_t)(R10.w[0] * (uint32_t)(4));
-        R9.sd[0] = (int32_t)(R9.w[0] + R3.w[0]);
-        R10.sd[0] = (int32_t)(R10.w[0] + R3.w[0]);
-        F4 = EE_LWF((R10.w[0] + (uint32_t)(0)));
-        F5 = EE_LWF((R9.w[0] + (uint32_t)(0)));
+        F4 = EE_LWFP(R3 + (int32_t)R10.w[0]);
+        F5 = EE_LWFP(R3 + (int32_t)R9.w[0]);
         F6 = -F4;
         F7 = -F5;
         R12.sd[0] = (int32_t)(ee_f2u(F6));
@@ -281,10 +277,8 @@ void njSinCos(int lAngle, float* sin, float* cos)
         R10.sd[0] = (int32_t)(R10.w[0] + -R9.w[0]);
         R9.sd[0] = (int32_t)(R9.w[0] * (uint32_t)(4));
         R10.sd[0] = (int32_t)(R10.w[0] * (uint32_t)(4));
-        R9.sd[0] = (int32_t)(R9.w[0] + R3.w[0]);
-        R10.sd[0] = (int32_t)(R10.w[0] + R3.w[0]);
-        F4 = EE_LWF((R9.w[0] + (uint32_t)(0)));
-        F5 = EE_LWF((R10.w[0] + (uint32_t)(0)));
+        F4 = EE_LWFP(R3 + (int32_t)R9.w[0]);
+        F5 = EE_LWFP(R3 + (int32_t)R10.w[0]);
         F6 = -F4;
         F7 = -F5;
         R12.sd[0] = (int32_t)(ee_f2u(F4));
@@ -430,20 +424,19 @@ void	njLinear(Float *idata, Float *odata, NJS_SPLINE *attr, Float frame)
     );
 #else
 	{ /* asm2c */
-	    ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}}, R13 = {{0}};
-	    ee_reg op0 = {{0}};
+	    ee_reg R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}}, R13 = {{0}};
 	    ee_reg op3 = {{0}};
-	    op0.sd[0] = (int32_t)(uintptr_t)(idata);
+	    char* const op0 = (char*)(idata);
 	    char* const op1 = (char*)(odata);
 	    op3.f[0] = (float)(frame);
-	    R8.sd[0] = (int32_t)(op0.w[0] + (uint32_t)(12));
+	    char* const R8 = op0 + 12;
 	    R9.sd[0] = (int32_t)(ee_f2u(op3.f[0]));
-	    R10.d[0] = ee_ldl(R10.d[0], (op0.w[0] + (uint32_t)(7)));
-	    R10.d[0] = ee_ldr(R10.d[0], (op0.w[0] + (uint32_t)(0)));
-	    R11.sd[0] = EE_LW((op0.w[0] + (uint32_t)(8)));
-	    R12.d[0] = ee_ldl(R12.d[0], (R8.w[0] + (uint32_t)(7)));
-	    R12.d[0] = ee_ldr(R12.d[0], (R8.w[0] + (uint32_t)(0)));
-	    R13.sd[0] = EE_LW((R8.w[0] + (uint32_t)(8)));
+	    R10.d[0] = ee_ldlp(R10.d[0], op0 + 7);
+	    R10.d[0] = ee_ldrp(R10.d[0], op0);
+	    R11.sd[0] = EE_LWP(op0 + 8);
+	    R12.d[0] = ee_ldlp(R12.d[0], R8 + 7);
+	    R12.d[0] = ee_ldrp(R12.d[0], R8);
+	    R13.sd[0] = EE_LWP(R8 + 8);
 	    ee_pcpyld(&R10, &R11, &R10);
 	    ee_pcpyld(&R12, &R13, &R12);
 	    vu_load_vf(10, &R10);

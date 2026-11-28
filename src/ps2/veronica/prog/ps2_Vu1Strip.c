@@ -356,20 +356,12 @@ void InitNodeArraySet(SCISSOR* scissor)
     " : : "r"(scissor) : 
     );
 #else
-    { /* asm2c */
-        ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}};
-        const ee_reg ee_zero = {{0}};
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(scissor);
-        R8.sd[0] = (int32_t)(ee_zero.w[0] + op0.w[0]);
-        R10.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(3));
-        R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(offsetof(SCISSOR, narray)));
-        R9.sd[0] = (int32_t)(R8.w[0] + (uint32_t)((sizeof(SCISSOR_NODE))));
-        EE_SW((op0.w[0] + (uint32_t)(offsetof(SCISSOR, in))), R8.d[0]);
-        EE_SW((op0.w[0] + (uint32_t)(offsetof(SCISSOR, out))), R9.d[0]);
-        EE_SW((R8.w[0] + (uint32_t)(offsetof(SCISSOR_NODE, nodeNum))), ee_zero.d[0]);
-        EE_SW((R9.w[0] + (uint32_t)(offsetof(SCISSOR_NODE, nodeNum))), ee_zero.d[0]);
-        EE_SW((op0.w[0] + (uint32_t)(offsetof(SCISSOR_NODE, nodeNum))), R10.d[0]);
+    { /* asm2c, as C: the same stores (the last at SCISSOR_NODE.nodeNum from the start: triangle's) */
+        scissor->in = &scissor->narray[0];
+        scissor->out = &scissor->narray[1];
+        scissor->narray[0].nodeNum = 0;
+        scissor->narray[1].nodeNum = 0;
+        scissor->triangle.nodeNum = 3;
     }
 #endif
 }
@@ -492,36 +484,33 @@ void PushTriangleNodeArray(SCISSOR* scissor, NODE* nod)
     );
 #else
     { /* asm2c */
-        ee_reg R1 = {{0}}, R3 = {{0}}, R8 = {{0}}, R9 = {{0}}, R10 = {{0}};
+        ee_reg R1 = {{0}}, R8 = {{0}}, R9 = {{0}}, R10 = {{0}};
         uint64_t ee_prod;
         ee_reg ee_lo = {{0}}, ee_hi = {{0}};
         const ee_reg ee_zero = {{0}};
-        ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(scissor);
-        op1.sd[0] = (int32_t)(uintptr_t)(&node);
-        R3.d[0] = op1.d[0];
-        R8.sd[0] = EE_LW((op0.w[0] + (uint32_t)(offsetof(SCISSOR, rotflag))));
+        char* const op0 = (char*)(scissor);
+        char* const R3 = (char*)(&node);
+        R8.sd[0] = EE_LWP(op0 + offsetof(SCISSOR, rotflag));
         R1.sd[0] = ee_zero.sd[0] + (int64_t)((sizeof(NODE)));
         ee_prod = (uint64_t)((int64_t)(int32_t)R8.w[0] * (int64_t)(int32_t)R1.w[0]);
         ee_lo.sd[0] = (int32_t)(uint32_t)ee_prod; ee_hi.sd[0] = (int32_t)(uint32_t)(ee_prod >> 32);
         R9.d[0] = ee_lo.d[0];
         R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(1));
-        R9.sd[0] = (int32_t)(R9.w[0] + op0.w[0]);
+        char* const R9p = op0 + (int32_t)R9.w[0];
         R8.d[0] = R8.d[0] & (uint64_t)(uint16_t)(3);
-        vu_load_vf(4, EE_PTR((R3.w[0] + (uint32_t)(offsetof(NODE, vertex)))));
-        vu_load_vf(5, EE_PTR((R3.w[0] + (uint32_t)(offsetof(NODE, color)))));
-        vu_load_vf(6, EE_PTR((R3.w[0] + (uint32_t)(offsetof(NODE, texUV)))));
-        vu_load_vf(7, EE_PTR((R3.w[0] + (uint32_t)(offsetof(NODE, clipV)))));
-        vu_store_vf(EE_PTR((R9.w[0] + (uint32_t)(offsetof(SCISSOR, triangle.node[0].vertex)))), 4);
-        vu_store_vf(EE_PTR((R9.w[0] + (uint32_t)(offsetof(SCISSOR, triangle.node[0].color)))), 5);
-        vu_store_vf(EE_PTR((R9.w[0] + (uint32_t)(offsetof(SCISSOR, triangle.node[0].texUV)))), 6);
-        vu_store_vf(EE_PTR((R9.w[0] + (uint32_t)(offsetof(SCISSOR, triangle.node[0].clipV)))), 7);
+        vu_load_vf(4, (R3 + offsetof(NODE, vertex)));
+        vu_load_vf(5, (R3 + offsetof(NODE, color)));
+        vu_load_vf(6, (R3 + offsetof(NODE, texUV)));
+        vu_load_vf(7, (R3 + offsetof(NODE, clipV)));
+        vu_store_vf((R9p + offsetof(SCISSOR, triangle.node[0].vertex)), 4);
+        vu_store_vf((R9p + offsetof(SCISSOR, triangle.node[0].color)), 5);
+        vu_store_vf((R9p + offsetof(SCISSOR, triangle.node[0].texUV)), 6);
+        vu_store_vf((R9p + offsetof(SCISSOR, triangle.node[0].clipV)), 7);
         R10.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(-3));
         if (R10.sd[0] < 0) goto l_002D4150;
         R8.sd[0] = (int32_t)(0u - ee_zero.w[0]);
     l_002D4150:;
-        EE_SW((op0.w[0] + (uint32_t)(offsetof(SCISSOR, rotflag))), R8.d[0]);
+        EE_SWP(op0 + offsetof(SCISSOR, rotflag), R8.d[0]);
     }
 #endif
 }
@@ -549,19 +538,11 @@ void ResetNodeArraySet(SCISSOR* scissor)
     " : : "r"(scissor) : 
     );
 #else
-    { /* asm2c */
-        ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}};
-        const ee_reg ee_zero = {{0}};
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(scissor);
-        R8.sd[0] = (int32_t)(ee_zero.w[0] + op0.w[0]);
-        R10.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(3));
-        R8.sd[0] = (int32_t)(R8.w[0] + (uint32_t)(offsetof(SCISSOR, narray)));
-        R9.sd[0] = (int32_t)(R8.w[0] + (uint32_t)((sizeof(SCISSOR_NODE))));
-        EE_SW((op0.w[0] + (uint32_t)(offsetof(SCISSOR, in))), R8.d[0]);
-        EE_SW((op0.w[0] + (uint32_t)(offsetof(SCISSOR, out))), R9.d[0]);
-        EE_SW((R8.w[0] + (uint32_t)(offsetof(SCISSOR_NODE, nodeNum))), ee_zero.d[0]);
-        EE_SW((R9.w[0] + (uint32_t)(offsetof(SCISSOR_NODE, nodeNum))), ee_zero.d[0]);
+    { /* asm2c, as C: the same stores */
+        scissor->in = &scissor->narray[0];
+        scissor->out = &scissor->narray[1];
+        scissor->narray[0].nodeNum = 0;
+        scissor->narray[1].nodeNum = 0;
     }
 #endif
 }
@@ -1551,11 +1532,10 @@ int _Clip_Screen(float* clip)
 #else
     { /* asm2c */
         ee_reg op0 = {{0}};
-        ee_reg op1 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(ret);
-        op1.sd[0] = (int32_t)(uintptr_t)(clip); /* decomp declares this operand "f" but it is the clip-vector pointer */
+        op0.sd[0] = (int32_t)(ret);
+        char* const op1 = (char*)(clip); /* decomp declares this operand "f" but it is the clip-vector pointer */
         char* const op2 = (char*)(&para);
-        vu_load_vf(4, EE_PTR((op1.w[0] + (uint32_t)(0))));
+        vu_load_vf(4, op1);
         vu_load_vf(5, op2);
         vu_load_vf(6, (op2 + 16));
         vu_upper(U_SUB, 12, 4, 4, 5, BC_NONE);
@@ -1604,7 +1584,7 @@ void vu1DrawTriangleStripTransDouble(unsigned long ulType, VU1_STRIP_BUF* pS, un
         ee_reg R2 = {{0}}, R8 = {{0}};
         const ee_reg ee_zero = {{0}};
         ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(usMode);
+        op0.sd[0] = (int32_t)(usMode);
         R2.d[0] = op0.d[0] & (uint64_t)(uint16_t)(15);
         R8.sd[0] = (int32_t)(ee_zero.w[0] + R2.w[0]);
         vu_ctc2(1, R8.w[0]);
@@ -1894,7 +1874,7 @@ void vu1DrawTriangleStripTransDouble(unsigned long ulType, VU1_STRIP_BUF* pS, un
             { /* asm2c */
                 ee_reg R8 = {{0}};
                 ee_reg op0 = {{0}};
-                op0.sd[0] = (int32_t)(uintptr_t)(clipflag);
+                op0.sd[0] = (int32_t)(clipflag);
                 char* const op1 = (char*)(pP);
                 vu_store_vf(&R8, 4);
                 ee_sqp(op1 + offsetof(VU1_PRIM_BUF, fR), &R8);
@@ -2164,7 +2144,7 @@ void vu1GetVertexColorCM(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim) // first pa
         char* const op0 = (char*)(pPrim);
         char* const op1 = (char*)(&vu1Diffuse);
         vu_load_vf(4, (op1 + offsetof(VU1_COLOR, fR)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_load_vf(5, &R8);
         vu_upper(U_MUL, 1, 4, 0, 5, BC_X);
         vu_store_vf((op0 + offsetof(VU1_PRIM_BUF, fR)), 4);
@@ -2202,7 +2182,7 @@ void vu1GetVertexColorIgnore(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim) // firs
         R8.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(128));
         vu_load_vf(5, &R8);
         vu_upper(U_ITOF0, 15, 5, 5, 0, BC_NONE);
-        R9.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R9.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_load_vf(6, &R9);
         vu_upper(U_ADD, 14, 4, 0, 5, BC_X);
         vu_upper(U_MUL, 1, 4, 0, 6, BC_X);
@@ -2241,7 +2221,7 @@ void vu1GetVertexColorDif(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim)
         char* const op2 = (char*)(&vu1Diffuse);
         vu_load_vf(4, (op0 + offsetof(VU1_STRIP_BUF, fIr)));
         vu_load_vf(5, (op2 + offsetof(VU1_COLOR, fR)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_upper(U_MINI, 14, 4, 4, 0, BC_W);
         vu_upper(U_MAX, 14, 4, 4, 0, BC_X);
         vu_load_vf(6, &R8);
@@ -2281,7 +2261,7 @@ void vu1GetVertexColorDifAmb(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim)
         char* const op0 = (char*)(pStrip);
         char* const op1 = (char*)(pPrim);
         vu_load_vf(4, (op0 + offsetof(VU1_STRIP_BUF, fIr)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_load_vf(8, &R8);
         vu_upper(U_ADD, 14, 7, 4, 22, BC_NONE);
         vu_upper(U_MAX, 14, 7, 7, 0, BC_X);
@@ -2332,7 +2312,7 @@ void vu1GetVertexColorDifSpe1(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim)
         char* const op0 = (char*)(pStrip);
         char* const op1 = (char*)(pPrim);
         vu_load_vf(4, (op0 + offsetof(VU1_STRIP_BUF, fIr)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_move(15, 5, 4);
         vu_move(15, 6, 4);
         vu_load_vf(8, &R8);
@@ -2396,7 +2376,7 @@ void vu1GetVertexColorDifSpe2(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim)
         vu_load_vf(5, (op2 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(6, (op3 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(7, (op4 + offsetof(VU1_COLOR, fR)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_load_vf(8, &R8);
         vu_upper(U_ADD, 14, 5, 4, 5, BC_NONE);
         vu_upper(U_SUB, 14, 5, 5, 0, BC_W);
@@ -2469,7 +2449,7 @@ void vu1GetVertexColorDifSpe3(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim)
         vu_load_vf(4, (op0 + offsetof(VU1_STRIP_BUF, fIr)));
         vu_load_vf(5, (op2 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(6, (op3 + offsetof(VU1_COLOR, fR)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_load_vf(8, &R8);
         R9.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(17));
         vu_upper(U_ADD, 14, 7, 0, 0, BC_W);
@@ -2537,7 +2517,7 @@ void vu1GetVertexColorDifSpe1Amb(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim)
         vu_load_vf(5, (op2 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(6, (op3 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(7, (op4 + offsetof(VU1_COLOR, fR)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_load_vf(8, &R8);
         vu_upper(U_SUB, 14, 9, 4, 0, BC_W);
         vu_upper(U_MAX, 14, 9, 9, 0, BC_X);
@@ -2600,7 +2580,7 @@ void vu1GetVertexColorDifSpe2Amb(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim)
         vu_load_vf(5, (op2 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(6, (op3 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(7, (op4 + offsetof(VU1_COLOR, fR)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_load_vf(8, &R8);
         vu_upper(U_ADD, 14, 4, 4, 5, BC_NONE);
         vu_upper(U_SUB, 14, 9, 4, 0, BC_W);
@@ -2678,7 +2658,7 @@ void vu1GetVertexColorDifSpe3Amb(VU1_STRIP_BUF* pStrip, VU1_PRIM_BUF* pPrim)
         vu_load_vf(5, (op2 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(6, (op3 + offsetof(VU1_COLOR, fR)));
         vu_load_vf(7, (op4 + offsetof(VU1_COLOR, fR)));
-        R8.sd[0] = EE_LW((uint32_t)(uintptr_t)&fVu1AlphaRatio);
+        R8.sd[0] = EE_LWP(&fVu1AlphaRatio);
         vu_load_vf(8, &R8);
         vu_upper(U_ADD, 14, 4, 4, 5, BC_NONE);
         R9.sd[0] = (int32_t)(ee_zero.w[0] + (uint32_t)(17));
@@ -2809,10 +2789,9 @@ void vu1DrawTriangleStripTransDoubleI(unsigned long ulType, VU1_STRIP_BUF* pS, u
         " : : "r"(&scissorflip), "r"(&clipflag), "r"(pS), "r"(pP) : "$t0", "$t1", "$t2", "$t3", "$t4", "$t5", "memory");
 #else
         { /* asm2c */
-            ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R12 = {{0}}, R13 = {{0}};
+            ee_reg R8 = {{0}}, R9 = {{0}}, R10 = {{0}}, R11 = {{0}}, R13 = {{0}};
             const ee_reg ee_zero = {{0}};
-            ee_reg op0 = {{0}};
-            op0.sd[0] = (int32_t)(uintptr_t)(&scissorflip);
+            char* const op0 = (char*)(&scissorflip);
             char* const op1 = (char*)(&clipflag);
             char* const op2 = (char*)(pS);
             char* const op3 = (char*)(pP);
@@ -2839,20 +2818,20 @@ void vu1DrawTriangleStripTransDoubleI(unsigned long ulType, VU1_STRIP_BUF* pS, u
             R8.d[0] = R8.d[0] & (uint64_t)(uint16_t)(63);
             R9.d[0] = R8.d[0] | R9.d[0];
             EE_SWP(op1, R9.d[0]);
-            R10.sd[0] = EE_LW((op0.w[0] + (uint32_t)(offsetof(SCISSOR, rotflag))));
+            R10.sd[0] = EE_LWP(op0 + offsetof(SCISSOR, rotflag));
             R11.sd[0] = (int32_t)(R10.w[0] * (uint32_t)(64));
             R10.sd[0] = (int32_t)(R10.w[0] + (uint32_t)(1));
-            R12.sd[0] = (int32_t)(R11.w[0] + op0.w[0]);
+            char* const R12 = op0 + (int32_t)R11.w[0];
             R10.d[0] = R10.d[0] & (uint64_t)(uint16_t)(3);
-            vu_store_vf(EE_PTR((R12.w[0] + (uint32_t)(offsetof(SCISSOR, triangle.node[0].vertex)))), 8);
-            vu_store_vf(EE_PTR((R12.w[0] + (uint32_t)(offsetof(SCISSOR, triangle.node[0].color)))), 9);
-            vu_store_vf(EE_PTR((R12.w[0] + (uint32_t)(offsetof(SCISSOR, triangle.node[0].texUV)))), 10);
-            vu_store_vf(EE_PTR((R12.w[0] + (uint32_t)(offsetof(SCISSOR, triangle.node[0].clipV)))), 11);
+            vu_store_vf((R12 + offsetof(SCISSOR, triangle.node[0].vertex)), 8);
+            vu_store_vf((R12 + offsetof(SCISSOR, triangle.node[0].color)), 9);
+            vu_store_vf((R12 + offsetof(SCISSOR, triangle.node[0].texUV)), 10);
+            vu_store_vf((R12 + offsetof(SCISSOR, triangle.node[0].clipV)), 11);
             R13.sd[0] = (int32_t)(R10.w[0] + (uint32_t)(-3));
             if (R13.sd[0] < 0) goto l_002D5AE0;
             R10.sd[0] = (int32_t)(0u - ee_zero.w[0]);
         l_002D5AE0:;
-            EE_SW((op0.w[0] + (uint32_t)(offsetof(SCISSOR, rotflag))), R10.d[0]);
+            EE_SWP(op0 + offsetof(SCISSOR, rotflag), R10.d[0]);
         }
 #endif
     

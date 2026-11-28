@@ -1473,21 +1473,18 @@ CHUNK_HEAD* njCnkCvVnPs2(CHUNK_HEAD* pCnk)
     );
 #else
     { /* asm2c */
-        ee_reg R3 = {{0}};
-        ee_reg op0 = {{0}};
-        op0.sd[0] = (int32_t)(uintptr_t)(v);
-        R3.d[0] = op0.d[0];
-        vu_load_vf(4, EE_PTR((R3.w[0] + (uint32_t)(0))));
-        vu_load_vf(5, EE_PTR((R3.w[0] + (uint32_t)(16))));
-        vu_load_vf(6, EE_PTR((R3.w[0] + (uint32_t)(32))));
-        vu_load_vf(7, EE_PTR((R3.w[0] + (uint32_t)(48))));
-        vu_load_vf(8, EE_PTR((R3.w[0] + (uint32_t)(64))));
-        vu_load_vf(9, EE_PTR((R3.w[0] + (uint32_t)(80))));
-        vu_load_vf(10, EE_PTR((R3.w[0] + (uint32_t)(96))));
-        vu_load_vf(11, EE_PTR((R3.w[0] + (uint32_t)(112))));
-        vu_load_vf(12, EE_PTR((R3.w[0] + (uint32_t)(128))));
-        vu_load_vf(13, EE_PTR((R3.w[0] + (uint32_t)(144))));
-        vu_load_vf(14, EE_PTR((R3.w[0] + (uint32_t)(160))));
+        char* const R3 = (char*)(v);
+        vu_load_vf(4, R3);
+        vu_load_vf(5, (R3 + 16));
+        vu_load_vf(6, (R3 + 32));
+        vu_load_vf(7, (R3 + 48));
+        vu_load_vf(8, (R3 + 64));
+        vu_load_vf(9, (R3 + 80));
+        vu_load_vf(10, (R3 + 96));
+        vu_load_vf(11, (R3 + 112));
+        vu_load_vf(12, (R3 + 128));
+        vu_load_vf(13, (R3 + 144));
+        vu_load_vf(14, (R3 + 160));
     }
 #endif 
         
