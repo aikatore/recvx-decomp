@@ -223,6 +223,20 @@ void vu1SetDiffuseMaterial(VU1_COLOR* pDiffuse)
         ee_reg op1 = {{0}};
         char* const op0 = (char*)(pDiffuse);
         op1.f[0] = (float)(128.0f);
+#ifndef PC_ILP32
+        /* lq ignores the low 4 address bits. The 32-bit builds have NaCnkConstantMaterial and NaCnkDefaultOne 4 bytes
+           past a 16-byte boundary, after fNaCnkAlphaMaterial and fNaCnkConstantA: their lq reads that float and R, G,
+           B, so the colour's red is that float (the map's constant-material marks and rooms). 64-bit aligns them; the
+           same quadword is built here, so every build draws the same */
+        extern VU1_COLOR NaCnkConstantMaterial, NaCnkDefaultOne;
+        extern float fNaCnkAlphaMaterial, fNaCnkConstantA;
+        if (pDiffuse == &NaCnkConstantMaterial || pDiffuse == &NaCnkDefaultOne)
+        {
+            float q[4] = { pDiffuse == &NaCnkConstantMaterial ? fNaCnkAlphaMaterial : fNaCnkConstantA, pDiffuse->fR, pDiffuse->fG, pDiffuse->fB };
+            memcpy(&R11, q, 16);
+        }
+        else
+#endif
         ee_lqp(&R11, op0 + offsetof(VU1_COLOR, fR));
         R8.sd[0] = (int32_t)(ee_f2u(op1.f[0]));
         R9.sd[0] = (int32_t)(ee_f2u(op1.f[0]));
