@@ -43,6 +43,11 @@
 #define SET_VEC4_AT(_src, _off, _data) (*((u_long128*)(((unsigned char*)(_src)) + _off)) = *(u_long128*)_data)
 #define SET_DATA_AT(_src, _off, _type, _data) (*((_type*)(((unsigned char*)(_src)) + _off)) = _data)
 
+/* a pointer an untyped work area keeps at a byte offset, as an lvalue (the PC: pc_prelude.h, pointer-wide on 64-bit) */
+#ifndef TARGET_PC
+#define PC_SLOT(T, base, off) (*(T*)((char*)(base) + (off)))
+#endif
+
 #define EXP0_C(o) (*(char  *)((char *)epw->exp0 + (o)))
 #define EXP0_UC(o) (*(unsigned char  *)((char *)epw->exp0 + (o)))
 #define EXP0_S(o) (*(short *)((char *)epw->exp0 + (o)))
