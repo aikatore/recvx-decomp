@@ -33,7 +33,7 @@ void	njDrawSprite2D( NJS_SPRITE *sp, Int n, Float pri, Uint32 attr )
         pri = -1.0f;
     }
     
-    tmp = (NJS_TEXMEMLIST*)sp->tlist->textures[ap->texid].texaddr;
+    tmp = PC_SLOT(NJS_TEXMEMLIST*, &sp->tlist->textures[ap->texid].texaddr, 0);
     
     Ps2TexLoad(tmp);
     

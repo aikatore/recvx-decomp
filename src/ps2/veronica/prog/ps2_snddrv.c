@@ -42,7 +42,7 @@ static void wait_alarm(int id, unsigned short time, int thid)
 // 100% matching!
 int SdrDelayThread(int hsync)
 { 
-	if (SetAlarm(hsync, (AlarmCallBack)wait_alarm, (void*)GetThreadId()) < 0) 
+	if (SetAlarm(hsync, (AlarmCallBack)wait_alarm, (void*)(intptr_t)GetThreadId()) < 0) 
     { 
         printf("SDR: SdrDelayThread: Error: SetAlarm faild.\n"); 
         

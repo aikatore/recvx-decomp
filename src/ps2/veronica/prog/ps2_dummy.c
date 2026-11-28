@@ -509,8 +509,8 @@ void Ps2AddPrim(unsigned long prim, void* dp, unsigned int num, unsigned int cli
             ((UNKNOWN*)(p + 4))->unkC &= ~0x8000;
         }
         
-        p = (unsigned long*)((int)p + 48); 
-        dp = (unsigned long*)((int)dp + 48);
+        p = (unsigned long*)((intptr_t)p + 48); 
+        dp = (unsigned long*)((intptr_t)dp + 48);
     } 
     
     if ((prim & 0x20000000000000)) 
@@ -2354,7 +2354,7 @@ int Ps2CheckTextureAlpha(void* pp)
         return (unsigned short)temp2->ClutChange;
     }
     
-    cp = (unsigned int*)((int)pp + temp2->ImageSize + 256);
+    cp = (unsigned int*)((intptr_t)pp + temp2->ImageSize + 256);
     
     num = temp2->ClutSize >> 2;
     
@@ -2883,7 +2883,11 @@ void Ps2Vu0ProgSend(unsigned int prog_no)
         &ps2_vu0sub0
     };
     
+#ifdef TARGET_PC
+    sceDmaSend((sceDmaChan*)0x10008000, (void*)(uintptr_t)PS2_DMA_ADDR(prog_table[prog_no]));
+#else
     sceDmaSend((sceDmaChan*)0x10008000, prog_table[prog_no]);
+#endif
     sceDmaSync((sceDmaChan*)0x10008000, 0, 0);
 }
 
@@ -2895,7 +2899,11 @@ void Ps2Vu1ProgSend(unsigned int prog_no)
         &ps2_vu1sub1
     };
     
+#ifdef TARGET_PC
+    sceDmaSend((sceDmaChan*)0x10009000, (void*)(uintptr_t)PS2_DMA_ADDR(prog_table[prog_no]));
+#else
     sceDmaSend((sceDmaChan*)0x10009000, prog_table[prog_no]);
+#endif
     sceDmaSync((sceDmaChan*)0x10009000, 0, 0);
 }
 

@@ -1488,7 +1488,9 @@ CHUNK_HEAD* njCnkCvVnPs2(CHUNK_HEAD* pCnk)
     }
 #endif 
         
+#if !defined(TARGET_PC) || defined(PC_ILP32)   /* the EE's uncached-accelerated alias: an identity in the i686 window, none on 64-bit */
     pCnk = (CHUNK_HEAD*)((int)pCnk | 0x30000000);
+#endif
     
     pCnk++;
     
@@ -2519,7 +2521,11 @@ CHUNK_HEAD* njCnkCsUvh(CHUNK_HEAD* pCnk)
                     p[0] = 0;
                     p[1] = vu1func_tag;
                     
+                    #ifdef TARGET_PC
+                    sceDmaSend((sceDmaChan*)D1_CHCR, (void*)(uintptr_t)(PS2_DMA_ADDR(ulpP) | 0x80000000));   /* (the scratchpad's DMA address, SPR bit) */
+#else
                     sceDmaSend((sceDmaChan*)D1_CHCR, (void*)((unsigned int)ulpP | 0x80000000));
+#endif
                     
                     Ps2_chunk_buff_flip ^= 1;
                 }
@@ -3052,7 +3058,11 @@ CHUNK_HEAD* njCnkCsUvn(CHUNK_HEAD* pCnk)
                     p[0] = 0;
                     p[1] = vu1func_tag;
                     
+                    #ifdef TARGET_PC
+                    sceDmaSend((sceDmaChan*)D1_CHCR, (void*)(uintptr_t)(PS2_DMA_ADDR(ulpP) | 0x80000000));   /* (the scratchpad's DMA address, SPR bit) */
+#else
                     sceDmaSend((sceDmaChan*)D1_CHCR, (void*)((unsigned int)ulpP | 0x80000000));
+#endif
                     
                     Ps2_chunk_buff_flip ^= 1;
                 }

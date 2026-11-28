@@ -2485,7 +2485,7 @@ typedef struct {
 #define UNCMASK 0x0fffffff
 #define UNCBASE 0x20000000
 #else
-#define UNCMASK 0xffffffff
+#define UNCMASK UINTPTR_MAX
 #define UNCBASE 0
 #endif
 

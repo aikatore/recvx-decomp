@@ -17,9 +17,9 @@
 
 #define MAKE_MAGIC(A, B, C, D) ((A) | (B) << 8 | (C) << 16 | (D) << 24)
 
-#define ALIGN(x, y) (((((int)x) + (y-1)) / y) * y)
-#define GET_DATA_PTR(x) ((void*)(((unsigned int)x) + sizeof(HM)))
-#define GET_NEXT_WRK(x) ((int)search_work) + (int)search_work->Use_size + (int)sizeof(HM)
+#define ALIGN(x, y) (((((intptr_t)x) + (y-1)) / y) * y)
+#define GET_DATA_PTR(x) ((void*)(((uintptr_t)x) + sizeof(HM)))
+#define GET_NEXT_WRK(x) ((intptr_t)search_work) + (int)search_work->Use_size + (int)sizeof(HM)
 
 #define	CheckCmdReq(vol, pan, pitch) (0x00|0|((vol)&1)|(((pan)&1)<<1)|(((pitch)&1)<<2))
 #define	CheckCmdChg(vol, pan, pitch) (0x00|8|((vol)&1)|(((pan)&1)<<1)|(((pitch)&1)<<2))
@@ -90,12 +90,12 @@
 #define EXP0_P3_Z(i) (*(float *)((char *)epw->exp0 + ((i) * 12) + 0x30))
 #define EXP0_ANG(i)  (*(int   *)((char *)epw->exp0 + ((i) * 4)  + 0x40))
 
-#define EXP0_ATR(n) (*(ATR_WORK**)(epw->exp0 + (n) * 4 + 0x4))
+#define EXP0_ATR(n) PC_SLOT(ATR_WORK*, epw->exp0 + (n) * 4, 0x4)
 #define EXP0_P3(n)  ((NJS_POINT3*)(epw->exp0 + (n) * 12 + 0x84))
 #define EXP0_P(i) (*(NJS_POINT3 *)((char *)epw->exp0 + 4 + ((i) * 12)))
 
-#define EXP0_BYTE(pno, off) (*(char*)(*(int*)((char*)epw->exp0 + (pno * 4) + 128) + (off)))
-#define EXP0_INT(pno, off) (*(int*) (*(int*)((char*)epw->exp0 + (pno * 4) + 128) + (off)))
+#define EXP0_BYTE(pno, off) (*(char*)(PC_SLOT(intptr_t, (char*)epw->exp0 + (pno * 4), 128) + (off)))
+#define EXP0_INT(pno, off) (*(int*) (PC_SLOT(intptr_t, (char*)epw->exp0 + (pno * 4), 128) + (off)))
 
 #define CEPW_EXP0_I(o) (*(int*)((char*)cepw->exp0 + (o)))
 

@@ -87,7 +87,7 @@ int bhSetMemPvpTexture(NJS_TEXLIST* tlp, unsigned char* datp, int offset)
     unsigned int TEXflag; 
     unsigned int* clutp; 
     NJS_TEXNAME* tnp;    
-    int sz;              
+    intptr_t sz;         
     int end;              
     int nbTex;            
     int palno;            
@@ -245,7 +245,7 @@ int bhSetMemPvpTexture(NJS_TEXLIST* tlp, unsigned char* datp, int offset)
 
                     palno = et_of + ((bk_id & 0x3F) * 16);
                     
-                    sz = (int)&palbuf[((bk_id / 64) * 64) * 16]; 
+                    sz = (intptr_t)&palbuf[((bk_id / 64) * 64) * 16]; 
                     
                     palno *= 4; 
                     
@@ -420,7 +420,7 @@ char* bhCopyTexmem2MainmemSub(NJS_TEXLIST* tlp, char* adr)
     
     for (i = 0; i < num; i++) 
     {
-        tmp = (NJS_TEXMEMLIST*)tlp->textures[i].texaddr; 
+        tmp = PC_SLOT(NJS_TEXMEMLIST*, &tlp->textures[i].texaddr, 0); 
         
         Ps2_tex_save->tmem[i] = *tmp; 
         
@@ -463,13 +463,13 @@ void bhCopyMainmem2Texmem(NJS_TEXLIST* tlp)
             
             ((TIM2_PICTUREHEADER_EX*)addr[no].texinfo.texsurface.pSurface)->admin.count++; 
             
-            tlp->textures[i].texaddr = (unsigned int)&addr[no]; 
+            PC_SLOT(NJS_TEXMEMLIST*, &tlp->textures[i].texaddr, 0) = &addr[no]; 
         } 
         else 
         { 
             if ((no = SearchNullNumber()) >= 0) 
             { 
-                tlp->textures[i].texaddr = (unsigned int)&addr[no]; 
+                PC_SLOT(NJS_TEXMEMLIST*, &tlp->textures[i].texaddr, 0) = &addr[no]; 
             } 
             else
             { 

@@ -90,7 +90,7 @@ SDE_ERR	sdBankDownload( SDMEMBLK handle, const SDE_DATA_TYPE bank_type, const Si
             
             SdrSendReq(0);
             
-            ee_trans_sq_address = handle->m_Member[1];
+            ee_trans_sq_address = (uintptr_t)PC_SLOT(void*, &handle->m_Member[1], 0);
             ee_trans_sq_size = handle->m_Member[2];
             
             iop_trans_sq_address = iop_data_buff;
@@ -113,7 +113,7 @@ SDE_ERR	sdBankDownload( SDMEMBLK handle, const SDE_DATA_TYPE bank_type, const Si
             
             SdrSendReq(0);
             
-            snd_data = (void*)handle->m_Member[1];
+            snd_data = PC_SLOT(void*, &handle->m_Member[1], 0);
             
 #ifdef TARGET_PC
             ee_trans_hd_address = (uintptr_t)snd_data + ((unsigned int*)snd_data)[0];
@@ -139,11 +139,11 @@ SDE_ERR	sdBankDownload( SDMEMBLK handle, const SDE_DATA_TYPE bank_type, const Si
             iop_packet_flag = 0;
             break;
         case SDE_DATA_TYPE_SHOT_BANK:
-            snd_data = (void*)handle->m_Member[1];
+            snd_data = PC_SLOT(void*, &handle->m_Member[1], 0);
             
             temp = (unsigned int*)((char*)snd_data + ((unsigned int*)snd_data)[0]);
             
-            if ((!((unsigned int)temp & 0x3)) && (*temp != 0)) 
+            if ((!((uintptr_t)temp & 0x3)) && (*temp != 0)) 
             {
                 chk_snd_work = (SND_WORK*)*__midi_handle_top;
                 
@@ -316,6 +316,9 @@ SDE_ERR	sdLibInit( Void *wrk_ptr, Sint32 mem_blk_handle_max, Sint32 second_host_
             __snd_mem_blk__[i].m_Member[j] = 0;
         }
     }
+#ifdef TARGET_PC
+    pc_slot_clear(__snd_mem_blk__, sizeof(__snd_mem_blk__));
+#endif
     
     for (i = 0; i < 6; i++) 
     {
@@ -374,6 +377,9 @@ SDE_ERR	sdMemBlkDestroy( SDMEMBLK handle)
         {
             handle->m_Member[i] = 0;
         } 
+#ifdef TARGET_PC
+        pc_slot_clear(handle->m_Member, sizeof(handle->m_Member));
+#endif
         
         return SDE_ERR_NOTHING;
     }
@@ -391,7 +397,7 @@ SDE_ERR	sdMemBlkSetPrm( SDMEMBLK handle, const Void *src_blk_ptr, const Sint32 s
             return SDE_ERR_HANDLE_NULL;
         }
         
-        handle->m_Member[1] = (unsigned int)src_blk_ptr;
+        PC_SLOT(const void*, &handle->m_Member[1], 0) = src_blk_ptr;   /* (SDS_MEMBLK m_Member[1]: the block's data) */
         handle->m_Member[2] = src_blk_sz;
         
         __snd_set_end_func__ = callback_func;
@@ -1421,7 +1427,7 @@ int sndr_trans_func()
             
             SdrSendReq(0);
             
-            if ((__snd_set_end_func__ != NULL) && ((int)__snd_set_end_func__ != -1))
+            if ((__snd_set_end_func__ != NULL) && ((intptr_t)__snd_set_end_func__ != -1))
             {
                 (*__snd_set_end_func__)(__snd_end_func_arg__);
             }
@@ -1556,7 +1562,7 @@ int sndr_trans_func()
             
             SdrSendReq(0);
             
-            if ((__snd_set_end_func__ != NULL) && ((int)__snd_set_end_func__ != -1))
+            if ((__snd_set_end_func__ != NULL) && ((intptr_t)__snd_set_end_func__ != -1))
             {
                 (*__snd_set_end_func__)(__snd_end_func_arg__);
             }
@@ -1695,7 +1701,7 @@ int sndr_trans_func()
             
             SdrSendReq(0);
             
-            if ((__snd_set_end_func__ != NULL) && ((int)__snd_set_end_func__ != -1))
+            if ((__snd_set_end_func__ != NULL) && ((intptr_t)__snd_set_end_func__ != -1))
             {
                 (*__snd_set_end_func__)(__snd_end_func_arg__);
             }
@@ -1953,7 +1959,7 @@ SDE_ERR	sdMultiUnitDownload( SDMEMBLK handle)
         MIDI_BANK[2] = 2;
         MIDI_BANK[3] = 3;
         
-        UnitAddress = (char*)handle->m_Member[1];
+        UnitAddress = PC_SLOT(char*, &handle->m_Member[1], 0);
         
         sdBankDownload(handle, SDE_DATA_TYPE_SHOT_BANK, 0); 
 
@@ -1964,7 +1970,7 @@ SDE_ERR	sdMultiUnitDownload( SDMEMBLK handle)
             SdrSendReq(0);
         } while (snd_data_down_load != 0); 
         
-        handle->m_Member[1] = (int)(UnitAddress + ((int*)UnitAddress)[4]);
+        PC_SLOT(char*, &handle->m_Member[1], 0) = UnitAddress + ((int*)UnitAddress)[4];
         handle->m_Member[2] = ((int*)UnitAddress)[5];
         
         sdBankDownload(handle, SDE_DATA_TYPE_MIDI_SEQ_BANK, 1); 
