@@ -66,7 +66,11 @@ SDE_ERR	sdSysSetSlotMax(const Sint32 midi_slot_max, const Sint32 shot_slot_max, 
 SDE_ERR	sdMemBlkSetTransferMode( SDE_MEMBLK_TRANSFER_MODE transfer_mode);
 SDE_ERR	sdMultiUnitDownload( SDMEMBLK handle);
 SDE_ERR	sdSysFinish( Void);
+#ifdef TARGET_PC
+unsigned int CpSifDmaTransEEToIOP(uintptr_t src, unsigned int dst, unsigned int size, unsigned int mode, unsigned int flag);
+#else
 unsigned int CpSifDmaTransEEToIOP(unsigned int src, unsigned int dst, unsigned int size, unsigned int mode, unsigned int flag);
+#endif
 void CpEEWait(int val);
 
 extern int iop_zero_buff;

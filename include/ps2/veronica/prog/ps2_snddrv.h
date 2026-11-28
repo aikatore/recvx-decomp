@@ -18,7 +18,9 @@ typedef struct SND_STATUS
 static void wait_alarm(int id, unsigned short time, int thid);
 int SdrDelayThread(int hsync);
 static void sdr_initQue();
+#ifndef TARGET_PC
 static int sdr_initDev(sceSifClientData* cd_p, unsigned int dev);
+#endif
 int SdrInit();
 int SdrSeReq(int req, char vol, char pan, short pitch);
 int SdrSeCancel(int req);

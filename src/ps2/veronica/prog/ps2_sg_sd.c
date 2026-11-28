@@ -25,9 +25,15 @@ unsigned short use_se_info[6];
 unsigned short req_se_info[6];
 short SE_BANK[5];
 short MIDI_BANK[4];
+#ifdef TARGET_PC
+uintptr_t ee_trans_hd_address;   /* host addresses of the data CpSifDmaTransEEToIOP copies */
+uintptr_t ee_trans_bd_address;
+uintptr_t ee_trans_sq_address;
+#else
 unsigned int ee_trans_hd_address;
 unsigned int ee_trans_bd_address;
 unsigned int ee_trans_sq_address;
+#endif
 unsigned int ee_trans_hd_size;
 unsigned int ee_trans_bd_size;
 unsigned int ee_trans_sq_size;
@@ -109,8 +115,13 @@ SDE_ERR	sdBankDownload( SDMEMBLK handle, const SDE_DATA_TYPE bank_type, const Si
             
             snd_data = (void*)handle->m_Member[1];
             
+#ifdef TARGET_PC
+            ee_trans_hd_address = (uintptr_t)snd_data + ((unsigned int*)snd_data)[0];
+            ee_trans_bd_address = (uintptr_t)snd_data + ((unsigned int*)snd_data)[2];
+#else
             ee_trans_hd_address = (unsigned int)snd_data + ((unsigned int*)snd_data)[0];
             ee_trans_bd_address = (unsigned int)snd_data + ((unsigned int*)snd_data)[2];
+#endif
             
             iop_trans_offset = 0;
             
@@ -146,8 +157,13 @@ SDE_ERR	sdBankDownload( SDMEMBLK handle, const SDE_DATA_TYPE bank_type, const Si
                 
                 SdrSendReq(0);
                 
+#ifdef TARGET_PC
+                ee_trans_hd_address = (uintptr_t)snd_data + ((unsigned int*)snd_data)[0];
+                ee_trans_bd_address = (uintptr_t)snd_data + ((unsigned int*)snd_data)[2];
+#else
                 ee_trans_hd_address = (int)snd_data + ((unsigned int*)snd_data)[0];
                 ee_trans_bd_address = (int)snd_data + ((unsigned int*)snd_data)[2];
+#endif
                 
                 iop_trans_offset = 0;
                 
@@ -193,7 +209,11 @@ SDE_ERR	sdDrvInit( SDMEMBLK handle)
     
     SdrGetStateSend(16, 2048);
     
+#ifdef TARGET_PC
+    iop_buff = iop_alloc(12288);   /* the sound driver's memory (pc/src/ps2/sif.c) */
+#else
     iop_buff = (int)sceSifAllocIopHeap(12288);
+#endif
     
     if (iop_buff < 0) 
     {
@@ -205,7 +225,11 @@ SDE_ERR	sdDrvInit( SDMEMBLK handle)
     {
         printf("IOP memory 0x%08x(size:%d) is allocated\n", iop_buff, 12288);
         
+#ifdef TARGET_PC
+        iop_zero_buff = iop_alloc(2048);
+#else
         iop_zero_buff = (int)sceSifAllocIopHeap(2048);
+#endif
     }
     
     if (iop_zero_buff < 0)
@@ -218,7 +242,11 @@ SDE_ERR	sdDrvInit( SDMEMBLK handle)
     {
         printf("IOP memory 0x%08x(size:%d) is allocated\n", iop_zero_buff, 2048);
         
+#ifdef TARGET_PC
+        _0_buf = (char*)((uintptr_t)&trans_0_buff[127] & ~(uintptr_t)0x7F);
+#else
         _0_buf = (char*)((int)&trans_0_buff[127] & ~0x7F);
+#endif
         
         memset(_0_buf, 0, 2048);
         
@@ -226,7 +254,11 @@ SDE_ERR	sdDrvInit( SDMEMBLK handle)
         
         iRingBufNum = 10;
         
+#ifdef TARGET_PC
+        iop_read_buff = iop_alloc(327696);
+#else
         iop_read_buff = (int)sceSifAllocIopHeap(327696);
+#endif
     }
     
     if (iop_read_buff < 0)
@@ -1956,6 +1988,22 @@ SDE_ERR	sdSysFinish( Void)
     return (__sg_sd_snd_init__ != 0) ? SDE_ERR_NOTHING : SDE_ERR_NO_INIT;
 }
 
+#ifdef TARGET_PC
+/* PC: the data goes straight into the sound driver's memory (pc/src/ps2/sif.c iop_write) from its host address */
+unsigned int CpSifDmaTransEEToIOP(uintptr_t src, unsigned int dst, unsigned int size, unsigned int mode, unsigned int flag)
+{
+    (void)mode;
+
+    if ((size > 1048560) || (flag > 1))
+    {
+        return 0;
+    }
+
+    iop_write(dst, (const void*)src, size);
+
+    return 1;
+}
+#else
 // 98.68% matching
 unsigned int CpSifDmaTransEEToIOP(unsigned int src, unsigned int dst, unsigned int size, unsigned int mode, unsigned int flag) 
 {
@@ -2028,6 +2076,7 @@ unsigned int CpSifDmaTransEEToIOP(unsigned int src, unsigned int dst, unsigned i
 
     return cueNo;
 }
+#endif
 
 // 100% matching!
 void CpEEWait(int val)

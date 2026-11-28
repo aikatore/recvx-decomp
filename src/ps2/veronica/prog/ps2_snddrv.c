@@ -8,8 +8,10 @@ SND_STATUS get_iop_buff __attribute__((aligned(64)));
 SND_STATUS get_iop_snddata __attribute__((aligned(64)));
 static unsigned char sbuff[512] __attribute__((aligned(64)));
 static unsigned int getbuff[4] __attribute__((aligned(64)));
+#ifndef TARGET_PC
 static sceSifClientData ClientData;
 static sceSifClientData GetStClientData;
+#endif
 static SNDQUE sndque_tbl[128];
 static volatile int sque_r_idx;
 static int sque_w_idx;
@@ -62,6 +64,7 @@ static void sdr_initQue()
 	for (i = 127; i >= 0; sndque_tbl[i--].cmd = -1); 
 } 
 
+#ifndef TARGET_PC   /* PC: the driver is called directly (iop_rpc_dispatch), nothing to bind */
 // 100% matching!
 static int sdr_initDev(sceSifClientData* cd_p, unsigned int dev)
 {
@@ -90,13 +93,16 @@ static int sdr_initDev(sceSifClientData* cd_p, unsigned int dev)
 	return 0; 
 } 
 
+#endif
 // 99.91% matching
 int SdrInit() 
 {
     static int flag_1st = 0; 
     int id;
     struct SemaParam sem;
+#ifndef TARGET_PC
     sceSifReceiveData rd;
+#endif
 
     if (flag_1st != 0) 
     {
@@ -105,6 +111,7 @@ int SdrInit()
     
     sdr_initQue();
     
+#ifndef TARGET_PC
     id = sdr_initDev(&ClientData, 0);
     
     if (id < 0) 
@@ -122,6 +129,7 @@ int SdrInit()
         
         return -1;
     }
+#endif
     
     sem.initCount = 1;
     sem.maxCount = 1;
@@ -165,10 +173,14 @@ int SdrInit()
     
     iop_data_adr_top = SdrGetState(19, 0);
 
+#ifdef TARGET_PC
+    iop_read(iop_data_adr, (unsigned int)iop_data_adr_top, 64);
+#else
     while (sceSifGetOtherData(&rd, (void*)iop_data_adr_top, (void*)iop_data_adr, 64, 0) != 0)
     {
         CpEEWait(1000);
     }
+#endif
     
     iop_hd_adr[0] = iop_data_adr[0];
     
@@ -601,6 +613,10 @@ int SdrSendReq(int mode)
             mode = 1;
         }
         
+#ifdef TARGET_PC
+        iop_rpc_dispatch(0, 0, sbuff, dma_size, sbuff, 0);   /* the driver, at once (pc/src/audio/snd_iop.c) */
+        cb_sifRpc_snd(SmId_send);
+#else
         if (sceSifCallRpc(&ClientData, 0, mode, (void*)sbuff, dma_size, (void*)sbuff, 0, (sceSifEndFunc)cb_sifRpc_snd, (void*)SmId_send) < 0)
         {
             printf("SDR: SdrSendReq: Error: Rpc faild.\n");
@@ -609,6 +625,7 @@ int SdrSendReq(int mode)
             
             return -1;
         }
+#endif
         
         sbuff_idx = 0;
         
@@ -646,6 +663,10 @@ int SdrGetStateSend(int command, int data)
     
     getbuff[0] = data;
     
+#ifdef TARGET_PC
+    iop_rpc_dispatch(1, command, getbuff, 16, getbuff, 16);   /* the driver, at once (pc/src/audio/snd_iop.c) */
+    cb_sifRpc(SmId_get);
+#else
     if (sceSifCallRpc(&GetStClientData, command, 1, (void*)getbuff, 16, (void*)getbuff, 16, (sceSifEndFunc)cb_sifRpc, (void*)SmId_get) < 0)
     {
         printf("SDR: SdrGetStateSend: Error: Rpc faild.\n");
@@ -654,6 +675,7 @@ int SdrGetStateSend(int command, int data)
         
         return -9;
     }
+#endif
     
     return 0;
 }
@@ -995,9 +1017,15 @@ static int sending_req(SNDQUE* sq_p)
 // 100% matching!
 int get_iopsnd_info() 
 {
+#ifndef TARGET_PC
     sceSifReceiveData rd;
+#endif
 
+#ifdef TARGET_PC
+    iop_read(&get_iop_buff, (unsigned int)get_adrs, sizeof(SND_STATUS));   /* pc/src/ps2/sif.c */
+#else
     if (sceSifGetOtherData(&rd, (void*)get_adrs, (void*)&get_iop_buff, sizeof(SND_STATUS), 0) == 0) 
+#endif
     {
         memcpy((void*)&get_iop_snddata, (void*)&get_iop_buff, sizeof(SND_STATUS));
         
