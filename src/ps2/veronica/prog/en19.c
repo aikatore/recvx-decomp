@@ -4843,7 +4843,11 @@ static R0_WK* bhEne19_SetLeftClaw(ML_WORK* mlwP, TY_OBJ_MODE tgt_bas, TY_OBJ_MOD
     prm.ang[1] = 32768 - objP->ang[1];
     prm.ang[2] = -objP->ang[2];
 
+#ifdef TARGET_PC
+    return (R0_WK*)((bhSetRapEff(312, &prm, sizeof(prm) / 4))->free4);   /* (9 words on the PS2; 64-bit: its pointers are wider) */
+#else
     return (R0_WK*)((bhSetRapEff(312, &prm, 9))->free4);
+#endif
 }
 
 // 100% matching!
@@ -4877,7 +4881,11 @@ static void bhEne19_SetClawPlane(BH_PWORK* ewP, NJS_MATRIX* mtxP, int col, int t
         coop_fx_call(FXN_CLAW, ewP, mtxP, col, tim, v, NULL);   /* co-op: to the partner too (EV_FX) */
     }
 #endif
+#ifdef TARGET_PC
+    bhSetRapEff(307, &Dat307, sizeof(Dat307) / 4);   /* (12 words on the PS2; 64-bit: texP and tex_id lie past them (the claw streak drawn without its texture)) */
+#else
     bhSetRapEff(307, &Dat307, 12);
+#endif
 }
 
 #ifdef TARGET_PC

@@ -1548,8 +1548,13 @@ void bhEff303(O_WRK* oP)
 		{ 3, 0xC0808080, 0.75f, 160 }
 	};
 
+#ifdef TARGET_PC
+    anmP = (ANM_WORK*)oP->pv;   /* (1028 and 1060 on the PS2: pv and pv + 32; 64-bit: those offsets lie in mdl[]) */
+    dspP =  (DSP_WRK*)((char*)oP->pv + 32);
+#else
     anmP = (ANM_WORK*)((char*)oP + 1028);
     dspP =  (DSP_WRK*)((char*)oP + 1060);
+#endif
 
     switch (oP->mode0)
     {                              
