@@ -160,18 +160,18 @@ void bhEne13_Init(BH_PWORK* epw)
 
         for (i = 0; i < 6; i++)
         {
-            ((BH_PWORK**)epw->exp0)[i + 5] = bhSetEnemy(&ene18, rom->ene_n);
+            PC_SLOT(BH_PWORK*, epw->exp0, (i + 5) * 4) = bhSetEnemy(&ene18, rom->ene_n);
             
-            ((BH_PWORK**)epw->exp0)[i + 5]->type = i + 4;
+            PC_SLOT(BH_PWORK*, epw->exp0, (i + 5) * 4)->type = i + 4;
             
-            ((BH_PWORK**)epw->exp0)[i + 5]->lkwkp = (unsigned char*)epw;
-            ((BH_PWORK**)epw->exp0)[i + 5]->lkono = 0;
+            PC_SLOT(BH_PWORK*, epw->exp0, (i + 5) * 4)->lkwkp = (unsigned char*)epw;
+            PC_SLOT(BH_PWORK*, epw->exp0, (i + 5) * 4)->lkono = 0;
             
-            ((BH_PWORK**)epw->exp0)[i + 5]->lox = 0;
-            ((BH_PWORK**)epw->exp0)[i + 5]->loy = 0;
-            ((BH_PWORK**)epw->exp0)[i + 5]->loz = 0;
+            PC_SLOT(BH_PWORK*, epw->exp0, (i + 5) * 4)->lox = 0;
+            PC_SLOT(BH_PWORK*, epw->exp0, (i + 5) * 4)->loy = 0;
+            PC_SLOT(BH_PWORK*, epw->exp0, (i + 5) * 4)->loz = 0;
             
-            ((BH_PWORK**)epw->exp0)[i + 5]->mlwP = &epw->mdl[10];
+            PC_SLOT(BH_PWORK*, epw->exp0, (i + 5) * 4)->mlwP = &epw->mdl[10];
         }
 
         PC_SLOT(BH_PWORK*, epw->exp0, 976) = bhSetEnemy(&ene13B, rom->ene_n);
@@ -224,7 +224,7 @@ void bhEne13_Init(BH_PWORK* epw)
     {
         if (((ep->flg & 0x1)) && (ep->id == 30))
         {
-            *((BH_PWORK**)epw->exp0 + (EXP0_I(108) + 11)) = ep;
+            PC_SLOT(BH_PWORK*, epw->exp0, (EXP0_I(108) + 11) * 4) = ep;
             
             EXP0_I(108)++;
             
@@ -705,18 +705,18 @@ void bhEne13_Die(BH_PWORK* epw)
 
         for (i = 0; i < 4; i++)
         {
-            ((unsigned char**)epw->exp0)[1 + i][12] = 4;
-            ((unsigned char**)epw->exp0)[1 + i][13] = 0;
-            ((unsigned char**)epw->exp0)[1 + i][14] = 0;
-            ((unsigned char**)epw->exp0)[1 + i][15] = 0;
+            PC_SLOT(unsigned char*, epw->exp0, (1 + i) * 4)[12] = 4;
+            PC_SLOT(unsigned char*, epw->exp0, (1 + i) * 4)[13] = 0;
+            PC_SLOT(unsigned char*, epw->exp0, (1 + i) * 4)[14] = 0;
+            PC_SLOT(unsigned char*, epw->exp0, (1 + i) * 4)[15] = 0;
         }
 
         for (i = 0; i < 6; i++) 
         {
-            ((unsigned char**)epw->exp0)[5 + i][12] = 4;
-            ((unsigned char**)epw->exp0)[5 + i][13] = 0;
-            ((unsigned char**)epw->exp0)[5 + i][14] = 0;
-            ((unsigned char**)epw->exp0)[5 + i][15] = 0;
+            PC_SLOT(unsigned char*, epw->exp0, (5 + i) * 4)[12] = 4;
+            PC_SLOT(unsigned char*, epw->exp0, (5 + i) * 4)[13] = 0;
+            PC_SLOT(unsigned char*, epw->exp0, (5 + i) * 4)[14] = 0;
+            PC_SLOT(unsigned char*, epw->exp0, (5 + i) * 4)[15] = 0;
         }
 
         epw->mode3++;
