@@ -239,6 +239,10 @@ Sint32 njUserMain(void)
         } 
     } 
     
+#ifdef TARGET_PC   /* our 2D over every task's, last in the frame (pc/glue/touch_glue.c: the on-screen pad) */
+    pc_frame_2d();
+#endif
+
     PS2_jikken(); 
     
     bhCheckSoftReset(); 
