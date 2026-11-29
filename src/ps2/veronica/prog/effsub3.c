@@ -2851,7 +2851,11 @@ void bhEff309(OR_WORK* orP)
 {
     R09_WORK* r09P;   
     PMB_WRK* pmbP;    
+#ifdef TARGET_PC
+    static const UV_WORK Tex5Buv[13] = 
+#else
     static const UV_WORK Tex5Buv[12] = 
+#endif
 	{
 		{ 0.1875f, 0.4375f, 0.12109375f, 0.12109375f },
 		{ 0.0625f, 0.4375f, 0.12109375f, 0.12109375f },
@@ -2865,6 +2869,12 @@ void bhEff309(OR_WORK* orP)
 		{ 0.3125f, 0.3125f, 0.12109375f, 0.12109375f },
 		{ 0.1875f, 0.3125f, 0.12109375f, 0.12109375f },
 		{ 0.0625f, 0.3125f, 0.12109375f, 0.12109375f }
+#ifdef TARGET_PC
+		/* anm_no starts at 12 (rySetEffBlood's drops, their first frame): one past the table. The original reads what
+		   follows it (another object's data); the PC builds read what each compiler put there (i686 and x86_64:
+		   Eff309Prm's first values, arm64 something else). Those i686 values, the same on every build. */
+		, { 0.5f, 0.98f, 4.0f, 1.0f }
+#endif
 	};
     
     r09P = (R09_WORK*)orP->free4;
