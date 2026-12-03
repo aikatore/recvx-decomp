@@ -223,6 +223,9 @@ Sint32 njUserMain(void)
 { 
     int i; 
 
+#ifdef TARGET_PC
+    pc_slot_tidy();   /* (64-bit: the PC_SLOT table rebuilt when it needs it; no cell is held between frames) */
+#endif
     Ps2_sys_cnt++; 
   
     for (i = 0; i < 23; i++) 
