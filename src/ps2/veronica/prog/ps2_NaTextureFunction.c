@@ -447,8 +447,14 @@ Sint32	njReleaseTexture(NJS_TEXLIST *texlist)
         p = PC_SLOT(NJS_TEXMEMLIST*, &texlist->textures[i].texaddr, 0);
 #ifdef TARGET_PC
         /* never uploaded (a mod's room file whose record takes another look than its models, its texture
-           table short of what the room reads): nothing to release; read here, it crashed leaving the room */
-        if (p == NULL) continue;
+           table short of what the room reads): nothing to release; read here, it crashed leaving the room.
+           Logged (a few times a run): on 64-bit it is also a list copied without its cells (spawn_glue.c) */
+        if (p == NULL)
+        {
+            static int said;
+            if (said < 8) host_log("texture: release of a list (%u textures) whose texture %d was never uploaded%s\n", tex_num, i, ++said == 8 ? " (not logged again)" : "");
+            continue;
+        }
 #endif
         
         if (p->globalIndex != -1)
