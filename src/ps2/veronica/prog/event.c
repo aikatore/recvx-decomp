@@ -9826,6 +9826,17 @@ int Player_controll()
         
         bhCetask->work->stflg &= ~0x10000;
         bhCetask->work->flg &= ~0x210000;
+#ifdef TARGET_PC
+        /* An event that took the player (LoadWork 0) in an enemy's hold or hit replaced the mode (4 nage, 2 damage) whose
+           end clears the held flag 0x4, and the grabber gives up without its own release. Left on, the player walks
+           but player.c sets st_flg 0x4 every frame: no menus, doors or examining, and enemies never attack a held
+           player. Vanilla rooms have no enemy about when such a scene starts; with extra enemies RM_1090's d-pad press
+           that breaks free of a grab also drops the Bandersnatch (events 15..19, PadCheck). Back in action: no hold. */
+        if (bhCetask->work == plp)
+        {
+            plp->flg &= ~0x4;
+        }
+#endif
     case 139:
         bhCetask->mode1 = 0;
         
