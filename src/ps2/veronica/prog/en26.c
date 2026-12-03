@@ -1826,6 +1826,7 @@ void bhEne26_Init(BH_PWORK* epw)
         {
             *addr++ = 0;
         }
+        pc_slot_clear(epw->exp0, 160);   /* (64-bit: its pointers' cells, CollCheckWall's at 0x70) */
     }
 
     EXP0_I(0x40) |= 1;

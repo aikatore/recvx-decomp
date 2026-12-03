@@ -79,6 +79,7 @@ static O_WRK* AllocOwork()
         if (!(oP->flg & 0x3))
         {
             npSetMemory((unsigned char*)oP, sizeof(*oP), 0);
+            pc_slot_clear(oP, sizeof(*oP));   /* (64-bit: effect 304's ct0..ct2 cells, as effect.c's allocators) */
             
             oP->flg = 0x2;
             
@@ -106,6 +107,7 @@ O_WRK* AllocOworkOne()
         if (!(oP->flg & 0x3))
         {
             npSetMemory((unsigned char*)oP, sizeof(*oP), 0);
+            pc_slot_clear(oP, sizeof(*oP));   /* (64-bit: effect 304's ct0..ct2 cells, as effect.c's allocators) */
             
             oP->flg = 0x2;
             
@@ -1732,6 +1734,8 @@ void bhEff304(O_WRK* oP)
 #else
     p0P = PC_SLOT(NJS_POINT3*, &oP->ct0, 0);
     p1P = PC_SLOT(NJS_POINT3*, &oP->ct1, 0);
+    if (p0P == NULL || p1P == NULL || PC_SLOT(NJS_POINT3*, &oP->ct2, 0) == NULL)
+        return;   /* (64-bit: cells the bytes do not carry, e.g. eff[] restored by bhPopEffectWork after its slot was reused) */
 #endif
     
     pp.x = (p0P->x + p1P->x) * 0.5f;
