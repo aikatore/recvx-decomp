@@ -76,7 +76,11 @@ void	njGenerateFogTable3(NJS_FOG_TABLE fog, Float n, Float f)
         
         tmp = ((int)k & 0xFF00) | count;
 
+#ifdef TARGET_PC
+        l = 1u << (count & 31);   /* (count -1 for a density below 1: the EE's sllv, as x86's shl, shifts by count mod 32; in C that is undefined) */
+#else
         l = 1 << count;
+#endif
         
         k = (tmp & 0x7F00) / (65536.0f / 2.0f);
         m = (tmp >> 15) * l;

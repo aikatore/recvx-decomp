@@ -10,6 +10,14 @@
 
 //#include <string.h>
 
+/* a channel's or port's bit (channel -1 and port 255 occur: UBSan in every run). The EE's sllv shifts by n mod 32, as x86
+   and arm64 do; in C a count outside 0..31 is undefined: the PC spells the mod out (the same code, no UB) */
+#ifdef TARGET_PC
+#define SD_BIT(n) (1u << ((n) & 31))
+#else
+#define SD_BIT(n) (1 << (n))
+#endif
+
 short MIDI_HD_CHECK[4];
 short SE_HD_CHECK[5];
 SDHANDLE* __snd_handle__[40];
@@ -154,9 +162,9 @@ SDE_ERR	sdBankDownload( SDMEMBLK handle, const SDE_DATA_TYPE bank_type, const Si
                        port 255 goes 510 bytes past the status (into other variables). Only the port of the
                        bank being loaded decides (a read has no effect), so that is tested first, and the
                        status read as a row of halfwords (banks are below its 33) */
-                    if ((bank_num == chk_snd_work->port_num) && ((1 << chk_snd_work->channel_num) & ((unsigned short*)&get_iop_snddata)[chk_snd_work->port_num]))
+                    if ((bank_num == chk_snd_work->port_num) && (SD_BIT(chk_snd_work->channel_num) & ((unsigned short*)&get_iop_snddata)[chk_snd_work->port_num]))
 #else
-                    if ((((1 << chk_snd_work->channel_num) & get_iop_snddata.se_info[chk_snd_work->port_num])) && (bank_num == chk_snd_work->port_num))
+                    if (((SD_BIT(chk_snd_work->channel_num) & get_iop_snddata.se_info[chk_snd_work->port_num])) && (bank_num == chk_snd_work->port_num))
 #endif
                     {
                         SdrSeCancel((char)chk_snd_work->channel_num | ((chk_snd_work->port_num << 16) | (chk_snd_work->bank_num << 8)));
@@ -823,7 +831,7 @@ SDE_ERR	sdShotClosePort( SDSHOT handle)
             return SDE_ERR_HANDLE_NULL; 
         }
 
-        if (((1 << temp->channel_num) & get_iop_snddata.se_info[temp->port_num]))
+        if ((SD_BIT(temp->channel_num) & get_iop_snddata.se_info[temp->port_num]))
         {
             SdrSeCancel((char)temp->channel_num | (((int)temp->port_num << 16) | (temp->bank_num << 8)));
             
@@ -870,7 +878,7 @@ SDE_ERR	sdShotGetStat( SDSHOT handle, SDS_SHOT_STAT *shot_stat)
             return SDE_ERR_HANDLE_NULL;
         }
 
-        if (((1 << temp->channel_num) & get_iop_snddata.se_info[temp->port_num])) 
+        if ((SD_BIT(temp->channel_num) & get_iop_snddata.se_info[temp->port_num])) 
         {
             shot_stat->m_Flg |= 0x1;
         } 
@@ -957,7 +965,7 @@ SDE_ERR	sdShotPlay( SDSHOT handle, const Sint8 bank_num, const Sint8 data_num, c
         
         if (temp->channel_num != -1)
         {
-            if (((1 << temp->channel_num) & get_iop_snddata.se_info[temp->port_num]))
+            if ((SD_BIT(temp->channel_num) & get_iop_snddata.se_info[temp->port_num]))
             {
                 SdrSeCancel((char)temp->channel_num | ((temp->port_num << 16) | (temp->bank_num << 8)));
                 
@@ -1012,7 +1020,7 @@ SDE_ERR	sdShotPlay( SDSHOT handle, const Sint8 bank_num, const Sint8 data_num, c
         if (temp >= __snd_work__ && temp < __snd_work__ + 40) pc_shot_xbank[temp - __snd_work__] = (unsigned char)pc_se_xbank;
 #endif
         
-        get_iop_snddata.se_info[temp->port_num] |= 1 << temp->channel_num;
+        get_iop_snddata.se_info[temp->port_num] |= SD_BIT(temp->channel_num);
         
         return SDE_ERR_NOTHING;
     }
@@ -1794,11 +1802,11 @@ SDE_ERR	sdSysServer( Void)
                 SdrSeReq(chk_snd_work->channel_num | ((chk_snd_work->port_num << 16) | (chk_snd_work->bank_num << 8)), chk_snd_work->vol, chk_snd_work->pan, chk_snd_work->pitch);
 #endif
                 
-                get_iop_snddata.se_info[chk_snd_work->port_num] |= 1 << chk_snd_work->channel_num;
+                get_iop_snddata.se_info[chk_snd_work->port_num] |= SD_BIT(chk_snd_work->channel_num);
                
                 chk_snd_work->req = 254;
             }
-            else if (((1 << chk_snd_work->channel_num) & get_iop_snddata.se_info[chk_snd_work->port_num])) 
+            else if ((SD_BIT(chk_snd_work->channel_num) & get_iop_snddata.se_info[chk_snd_work->port_num])) 
             {
                 if (chk_snd_work->vol_timer != 0) 
                 {
@@ -1840,7 +1848,7 @@ SDE_ERR	sdSysServer( Void)
             }
             else if (chk_snd_work->req == 254)
             {
-                get_iop_snddata.se_info[chk_snd_work->port_num] |= 1 << chk_snd_work->channel_num;
+                get_iop_snddata.se_info[chk_snd_work->port_num] |= SD_BIT(chk_snd_work->channel_num);
                 
                 chk_snd_work->req = 255;
             }
@@ -1854,12 +1862,12 @@ SDE_ERR	sdSysServer( Void)
             {
                 SdrBgmReq(chk_snd_work->port_num, chk_snd_work->bank_num, chk_snd_work->vol, chk_snd_work->channel_num);
                 
-                get_iop_snddata.midi_info |= 1 << chk_snd_work->port_num;
+                get_iop_snddata.midi_info |= SD_BIT(chk_snd_work->port_num);
                 
                 chk_snd_work->req = 254;
             }
             
-            if ((get_iop_snddata.midi_info & (1 << chk_snd_work->port_num))) 
+            if ((get_iop_snddata.midi_info & SD_BIT(chk_snd_work->port_num))) 
             {
                 if (chk_snd_work->vol_timer != 0) 
                 {
@@ -1882,7 +1890,7 @@ SDE_ERR	sdSysServer( Void)
             } 
             else if (chk_snd_work->req == 254) 
             {
-                get_iop_snddata.midi_info |= 1 << chk_snd_work->port_num;
+                get_iop_snddata.midi_info |= SD_BIT(chk_snd_work->port_num);
                 
                 chk_snd_work->req = 255;
             }
