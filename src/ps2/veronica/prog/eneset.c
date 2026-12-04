@@ -168,8 +168,9 @@ static JumpEnemy_proc pc_helper[100][8];   /* [creator type][id - 31] */
 static unsigned char pc_owner[PC_ENE_SLOTS];        /* slot -> creator type + 1; 0: made outside an enemy's code (room load, spawner) */
 static unsigned char pc_retail[PC_ENE_SLOTS];       /* slot made while the room had no added enemies (children only: o != 0) */
 unsigned char pc_added[PC_ENE_SLOTS];               /* slot of an enemy the PC put in the room (room.c bhSetEneMdl outside the room's
-                                                      records: spawn_glue.c's spawner, extras, randomized records, the partner's), or
-                                                      a part or child one made; not the room's own records or what scripts make */
+                                                      records: spawn_glue.c's spawner, extras, the partner's; a randomized record
+                                                      only when no script acts on it: enemyopt_glue.c rec_become), or a part or
+                                                      child one made; not the room's own records or what scripts make */
 signed char pc_slot_sound[PC_ENE_SLOTS];           /* slot -> the extra bank its sounds play from (spawn_glue.c: an enemy it
                                                       spawned, its look's own); 0: by its type (spawn_sound_bank) */
 static JumpEnemy_proc pc_snap[8];          /* bhJumpEnemy[31..38] when the room got added enemies */
@@ -250,11 +251,27 @@ int pc_enemy_slot_sound(int slot)
     return pc_slot_sound[pc_root(ep) - ene];
 }
 
+/* The added enemy that holds the player when a scene takes her lets go, as its own release does. Its release runs from
+   the player's grab modes, which the scene replaced: the hold went on after the hand-back on a player it no longer held
+   (an anatomist dragged her by its link, then grabbed her again). Each type with its own release bits: the zombie
+   (coop_own.c unhold), Cerberus (en04.c's release: ~0x40C0000, collides again), the anatomist (en26.c's: ~0xA4000);
+   another type is left as it is (it does not run in the scene either). Back to its Move from the start. */
+static void pc_scene_letgo(BH_PWORK* ep)
+{
+    int* x = (int*)ep->exp0;
+    if (ep->id == 1) { pc_enemy_unhold(ep); return; }
+    if (!x || ep->hp < 0 || (ep->flg & 0x80)) return;
+    if (ep->id == 4) { x[0x10 / 4] &= ~0x40C0000; ep->flg |= 0x40; }
+    else if (ep->id == 26) x[0x40 / 4] &= ~(0x4000 | 0x20000 | 0x80000);
+    else return;
+    *(int*)&ep->mode0 = 1;
+}
+
 static void pc_call_enemy(BH_PWORK* ep, int slot)
 {
     JumpEnemy_proc f = bhJumpEnemy[ep->id];
     static unsigned char said[PC_ENE_SLOTS];
-    int o = slot < PC_ENE_SLOTS ? pc_owner[slot] : 0, h, busy, scene;
+    int o = slot < PC_ENE_SLOTS ? pc_owner[slot] : 0, h, busy;
     BH_PWORK* pl = plp;
     if (pc_enemy_added) f = pc_enemy_proc(f, ep->id, o, slot < PC_ENE_SLOTS && pc_retail[slot], pc_snap, o ? pc_helper[o - 1] : NULL);
     pc_running = ep;
@@ -270,13 +287,22 @@ static void pc_call_enemy(BH_PWORK* ep, int slot)
         pc_held[h].by = NULL;
     }
     if (pc_held[h].by && (!(pl->flg & 0x4) || !(pc_held[h].by->flg & 0x1))) pc_held[h].by = NULL;
-    /* an added enemy leaves a player a scene drives alone (LoadWork 0: mode0 7, stflg 0x10000, until PlCtr 128): its
-       grab replaced the scene's mode and its bites went on inside the scene (a player at low health walked on at
-       negative health: the zombie's kill sequence, stflg 0x40000, was cut off). The room's own enemies as on the PS2:
-       scripts may use them on the player. (stflg 0x10000 alone is not a scene: enemies set it in their own holds) */
-    scene = slot < PC_ENE_SLOTS && pc_added[slot] && pl->mode0 == 7 && (pl->stflg & 0x10000);
-    if (!scene && slot < PC_ENE_SLOTS) said[slot] = 0;   /* (its refusals in a scene: logged once, it tries every step) */
-    if (scene || (pc_held[h].by && !pc_family(ep, pc_held[h].by))) {
+    /* An added enemy (pc_added: the spawner's, Extra Enemies, a randomized record no script acts on, the partner's; their
+       parts and children) does not run while a scene drives the player (LoadWork 0: mode0 7, stflg 0x10000, until PlCtr
+       128; stflg 0x10000 alone is not a scene: enemies set it in their own holds). Its grab replaced the scene's mode and
+       its bites went on inside the scene (a player at low health walked on at negative health); a step that ran and had
+       its player changes put back instead left the grab's own state behind (a Cerberus dragged her after the scene).
+       Not run, it starts nothing. A zombie that holds her when the scene takes her lets go (as at the end of a grab).
+       The room's own records and what scripts act on run as on the PS2: scripts may use them on the player. */
+    if (slot < PC_ENE_SLOTS && pc_added[slot] && pl->mode0 == 7 && (pl->stflg & 0x10000)) {
+        if (pc_held[h].by && pc_family(ep, pc_held[h].by)) pc_scene_letgo(ep);
+        if (!said[slot]) host_log("enemies: enemy %d (id %d) waits, a scene drives the player\n", slot, ep->id);
+        said[slot] = 1;
+        pc_running = NULL;
+        return;
+    }
+    if (slot < PC_ENE_SLOTS) said[slot] = 0;
+    if (pc_held[h].by && !pc_family(ep, pc_held[h].by)) {
         BH_PWORK keep = *pl;
         pc_enemy_refused = 1;
         f(ep);
@@ -284,12 +310,10 @@ static void pc_call_enemy(BH_PWORK* ep, int slot)
         busy = pl->mode0 != keep.mode0 && (pl->mode0 == 4 || pl->mode0 == 6);   /* it started a grab */
         *pl = keep;
         /* refused: a zombie would play its grab on nobody (and its bites would drive the other holder's
-           grab); it lets go as at the end of a grab instead, another type goes back to its Move (coop_own.c unhold) */
-        if (busy) {
+           grab); it lets go as at the end of a grab instead (coop_glue.c) */
+        if (busy && ep->id == 1) {
             pc_enemy_unhold(ep);
-            if (!scene || !said[slot])
-                host_log("enemies: enemy %d's (id %d) grab refused, %s: released\n", slot, ep->id, scene ? "a scene drives the player" : "another enemy holds the player");
-            if (scene) said[slot] = 1;
+            host_log("enemies: enemy %d's grab refused, another enemy holds the player: released\n", slot);
         }
     } else {
         busy = pl->flg & 0x4;
