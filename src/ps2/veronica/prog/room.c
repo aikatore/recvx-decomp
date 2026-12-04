@@ -22,7 +22,12 @@
 #include "../../../ps2/veronica/prog/ps2_texture.h"
 #endif
 
-// 100% matching! 
+#ifdef TARGET_PC
+extern unsigned char pc_added[PC_ENE_SLOTS];   /* eneset.c */
+static int pc_room_records;   /* bhSetRoom sets up the room file's enemy records */
+#endif
+
+// 100% matching!
 void bhInitRoom()
 {
     npSetMemory((unsigned char*)rom, sizeof(ROM_WORK), 0);
@@ -130,21 +135,25 @@ void bhSetRoom()
 #ifdef TARGET_PC
     pc_et_lp_clear();
     spawn_room_setup();
+    pc_room_records = 1;
 #endif
-    
+
     ep = rom->enep;
-    
-    for (i = 0; i < rom->ene_n; i++, ep++) 
+
+    for (i = 0; i < rom->ene_n; i++, ep++)
     {
-        if ((ep->flg & 0x1)) 
+        if ((ep->flg & 0x1))
         {
             mdlhed = (unsigned int*)&sys->rdtp[*(unsigned int*)datp];
-            
+
             datp += 4;
-            
+
             bhSetEneMdl((unsigned char*)mdlhed, ep, ep->mdlver, i);
         }
     }
+#ifdef TARGET_PC
+    pc_room_records = 0;
+#endif
     
     ep = &rom->objp[4];
     
@@ -622,6 +631,10 @@ void bhSetEneMdl(unsigned char* datp, ETTY_WORK* ep, int mdlno, int eno)
     emdlp = datp;
     
     epp = bhSetEnemy((EGG_WORK*)ep, eno);
+#ifdef TARGET_PC
+    if (epp >= ene && epp < ene + PC_ENE_SLOTS) pc_added[epp - ene] = !pc_room_records;   /* (eneset.c pc_call_enemy) not a record of the
+                                                                                            room's file: the PC's (spawn_glue.c spawn_at) */
+#endif
     
     epp->mlwP = (ML_WORK*)&epp->mdl;
     

@@ -167,6 +167,9 @@ int pc_enemy_added;
 static JumpEnemy_proc pc_helper[100][8];   /* [creator type][id - 31] */
 static unsigned char pc_owner[PC_ENE_SLOTS];        /* slot -> creator type + 1; 0: made outside an enemy's code (room load, spawner) */
 static unsigned char pc_retail[PC_ENE_SLOTS];       /* slot made while the room had no added enemies (children only: o != 0) */
+unsigned char pc_added[PC_ENE_SLOTS];               /* slot of an enemy the PC put in the room (room.c bhSetEneMdl outside the room's
+                                                      records: spawn_glue.c's spawner, extras, randomized records, the partner's), or
+                                                      a part or child one made; not the room's own records or what scripts make */
 signed char pc_slot_sound[PC_ENE_SLOTS];           /* slot -> the extra bank its sounds play from (spawn_glue.c: an enemy it
                                                       spawned, its look's own); 0: by its type (spawn_sound_bank) */
 static JumpEnemy_proc pc_snap[8];          /* bhJumpEnemy[31..38] when the room got added enemies */
@@ -250,7 +253,8 @@ int pc_enemy_slot_sound(int slot)
 static void pc_call_enemy(BH_PWORK* ep, int slot)
 {
     JumpEnemy_proc f = bhJumpEnemy[ep->id];
-    int o = slot < PC_ENE_SLOTS ? pc_owner[slot] : 0, h, busy;
+    static unsigned char said[PC_ENE_SLOTS];
+    int o = slot < PC_ENE_SLOTS ? pc_owner[slot] : 0, h, busy, scene;
     BH_PWORK* pl = plp;
     if (pc_enemy_added) f = pc_enemy_proc(f, ep->id, o, slot < PC_ENE_SLOTS && pc_retail[slot], pc_snap, o ? pc_helper[o - 1] : NULL);
     pc_running = ep;
@@ -266,7 +270,13 @@ static void pc_call_enemy(BH_PWORK* ep, int slot)
         pc_held[h].by = NULL;
     }
     if (pc_held[h].by && (!(pl->flg & 0x4) || !(pc_held[h].by->flg & 0x1))) pc_held[h].by = NULL;
-    if (pc_held[h].by && !pc_family(ep, pc_held[h].by)) {
+    /* an added enemy leaves a player a scene drives alone (LoadWork 0: mode0 7, stflg 0x10000, until PlCtr 128): its
+       grab replaced the scene's mode and its bites went on inside the scene (a player at low health walked on at
+       negative health: the zombie's kill sequence, stflg 0x40000, was cut off). The room's own enemies as on the PS2:
+       scripts may use them on the player. (stflg 0x10000 alone is not a scene: enemies set it in their own holds) */
+    scene = slot < PC_ENE_SLOTS && pc_added[slot] && pl->mode0 == 7 && (pl->stflg & 0x10000);
+    if (!scene && slot < PC_ENE_SLOTS) said[slot] = 0;   /* (its refusals in a scene: logged once, it tries every step) */
+    if (scene || (pc_held[h].by && !pc_family(ep, pc_held[h].by))) {
         BH_PWORK keep = *pl;
         pc_enemy_refused = 1;
         f(ep);
@@ -274,10 +284,12 @@ static void pc_call_enemy(BH_PWORK* ep, int slot)
         busy = pl->mode0 != keep.mode0 && (pl->mode0 == 4 || pl->mode0 == 6);   /* it started a grab */
         *pl = keep;
         /* refused: a zombie would play its grab on nobody (and its bites would drive the other holder's
-           grab); it lets go as at the end of a grab instead (coop_glue.c) */
-        if (busy && ep->id == 1) {
+           grab); it lets go as at the end of a grab instead, another type goes back to its Move (coop_own.c unhold) */
+        if (busy) {
             pc_enemy_unhold(ep);
-            host_log("enemies: enemy %d's grab refused, another enemy holds the player: released\n", slot);
+            if (!scene || !said[slot])
+                host_log("enemies: enemy %d's (id %d) grab refused, %s: released\n", slot, ep->id, scene ? "a scene drives the player" : "another enemy holds the player");
+            if (scene) said[slot] = 1;
         }
     } else {
         busy = pl->flg & 0x4;
@@ -411,6 +423,7 @@ BH_PWORK* bhSetEnemy(EGG_WORK* etp, int unused) // second parameter is not prese
             pc_owner[i] = pc_running && pc_running->id < 100 ? pc_running->id + 1 : 0;
             pc_slot_sound[i] = 0;
             pc_retail[i] = !pc_enemy_added;
+            pc_added[i] = pc_running >= ene && pc_running < ene + PC_ENE_SLOTS ? pc_added[pc_running - ene] : 0;
 #endif
             
             epp->sxb = 1.0f;
