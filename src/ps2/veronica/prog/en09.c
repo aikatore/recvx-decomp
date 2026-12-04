@@ -2408,6 +2408,7 @@ void bhEne09_Init(BH_PWORK* epw)
         {
             *addr++ = 0;
         }
+        pc_slot_clear(epw->exp0, 0x7C);   /* (64-bit: its pointers' cells, the ATR_WORKs at 0x50 and 0x54) */
 
         for (i = 0; i < 4; i++)
         {
