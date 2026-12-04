@@ -96,6 +96,17 @@ void bhSetRoom()
 #endif
     
 #ifdef TARGET_PC
+    /* a broken (modded, generated) room file is refused as an old version is: its enemy records index arrays of 128
+       (the enemy options) and ene[] by wrk_no (event.c, ~50 sites; 255 is ene[PC_ENE_SLOTS], past the end). The
+       disc's keep wrk_no = the record's index */
+    for (i = 0; i < rom->ene_n && i < 128 && rom->enep[i].wrk_no < PC_ENE_SLOTS; i++);
+    if (rom->ene_n < 0 || rom->ene_n > 128 || i < rom->ene_n)
+    {
+        host_log("room: RM_%d%02d%d refused: %d enemy records (128 at most), record %d's work %d\n", sys->stg_no, sys->rom_no, sys->rcase,
+                 rom->ene_n, i, i < rom->ene_n && i < 128 ? rom->enep[i].wrk_no : -1);
+        sys->error |= 0x1;
+        return;
+    }
     rom->mesp = pc_lang_room_mes(rom->mesp);   /* the language's messages (pc/glue/lang_glue.c) */
     
 #endif
@@ -613,7 +624,16 @@ void bhFinishRoom()
    versions 16..42 ran into the next types' rows (21 = Gulp Worm model 5, 32..42 = Black Widow
    0..10). Versions 16 and up get rows of their own here (no retail room needs the alias). */
 static NJS_TEXLIST* pc_et_lp_hi[100][48][16];
-NJS_TEXLIST** pc_et_lp(int id, int ver) { return ver >= 16 && ver < 64 ? pc_et_lp_hi[id][ver - 16] : sys->et_lp[id][ver]; }
+NJS_TEXLIST** pc_et_lp(int id, int ver)
+{
+    static NJS_TEXLIST* none[16];   /* a type or version past both tables (a modded room file, a spawn note): a row of its own, empty
+                                       each time (its sub-models keep their own textures) */
+    static int logged;
+    if (id >= 0 && id < 100 && ver >= 0 && ver < 64) return ver >= 16 ? pc_et_lp_hi[id][ver - 16] : sys->et_lp[id][ver];
+    if (!logged++) host_log("room: enemy type %d model %d past the texture tables (100 types, 64 models)\n", id, ver);
+    memset(none, 0, sizeof(none));
+    return none;
+}
 void pc_et_lp_clear(void) { memset(pc_et_lp_hi, 0, sizeof(pc_et_lp_hi)); }
 #define ET_LP(id, ver) pc_et_lp(id, ver)
 #else
