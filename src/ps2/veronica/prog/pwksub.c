@@ -76,7 +76,11 @@ void bhCalcLinkModel(BH_PWORK* pp)
     
     for (op = eff, i = 0; i < 512; i++, op++)
     {
-        if ((((op->flg & 0x1)) && ((op->flg & 0x80))) && (((uintptr_t)op->lkwkp & ~(uintptr_t)0x80000000) == flg)) 
+#ifdef TARGET_PC   /* (as the loops above: a work with no model has no matrices; bhCalcLinkModel runs on a script's work too) */
+        if ((((op->flg & 0x1)) && ((op->flg & 0x80))) && (((uintptr_t)op->lkwkp & ~(uintptr_t)0x80000000) == flg) && (((BH_PWORK*)op->lkwkp)->mlwP != NULL))
+#else
+        if ((((op->flg & 0x1)) && ((op->flg & 0x80))) && (((uintptr_t)op->lkwkp & ~(uintptr_t)0x80000000) == flg))
+#endif
         {
             njSetMatrix(op->mtx, &((BH_PWORK*)op->lkwkp)->mlwP->owP[op->lkono].mtx);
             

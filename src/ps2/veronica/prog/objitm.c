@@ -321,10 +321,21 @@ void bhControlObjItm()
         for (i = 0; i < obj_n; i++, op++)
         {
             sys->onow = i;
-            
-            if ((op->flg & 0x80)) 
+
+#ifdef TARGET_PC
+            /* linked (bhObjLinkSet) to a work with no model: an enemy record the room did not set up (RM_7000's
+               obwp[0] on ene[1] after an F2 teleport from 5/1: its njCalcPoint below and bhCalcModel read
+               mlwP->owP at NULL). Not run or drawn until that work has one (a script may set it up later) */
+            if ((op->flg & 0x80) && ((BH_PWORK*)op->lkwkp)->mlwP == NULL)
             {
-                if ((((O_WRK*)op->lkwkp)->stflg & 0x1000000)) 
+                static int logged;
+                if (!logged++) host_log("objects: object %d (id %d) linked to a work with no model: not run\n", i, op->id);
+                continue;
+            }
+#endif
+            if ((op->flg & 0x80))
+            {
+                if ((((O_WRK*)op->lkwkp)->stflg & 0x1000000))
                 {
                     op->stflg |= 0x1000000;
                 } 
