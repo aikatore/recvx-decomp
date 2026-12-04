@@ -815,7 +815,13 @@ void bhEne04_DamageAdd(BH_PWORK* epw)
 // 100% matching!
 void bhEne04_PlayerControl(BH_PWORK* pl, BH_PWORK* epw)
 {
+#ifdef TARGET_PC
+    /* pl->mode1 is this table's only while the dog drives her (another type's hold, an albinoid infant's mode1 2, with
+       the dog's grab bit left on: an indirect call past the table, as en01's PlyDmgMode[8]) */
+    if ((EXP0_I(0x10) & 0x40000) && (pl->mode0 == 4 || pl->mode0 == 6) && pl->mode1 < 2)
+#else
     if ((EXP0_I(0x10) & 0x40000) && (pl->mode0 == 4 || pl->mode0 == 6))
+#endif
     {
         bhEne04_PlyDmgMode[pl->mode1](pl, epw);
     }
