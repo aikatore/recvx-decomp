@@ -2950,7 +2950,14 @@ void bhEne01_PlayerControl(BH_PWORK* pl, BH_PWORK* epw)
 {
 	if (EXP0_I(0x40) & 0x20000)
     {
+#ifdef TARGET_PC
+        /* pl->mode2 is this table's only while the zombie drives her; a scene's (mode0 7, mode2 up to 8) when an added
+           zombie's kill sequence set mode0 6 on a player a scene had taken (eneset.c pc_call_enemy then refuses the
+           step): an indirect call through the next table, the game thread looped there for good */
+		if ((pl->mode0 == 4 || pl->mode0 == 6) && pl->mode2 < 2)
+#else
 		if (pl->mode0 == 4 || pl->mode0 == 6)
+#endif
         {
 			bhEne01_PlyDmgMode[pl->mode2](pl, epw);
 		}

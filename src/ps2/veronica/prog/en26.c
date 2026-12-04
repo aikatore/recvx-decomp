@@ -1122,7 +1122,11 @@ void bhEne26_MainLoop(BH_PWORK* epw, BH_PWORK* pl)
 // 100 matching!
 void bhEne26_PlayerControl(BH_PWORK* epw, BH_PWORK* pl)
 {
+#ifdef TARGET_PC
+    if ((EXP0_I(0x40) & 0x20000) && (pl->mode0 == 4 || pl->mode0 == 6) && pl->mode2 < 1)   /* (en01.c PlayerControl) */
+#else
     if ((EXP0_I(0x40) & 0x20000) && (pl->mode0 == 4 || pl->mode0 == 6))
+#endif
     {
         bhEne26_PlyDmgMode[pl->mode2](pl, epw);
     }
