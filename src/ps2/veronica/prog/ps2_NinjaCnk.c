@@ -2139,6 +2139,11 @@ CHUNK_HEAD* njCnkCsUvh(CHUNK_HEAD* pCnk)
         ucFlag = pCnk->ucHeadBits;
     }
     
+#ifdef TARGET_PC
+    /* an imported model's strips drawn from the front only (0x80, unused by the PS2: pc/glue/native_glue.c pc_front_only) */
+    pc_front_only = (ucFlag & 0x80) ? pc_front_side(pCnk, pNaMatMatrixStuckPtr[0]) : 0;
+#endif
+
     if ((ucFlag & 0x8)) 
     {
         ulType  |= SCE_GIF_PRIM(0, 0, 0, 0, /* Alpha blend */ SCE_GS_TRUE, 0, 0, 0, 0);
@@ -2691,6 +2696,9 @@ CHUNK_HEAD* njCnkCsUvh(CHUNK_HEAD* pCnk)
         }
     }
     
+#ifdef TARGET_PC
+    pc_front_only = 0;
+#endif
     return (CHUNK_HEAD*)uspCnk;
 }
 

@@ -13,9 +13,11 @@
 #ifdef TARGET_PC
 #define PC_SCISSOR (!pc_native_3d())
 #define PC_KICK_CULL (pc_native_3d() ? 32769 : 32768)
-#define PC_ADDPRIM3DEX(t, d, n) (pc_native_3d() ? Ps2AddPrim3DExNative(t, d, n, 0) : Ps2AddPrim3DEx(t, d, n))
-#define PC_ADDPRIM3DEX1P(t, d, n) (pc_native_3d() ? Ps2AddPrim3DExNative(t, d, n, 1) : Ps2AddPrim3DEx1P(t, d, n))
-#define PC_ADDPRIM3DEXI(t, d, n) (pc_native_3d() ? Ps2AddPrim3DExNative(t, d, n, 2) : Ps2AddPrim3DExI(t, d, n))
+/* (pc_front_only: an imported model's strip, its triangles facing away skipped first; pc/glue/native_glue.c) */
+#define PC_FRONT(d, n) (pc_front_only ? pc_front_cull((VU1_PRIM_BUF*)(d), n) : (void)0)
+#define PC_ADDPRIM3DEX(t, d, n) (PC_FRONT(d, n), pc_native_3d() ? Ps2AddPrim3DExNative(t, d, n, 0) : Ps2AddPrim3DEx(t, d, n))
+#define PC_ADDPRIM3DEX1P(t, d, n) (PC_FRONT(d, n), pc_native_3d() ? Ps2AddPrim3DExNative(t, d, n, 1) : Ps2AddPrim3DEx1P(t, d, n))
+#define PC_ADDPRIM3DEXI(t, d, n) (PC_FRONT(d, n), pc_native_3d() ? Ps2AddPrim3DExNative(t, d, n, 2) : Ps2AddPrim3DExI(t, d, n))
 #else
 #define PC_SCISSOR 1
 #define PC_KICK_CULL 32768
