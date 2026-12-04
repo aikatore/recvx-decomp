@@ -9835,6 +9835,16 @@ int Player_controll()
         if (bhCetask->work == plp)
         {
             plp->flg &= ~0x4;
+
+            /* Such a scene can also cut off an enemy's kill sequence: its bite took her below 0 and set stflg 0x40000
+               (en01.c, en03.c, en26.c ...: the enemy plays the death), so player.c skips her own death check. Back
+               in action below 0 she walked on and no menu opened (a quick death with extra enemies, RM_1090 above).
+               Below 0 the death is the player's own now: player.c starts it (mode0 3, bhCPM0_die: the kill flag
+               plp->flg 0x2, the game over). */
+            if (plp->hp < 0)
+            {
+                plp->stflg &= ~0x40000;
+            }
         }
 #endif
     case 139:
