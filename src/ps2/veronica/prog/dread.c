@@ -112,6 +112,11 @@ void bhReadPlayerData()
         
         mtnp++;
     }
+#ifdef TARGET_PC
+    /* the base motions past this file's list keep the last file's (another character's): no keys, as an empty entry
+       (64-bit: their converted keys went with that realize, disc64.c conv_take; Motion.c poses no entry without them) */
+    while (mtnp < &plp->mnwP[100]) (mtnp++)->md2P = NULL;
+#endif
 
     datp = &datp[dt1];
 
@@ -312,6 +317,10 @@ void bhReadWeaponData()
                       its entry, which kept the previous weapon's, pointing into this buffer now overwritten (or NULL):
                       empty, bhCPM2_act_rld reloads without a motion */
     if (plp->mnwP != NULL) memset(&plp->mnwP[116], 0, sizeof(plp->mnwP[116]));
+    /* the other weapon motions the new file has none of keep the previous weapon's too: no keys (64-bit: freed with this
+       buffer's realize, disc64.c conv_take; Motion.c poses no entry without them) */
+    if (plp->mnwP != NULL && plp->mnwP == (MN_WORK*)sys->plmthp)
+        for (mtnp = &plp->mnwP[100]; mtnp < &plp->mnwP[12288 / sizeof(MN_WORK)]; mtnp++) mtnp->md2P = NULL;   /* (bhInitPlayer's table) */
 #endif
     if (sz != 0) 
     {

@@ -114,8 +114,15 @@ int bhSetMotion(BH_PWORK* ewP, int add, int mode, void* datP)
         {
             rate = 0.000015258789f * (65536 - ewP->hokan_rate);
         }
-        
-        if (((mode & 0x8)) || ((*flgP & 0x20))) 
+
+#ifdef TARGET_PC
+        /* an entry without keys: dread.c leaves an empty entry's datP (another character's motion, before a switch) and
+           sets md2P NULL; the PS2 then read the keys from address 0. No pose (gender-matched motions posed a hidden
+           player's scene motion: a crash in RM_6010), the frame goes on as there */
+        if (ewP->mnwP[ewP->mtn_no].md2P == NULL) {}
+        else
+#endif
+        if (((mode & 0x8)) || ((*flgP & 0x20)))
         {
             if (ewP->hokan_count == 0)
             {
