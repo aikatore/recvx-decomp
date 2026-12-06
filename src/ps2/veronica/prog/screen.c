@@ -123,6 +123,9 @@ void bhDrawScreenFade()
     p2c.num = 1;
 
     argb = PM_FTOU(sys->fade_bn) | ((PM_FTOU(sys->fade_gn) << 8) | ((PM_FTOU(sys->fade_an) << 24) | (PM_FTOU(sys->fade_rn) << 16)));
+#ifdef TARGET_PC
+    pc_screen_fade(argb);   /* an opaque black one hides the frame: HD textures load meanwhile (pc/glue/view_glue.c) */
+#endif
     
     ((int*)&p2c.col->color)[0] = argb;
     ((int*)&p2c.col->color)[1] = argb;
