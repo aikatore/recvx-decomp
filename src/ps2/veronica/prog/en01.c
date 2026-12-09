@@ -5040,7 +5040,13 @@ void bhEne01_MV00(BH_PWORK* epw)
     switch (epw->mode3)
     {
     case 0:
+#ifdef TARGET_PC
+        /* a motion its set does not have (frm_num 0): retail never stands one here; co-op did, a zombie an event had left on
+           the room's motion set walking with its own walk motion (40, 41: empty there) - an integer division by zero */
+        frm_no = epw->mnwP[epw->mtn_no].frm_num ? (rand() % epw->mnwP[epw->mtn_no].frm_num) * 65536 : 0;
+#else
         frm_no = (rand() % epw->mnwP[epw->mtn_no].frm_num) * 65536;
+#endif
         bhEne_ChgMtn(epw, 2, 0, 15);
         EXP0_I(0x40) &= ~0x3000000;
         epw->frm_no = frm_no;
