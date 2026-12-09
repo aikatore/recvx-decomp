@@ -128,8 +128,13 @@ u_long128* MakeRenderTexHeader(void* tex_adr)
     
     fHead = (TIM2_FILEHEADER*)tex_adr;
     
+#ifdef TARGET_PC   /* the 4 letters only: strcpy's NUL lands in FormatVersion (set below), a write past FileId[4] that
+                      Android's FORTIFY aborts on (every StoreRenderTex: RM_1050's projector screen, bhEff110) */
+    memcpy(fHead->FileId, "TIM2", 4);
+#else
     strcpy(fHead->FileId, "TIM2");
-    
+#endif
+
     fHead->FormatVersion = 4;
     fHead->FormatId = 1;
     
