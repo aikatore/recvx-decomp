@@ -640,7 +640,15 @@ char PlySdwTab[8];*/
 void bhInitPlayer()
 {
     npSetMemory((unsigned char*)plp, sizeof(BH_PWORK), 0);
-    
+#ifdef TARGET_PC
+    /* the work's base matrix is its own buffer from the start. Retail points it there only in bhSetPlayer, the mode
+       handler of the player's first controlled tick; a room change before that tick (a game's opening event with the
+       player hidden, then a door: bhInitRoomChangePlayer sets mode 1 and bhSetPlayer never runs) left it NULL for the
+       rest of the game. The game's own code took NULL for Ninja's current matrix and went on; the port's code reading
+       the player's matrix faulted (third person's aim bend, the gender-matched poses: the all-scenes sweep's RM_9300) */
+    plp->mtx = (float(*)[16])plp->mtxbuf;
+#endif
+
     sys->plmdlp = bhGetFreeMemory(131072, 32);
     sys->lmmdlp = bhGetFreeMemory(32768, 32);
     sys->wrmdlp = bhGetFreeMemory(32768, 32);
