@@ -128,7 +128,9 @@ void Ps2SwapDBuff()
 
     Ps2_vcount = 0; 
 
+#ifndef TARGET_PC /* a debug print every vsync: on PC it only filled recvx.log */
     printf("TICK = %d\n", *(volatile unsigned int*)SR_CU0); 
+#endif
     
     *(volatile unsigned int*)SR_CU0 = 0; 
     
