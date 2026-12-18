@@ -586,12 +586,41 @@ int SearchAfsInsideFileId(unsigned short KeyCode)
     return -1;
 }
 
+#ifdef TARGET_PC
+/* A background SE slot that still sounds only because its fade-out to silence runs (the last room's
+   BGSeOff2 faded by the door, Com_ExecRoomFadeOut: 400 = 60 VBLANKs) when the next room's sound pack
+   comes to bank 3 (CheckSpecialBank). On the PS2 the disc load took longer than that fade, which had
+   ended (StopMidi) and CheckPlayMidi said stopped; here the room is read at once (with Fast Loading
+   off too), and StopBackGroundSeEx also forgot the BG SE the new room's entry script had just asked
+   for (CurrentBgSeNo = -1): Com_ExecRoomFadeIn then played nothing and the room stayed silent (Chris's
+   airport 8/0, 8/1, 8/5, the residence's front garden 2/0 entered by the passage's stairs). The port
+   is stopped as the fade's end does, the request kept; the fade runs on (a later call in this load
+   sees it again while the status the EE read still says playing) until the room's fade-in replaces it. */
+static int PcStopFadingBgSe(int SlotNo)
+{
+    if ((MidiInfo[SlotNo].FadeFunc != 2) || ((int)MidiInfo[SlotNo].VolLast != -127))
+    {
+        return 0;
+    }
+
+    StopMidi(SlotNo);
+
+    return 1;
+}
+#endif
+
 // 100% matching!
 void StopThePsgSound(void) {
     if (CheckPlayMidi(0) != 0) {
+#ifdef TARGET_PC
+        if (PcStopFadingBgSe(0) == 0)
+#endif
         StopBackGroundSeEx(0, 0);
     }
     if (CheckPlayMidi(1) != 0) {
+#ifdef TARGET_PC
+        if (PcStopFadingBgSe(1) == 0)
+#endif
         StopBackGroundSeEx(1, 0);
     }
 }
