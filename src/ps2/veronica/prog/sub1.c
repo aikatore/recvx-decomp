@@ -4115,6 +4115,14 @@ void GetItem(S_WORK* st)
                         st->pip[amari + 1] &= 0xFFFF0000;
                     }
                     
+#ifdef TARGET_PC
+                    /* native BioRand: the Gold Lugers come loaded with the run's rounds (they fire as they are;
+                       retail empties Claire's). A no-op in any other game (pc_pickup_rounds 0). */
+                    if (pc_pickup_rounds(sys->sb_id))
+                    {
+                        st->pip[amari + 1] = (sys->sb_id << 16) | (unsigned int)pc_pickup_rounds(sys->sb_id);
+                    }
+#endif
                     itemid2 = (st->pip[*st->pip] >> 16) & 0xFF;
                     
                     if ((*st->pip > 1) && (!(itemdata[itemid2].type & 0x100)))
