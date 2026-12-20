@@ -749,6 +749,9 @@ void bhSetAlphaFadeObject(O_WRK* op, int jntno, int jnt_n, int alpha, int count)
 	int* iwk;
 	float* fwk;
 
+#ifdef TARGET_PC
+	pc_itemmdl_fade(op);   /* a pickup showing BioRand's model of its new item gets its own back: the fade names its joints */
+#endif
 	op->flg |= 0x200000;
 
 	iwk = (int*)&op->pv[0];
