@@ -4716,6 +4716,13 @@ void bhCheckExmAtari(BH_PWORK* pp)
                     
                     if ((!(sys->gm_flg & 0x1)) && (!(sys->gm_flg & 0x8))) 
                     {
+#ifdef TARGET_PC   /* native BioRand: a door the run locked stays shut and says why (pc/glue/doorlock_glue.c); 0 in any other game */
+                        if (pc_door_lock(i) != 0)
+                        {
+                            sys->cb_flg &= ~0x100;
+                            return;
+                        }
+#endif
                         pp->stflg |= 0x80000000;
                         
                         sys->cb_flg |= 0x1;
@@ -4845,6 +4852,13 @@ void bhCheckExmAtari(BH_PWORK* pp)
                     
 #ifdef TARGET_PC   /* co-op: the partner is using this trigger (a puzzle, a terminal): not twice at once (pc/glue/coop_glue.c) */
                     if ((coop_on != 0) && (coop_examine(i) != 0))
+                    {
+                        sys->cb_flg &= ~0x100;
+                        return;
+                    }
+
+                    /* native BioRand: a door a script opens from this trigger, locked by the run (as type 0 above) */
+                    if ((!(sys->st_flg & 0x80)) && (pc_door_lock(i) != 0))
                     {
                         sys->cb_flg &= ~0x100;
                         return;

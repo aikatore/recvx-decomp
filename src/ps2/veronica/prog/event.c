@@ -1392,6 +1392,13 @@ unsigned int bhPlItemLost()
     
     bhScePtr++;
 
+#ifdef TARGET_PC
+    /* native BioRand: a key one of the run's door locks still needs stays in the bag (pc/glue/doorlock_glue.c); 0 in any other game */
+    if (pc_keep_item(v0) != 0)
+    {
+        return 1;
+    }
+#endif
     for (cnt = (sys->ply_id * 16) + 2; cnt < ((sys->ply_id * 16) + 12); cnt++) 
     {
         if (v0 == (unsigned char)(sys->itm[cnt] >> 16)) 
