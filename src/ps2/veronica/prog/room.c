@@ -25,6 +25,7 @@
 #ifdef TARGET_PC
 extern unsigned char pc_added[PC_ENE_SLOTS];   /* eneset.c */
 static int pc_room_records;   /* bhSetRoom sets up the room file's enemy records */
+void cheat_warp_arrive(void);   /* pc/glue/cheat_glue.c: a warp's room change, the player's own motion set back */
 #endif
 
 // 100% matching!
@@ -579,6 +580,10 @@ void bhFinishRoom()
         ((EXP_WORK*)plp->exp0)->arn = 0;
     }
     
+#ifdef TARGET_PC
+    cheat_warp_arrive();
+    
+#endif
     if ((sys->ss_flg & 0x100)) 
     {
         sys->fade_an = 255.0f;
