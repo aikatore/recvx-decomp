@@ -95,8 +95,7 @@ void DispLoadMessageSelect(char cSelectMes)
         break;
 #ifdef TARGET_PC
     case 12:   /* BioRand: the save's state differs (pc/glue/biorand_glue.c), YES / NO */
-        pc_biorand_load_text();
-        bhDispMessage(290.0f, 360.0f, -1.0f, 1, 466, 0, 0);
+        if (pc_biorand_load_text()) bhDispMessage(290.0f, 360.0f, -1.0f, 1, 466, 0, 0);
         break;
 #endif
     }
@@ -954,11 +953,13 @@ void ExecuteStateLoadScreenLoad(LOAD_SCREEN* pLoad)
         if (lResult == 1) 
         {
 #ifdef TARGET_PC   /* BioRand: a save made with another pack, or without one while it is on, asks first */
-            if (pc_biorand_save_differs(pLoad->pSaveFile))
+            int differs = pc_biorand_save_differs(pLoad->pSaveFile);
+
+            if (differs)
             {
                 pLoad->ulState = 35;
                 pLoad->cMesFlag = 12;
-                pLoad->cCgFlag = 3;
+                pLoad->cCgFlag = differs == 2 ? 100 : 3;   /* (2: it cannot be loaded, no YES / NO) */
                 pLoad->sSelectCur = 1;   /* NO */
                 SetCheckMcFlag(pLoad->pMcState, 0);
                 break;
@@ -1007,7 +1008,14 @@ void ExecuteStateLoadScreenLoad(LOAD_SCREEN* pLoad)
    cancel goes back to the list (pc/glue/biorand_glue.c) */
 void ExecuteStateLoadScreenBioRand(LOAD_SCREEN* pLoad)
 {
-    if ((sys->pad_ps & 0x3))
+    int mend = pc_biorand_mend();   /* a native run's save: its run is generated again before it loads */
+
+    if (mend != 0)
+    {
+        if (mend == 2) SetStateLoadScreenLoadExit(pLoad);
+        if (mend == 3) SetStateLoadScreenSelectFile(pLoad);
+    }
+    else if (pLoad->cCgFlag == 3 && (sys->pad_ps & 0x3))
     {
         pLoad->sSelectCur ^= 1;
         
@@ -1017,9 +1025,14 @@ void ExecuteStateLoadScreenBioRand(LOAD_SCREEN* pLoad)
     {
         if (pLoad->sSelectCur == 0)
         {
-            pc_biorand_save_accept(pLoad->pSaveFile);
-            
-            SetStateLoadScreenLoadExit(pLoad);
+            if (pc_biorand_save_accept(pLoad->pSaveFile))
+            {
+                SetStateLoadScreenLoadExit(pLoad);
+            }
+            else
+            {
+                pLoad->cCgFlag = 100;   /* (the generator's dialog, no YES / NO) */
+            }
         }
         else
         {
