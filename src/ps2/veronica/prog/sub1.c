@@ -3749,8 +3749,8 @@ extern unsigned char override_pickup_quantity;
 void GetItem(S_WORK* st)
 {
 #ifdef TARGET_PC
-    if (st->testmode == 0 && (sys->cb_flg & (0x4000 | 0x1000000)))
-        override_pickup_quantity = 0;   /* an event's item: the retail amount */
+    if (st->testmode == 0 && (sys->cb_flg & (0x4000 | 0x1000000)) && !pc_script_item_amount())
+        override_pickup_quantity = 0;   /* an event's item: the retail amount (a native BioRand run: what its script says) */
     unsigned char override_quantity = override_pickup_quantity;
 #endif
     unsigned short num1, num2;     

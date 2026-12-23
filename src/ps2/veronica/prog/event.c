@@ -887,6 +887,9 @@ unsigned int bhSv()
         break;
     case 8:
         sys->sb_id = v1;
+#ifdef TARGET_PC
+        pc_script_item_rounds(bhScePtr[-1]);   /* a native BioRand run: the amount given, in the byte the game skips */
+#endif
         break;
     case 18:
         plp->wpnr_no = v1;
@@ -8885,6 +8888,7 @@ unsigned int bhPlItemChangeM()
             sys->itm[cnt] = v1 << 16;
 
 #ifdef TARGET_PC
+            sys->itm[cnt] |= pc_script_swap_rounds(v1, bhScePtr[-1]);   /* a native BioRand run's item: its rounds */
             if (coop_on)
             {
                 coop_item_granted(v1);
