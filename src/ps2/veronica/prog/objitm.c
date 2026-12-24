@@ -1926,6 +1926,9 @@ void bhObj007(O_WRK* op)
                 
                 if ((len0 < 8.4f) && (inn < -0.7f) && ((sys->pad_on & 0x1)) && (!(plp->stflg & 0x80))) 
                 {
+#ifdef TARGET_PC   /* in front of it, running too: push_pad then makes a run a walk */
+                    push_touch = 1;
+#endif
                     if ((plp->mode2 == 3) || (plp->mode2 == 4) || (plp->mode2 == 5))
                     {
                         op->ct0++;

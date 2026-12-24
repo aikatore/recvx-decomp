@@ -296,6 +296,7 @@ void bhSetPad()
     }
     
     pad = modern_pad(pad);   /* modern controls for the fixed cameras (modern_glue.c) */
+    pad = push_pad(pad);    /* ... and a run into the turning statue is a walk */
     pad = knife_pad(pad);
     pad = menu_pad(pad);
     pad = trade_pad(pad);   /* co-op trade screen: its input, the player stands still */
