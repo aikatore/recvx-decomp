@@ -551,6 +551,11 @@ void bhFinishRoom()
     }
     else if (rom->pos_n != 0)
     {
+#ifdef TARGET_PC
+        char pos_no = sys->pos_no;
+
+        sys->pos_no = pc_entry_no(pos_no);   /* inside this room's data, for the reads below (pc/glue/coop_glue.c) */
+#endif
         plp->px = plp->gpx = ((EXP_WORK*)plp->exp0)->spx = ((EXP_WORK*)plp->exp0)->plx = rom->posp[sys->pos_no].px;
         plp->py = plp->gpy = ((EXP_WORK*)plp->exp0)->spy = ((EXP_WORK*)plp->exp0)->ply = rom->posp[sys->pos_no].py;
         plp->pz = plp->gpz = ((EXP_WORK*)plp->exp0)->spz = ((EXP_WORK*)plp->exp0)->plz = rom->posp[sys->pos_no].pz;
@@ -574,6 +579,7 @@ void bhFinishRoom()
                 plp->py = plp->gpy = ps.y;
             }
         }
+        sys->pos_no = pos_no;   /* (the number itself stays: room scripts compare it) */
 #endif
         
         ((EXP_WORK*)plp->exp0)->arp = 0;

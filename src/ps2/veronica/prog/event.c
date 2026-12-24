@@ -8055,7 +8055,11 @@ unsigned int bhEtcAtariEvtPosSet()
 
     e_posp = rom->posp;
 
+#ifdef TARGET_PC
+    e_posp += pc_entry_no(sys->evt_posno[v0]);   /* inside this room's data (pc/glue/coop_glue.c; also below) */
+#else
     e_posp += sys->evt_posno[v0];
+#endif
     
     e_etcp->px = e_posp->px - (e_etcp->w / 2.0f);
     e_etcp->py = e_posp->py;
@@ -10227,7 +10231,11 @@ int Common_controll()
             
             epw = &ene[temp->wrk_no];
             e_posp = rom->posp;
+#ifdef TARGET_PC
+            e_posp += pc_entry_no(sys->evt_posno[v2]);
+#else
             e_posp += sys->evt_posno[v2];
+#endif
             bhCetask->ips[0x0][0x0] = epw->mlwP->owP[v1].mtx[0xc];
             bhCetask->ips[0x0][0x1] = epw->mlwP->owP[v1].mtx[0xd];
             bhCetask->ips[0x0][0x2] = epw->mlwP->owP[v1].mtx[0xe];
@@ -10251,7 +10259,11 @@ int Common_controll()
             v0 = *bhScePtr;
             bhScePtr += 2;
             e_posp = rom->posp;
+#ifdef TARGET_PC
+            e_posp += pc_entry_no(sys->evt_posno[v0]);
+#else
             e_posp += sys->evt_posno[v0];
+#endif
             bhCetask->ips[0x0][0x0] = bhCetask->work->px;
             bhCetask->ips[0x0][0x1] = bhCetask->work->py;
             bhCetask->ips[0x0][0x2] = bhCetask->work->pz;
