@@ -109,7 +109,11 @@ void bhControlMessage(int mode)
             }
             else 
             {
+#ifdef TARGET_PC
+                sys->mes_tim = pc_mes_tim(*dt++);   /* European subtitles over a movie (pc/glue/lang_glue.c) */
+#else
                 sys->mes_tim = *dt++;
+#endif
                 
                 if (sys->mes_tim == 0) 
                 {
