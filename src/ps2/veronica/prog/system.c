@@ -1828,6 +1828,10 @@ void bhSysCallMonitor()
                         if (r < 0)   /* the mods folder's: the disc's room file instead (actor_glue.c) */
                             r = pc_room_from_disc(sys->mes, sys->memp, sys->endp, r);
 
+                        /* what bhSetRoom is about to read as offsets, counts and indices, held against the file
+                           (pc_parse.h pc_room_check); the mods folder's refused: the disc's */
+                        r = pc_room_checked(sys->mes, sys->memp, sys->endp, r);
+
                         if (r < 0)
                             host_fatal("RM_%d%02d%d: the room file %s (%d KB free in the room arena)", sys->stg_no, sys->rom_no, sys->rcase,
                                        r == -2 ? "does not fit when expanded" : "is damaged", (int)(sys->endp - sys->memp) >> 10);
