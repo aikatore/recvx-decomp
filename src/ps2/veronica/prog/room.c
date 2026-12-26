@@ -1004,6 +1004,12 @@ void bhSetDoorDemo(unsigned int attr, int stg_no, int rom_no, unsigned int pos_n
     {
         sys->sp_flg |= 0x200;
     }
+#ifdef TARGET_PC
+    if ((sys->st_flg & 0x1C040008))
+    {
+        sys->sp_flg |= 0x20;   /* a screen is up or opening: the door waits for it (bhStartDoorDemo), it keeps its buttons */
+    }
+#endif
     
     plp->stflg |= 0x80010000;
     
@@ -1050,6 +1056,16 @@ void bhStartDoorDemo()
     switch (sys->ddmd)
     {                
     case 0:
+#ifdef TARGET_PC
+        /* the map, status screen or another is opening (bhCheckSubTask: from its button to its first frame the room's scripts
+           run on, and one of them called this door, 9/8's to 9/11 the frame after the action button): the screen comes
+           first, the door once it has closed. Side by side, the next room was read over the screen's memory
+           (bhSysCallMonitor's 2 sets memp back; a crash in map.c MapFuncExec) */
+        if ((sys->st_flg & 0x1C040008))
+        {
+            break;
+        }
+#endif
         bhSetScreenFade(0xFF000000, 10.0f);
         
         SendSoundCommand(2);
