@@ -660,6 +660,18 @@ int CheckSpecialBank(int Type, int BankNo)
     return 0;
 }
 
+#ifdef TARGET_PC
+/* The sound pack on its way in a memory of its own. The original takes it at sys->memp and sets sys->memp back when the
+   pack is done: right in a load or a screen, where nothing else takes room meanwhile. Here packs are also loaded in play
+   (a weapon change, the arms bank of a scene's shot, pc/glue/biorand_glue.c): a room loaded, or an enemy or effect set up,
+   between the two then lay above a sys->memp set back below it, and the next file was read over its models. */
+#define SPQ_BUF_GET(size) calloc(1, (size) + 2048)   /* (read in whole sectors) */
+#define SPQ_BUF_FREE() (free(pSdReadBuf), pSdReadBuf = NULL)
+#else
+#define SPQ_BUF_GET(size) bhGetFreeMemory(size, 32)
+#define SPQ_BUF_FREE() bhReleaseFreeMemory(pSdReadBuf)
+#endif
+
 // 100% matching!
 int LoadSoundPackFile(char* SpqFile)
 {
@@ -669,6 +681,13 @@ int LoadSoundPackFile(char* SpqFile)
     switch (SdReadMode) 
     {             
     case 0:                              
+#ifdef TARGET_PC
+        if (GetReadFileStatus() == 1)   /* another file is on its way (the room's): its end was taken for the pack's, which was never read */
+        {
+            return 1;
+        }
+
+#endif
         if (SpqKeyCode == 0xFFFF) 
         {
             FileSize = GetFileSize(SpqFile);
@@ -693,8 +712,15 @@ int LoadSoundPackFile(char* SpqFile)
             }
         }
         
-        pSdReadBuf = bhGetFreeMemory(FileSize, 32);
+        pSdReadBuf = SPQ_BUF_GET(FileSize);
         
+#ifdef TARGET_PC
+        if (pSdReadBuf == NULL)
+        {
+            return -1;
+        }
+
+#endif
         if (SpqKeyCode == 0xFFFF) 
         {
             RequestReadIsoFile(SpqFile, pSdReadBuf);
@@ -716,7 +742,7 @@ int LoadSoundPackFile(char* SpqFile)
         case 1:      
             break;
         case -1:     
-            bhReleaseFreeMemory(pSdReadBuf);
+            SPQ_BUF_FREE();
             
             SdReadMode = 0;
             
@@ -754,7 +780,7 @@ int LoadSoundPackFile(char* SpqFile)
                 
                 if (pSpqHeader->Offset == 0)
                 {
-                    bhReleaseFreeMemory(pSdReadBuf);
+                    SPQ_BUF_FREE();
                     
                     SetRoomSoundFxLevelEx();
                     
@@ -772,7 +798,7 @@ int LoadSoundPackFile(char* SpqFile)
             
             if (pSpqHeader->Offset == 0)
             {
-                bhReleaseFreeMemory(pSdReadBuf);
+                SPQ_BUF_FREE();
                 
                 SetRoomSoundFxLevelEx();
                 
