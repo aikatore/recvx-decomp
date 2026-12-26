@@ -540,7 +540,12 @@ void bhEne23_Init(BH_PWORK* epw)
 
     for (i = 0; i < sys->ewk_n; i++, ep++)
     {
+#ifdef TARGET_PC   /* her own babies, or the room's without a mother (9/5's 30, all her work has room for): one added to a room of
+                     Black Widows took theirs too (6/9: 45, a crash as the count itself was overwritten) */
+        if (((ep->flg & 0x1)) && (ep->id == 24) && ((ep->lkwkp == NULL) || (ep->lkwkp == (unsigned char*)epw)) && (EXP0_I(268) < 30))
+#else
         if (((ep->flg & 0x1)) && (ep->id == 24))
+#endif
         {
             PC_SLOT(BH_PWORK*, epw->exp0, 128 + 4 * EXP0_I(268)) = ep;
             
