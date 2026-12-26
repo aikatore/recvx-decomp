@@ -935,6 +935,12 @@ void bhInitRoomChangePlayer()
     plp->frm_mode = 0;
     plp->frm_no = 0;
     
+#ifdef TARGET_PC
+    /* the player's own motion set, as bhStandPlayerMotion takes it back: a room script can open its door while an enemy
+       holds or kills the player, or a scene moves them, on the motions of the old room. The original kept that set here:
+       freed, the new room's data already over it (crashes in bhSetMotion, pc_patch_key) */
+    plp->mnwP = plp->mnwPb;
+#endif
     plp->mtn_no = PlMtnAct[((EXP_WORK*)plp->exp0)->wpntp][((EXP_WORK*)plp->exp0)->dmlvl][0];
     
     plp->mtn_add = 65536;
