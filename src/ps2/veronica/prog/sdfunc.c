@@ -667,6 +667,9 @@ int CheckSpecialBank(int Type, int BankNo)
    between the two then lay above a sys->memp set back below it, and the next file was read over its models. */
 #define SPQ_BUF_GET(size) calloc(1, (size) + 2048)   /* (read in whole sectors) */
 #define SPQ_BUF_FREE() (free(pSdReadBuf), pSdReadBuf = NULL)
+/* A bank's download was started: its end is waited for even if CheckSpecialBank has changed its answer since (the room's
+   entry script asked for its background SE). The original went on: the pack's memory stayed readable, a freed one does not */
+static int PcSpqTrans;
 #else
 #define SPQ_BUF_GET(size) bhGetFreeMemory(size, 32)
 #define SPQ_BUF_FREE() bhReleaseFreeMemory(pSdReadBuf)
@@ -753,8 +756,14 @@ int LoadSoundPackFile(char* SpqFile)
     case 2:                           
         if (pSpqHeader->Type != 5) 
         {
+#ifdef TARGET_PC
+            PcSpqTrans = 0;
+#endif
             if (CheckSpecialBank(pSpqHeader->Type, pSpqHeader->BankNo) == 0)
             {
+#ifdef TARGET_PC
+                PcSpqTrans = 1;
+#endif
                 SetSoundData(SdTypeDef[pSpqHeader->Type], pSpqHeader->BankNo, &pSdReadBuf[pSpqHeader->Offset], pSpqHeader->Size);
             }
         }
@@ -774,7 +783,11 @@ int LoadSoundPackFile(char* SpqFile)
     case 3:                    
         if (pSpqHeader->Type != 5) 
         {
+#ifdef TARGET_PC
+            if (((CheckSpecialBank(pSpqHeader->Type, pSpqHeader->BankNo) != 0) && (PcSpqTrans == 0)) || (CheckTransComplete() == 0)) 
+#else
             if ((CheckSpecialBank(pSpqHeader->Type, pSpqHeader->BankNo) != 0) || (CheckTransComplete() == 0)) 
+#endif
             {
                 pSpqHeader++;
                 
