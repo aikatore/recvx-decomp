@@ -750,6 +750,17 @@ static void MapCodeProcess()
         case 3:
             objP = mwP->map_objP + *ocP++;
             
+#ifdef TARGET_PC
+            /* room 3/21's visited part names object 39 of its map's 31: zero bytes in the disc's file (nothing drawn),
+               other data after the 64-bit build's converted objects (disc64.c) */
+            if ((unsigned int)(objP - mwP->map_objP) >= mwP->map_mdl.obj_num)
+            {
+                static NJS_CNK_OBJECT none;
+                
+                objP = &none;
+            }
+#endif
+            
             mwP->cur_objP = objP;
             
             njPushMatrixEx();
