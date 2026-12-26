@@ -593,6 +593,41 @@ void bhSysCallGame()
 #define PC_WEAPON_LOADING 0
 #endif
 
+#ifdef TARGET_PC
+/* a screen of bhCheckSubTask (map, status, options, typewriter, computer) is opening or up. st_flg 0x8 alone does not say it:
+   some room scripts set it with no screen, so that none opens (3/13); the status screen's is there while its load waits or
+   runs (bhSysCallMonitor's 5) and while its task runs */
+int pc_screen_busy(void)
+{
+    int i;
+
+    if ((sys->st_flg & 0x1C040000))
+    {
+        return 1;
+    }
+
+    if (!(sys->st_flg & 0x8))
+    {
+        return 0;
+    }
+
+    if ((!(sys->ts_flg & 0x200)) || (sys->mn_mode0 == 5))
+    {
+        return 1;
+    }
+
+    for (i = 0; i < sys->mn_setct; i++)
+    {
+        if ((sys->mn_stack[i] & 0xFF) == 5)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+#endif
+
 // 99.69% matching
 void bhCheckSubTask()
 {

@@ -25,6 +25,7 @@
 #ifdef TARGET_PC
 extern unsigned char pc_added[PC_ENE_SLOTS];   /* eneset.c */
 static int pc_room_records;   /* bhSetRoom sets up the room file's enemy records */
+int pc_screen_busy(void);   /* system.c */
 #endif
 
 // 100% matching!
@@ -1005,7 +1006,7 @@ void bhSetDoorDemo(unsigned int attr, int stg_no, int rom_no, unsigned int pos_n
         sys->sp_flg |= 0x200;
     }
 #ifdef TARGET_PC
-    if ((sys->st_flg & 0x1C040008))
+    if (pc_screen_busy())
     {
         sys->sp_flg |= 0x20;   /* a screen is up or opening: the door waits for it (bhStartDoorDemo), it keeps its buttons */
     }
@@ -1061,7 +1062,7 @@ void bhStartDoorDemo()
            run on, and one of them called this door, 9/8's to 9/11 the frame after the action button): the screen comes
            first, the door once it has closed. Side by side, the next room was read over the screen's memory
            (bhSysCallMonitor's 2 sets memp back; a crash in map.c MapFuncExec) */
-        if ((sys->st_flg & 0x1C040008))
+        if (pc_screen_busy())
         {
             break;
         }
