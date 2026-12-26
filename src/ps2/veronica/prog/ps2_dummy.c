@@ -1913,6 +1913,16 @@ int Ps2DrawOTagSub(int start_no)
     { 
         for (p = Ps2_OT[i][0]; p != NULL; ) 
         { 
+#ifdef TARGET_PC
+            /* its texture was released after it was queued (a task's end in the frame that still drew): not drawn. The
+               original left its first tag as the packet buffer's last frame had it: a texture tag from anywhere */
+            if ((p->tp != NULL) && ((void*)p->tp != (void*)-1) && (p->tp->texinfo.texsurface.pSurface == NULL))
+            {
+                p = (PS2_OT*)p->op;
+                continue;
+            }
+
+#endif
             if (old_p != NULL) 
             { 
 #ifdef TARGET_PC

@@ -1422,6 +1422,11 @@ static int pc_fast_load()
 }
 #endif
 
+#ifdef TARGET_PC
+static unsigned char pc_weapon_buf[0x64000] __attribute__((aligned(64)));   /* the weapon file on its way (up to 382 KB, read in whole sectors) */
+static unsigned char* pc_weapon_file;
+#endif
+
 // 100% matching! 
 void bhSysCallMonitor()
 {
@@ -1702,7 +1707,15 @@ void bhSysCallMonitor()
             {
                 sys->memp = (unsigned char*)ALIGN_UP((intptr_t)sys->memp, 64);
                 
+#ifndef TARGET_PC
                 RequestReadInsideFile(sys->sys_partid, plp->wpnr_no + ((sys->ply_id * 30) + 20), sys->memp);
+#else
+                /* a memory of its own: the game goes on until the file is there, and a door, an effect or the spawner
+                   takes room at sys->memp meanwhile (the original changes weapons in the inventory only) */
+                pc_weapon_file = (GetInsideFileSize(sys->sys_partid, plp->wpnr_no + ((sys->ply_id * 30) + 20)) <= (int)sizeof(pc_weapon_buf) - 2048) ? pc_weapon_buf : sys->memp;
+
+                RequestReadInsideFile(sys->sys_partid, plp->wpnr_no + ((sys->ply_id * 30) + 20), pc_weapon_file);
+#endif
                 
                 sys->mn_md1 = 1;
             }
@@ -1711,7 +1724,17 @@ void bhSysCallMonitor()
         case 1:
             if (GetReadFileStatus() == 0) 
             {
+#ifndef TARGET_PC
                 bhReadWeaponData();
+#else
+                datp = sys->memp;
+
+                sys->memp = pc_weapon_file;   /* (where bhReadWeaponData finds it) */
+
+                bhReadWeaponData();
+
+                sys->memp = datp;
+#endif
                 
                 RequestArmsSoundBank(WpnTab[plp->wpnr_no].snd_wpno);
                 

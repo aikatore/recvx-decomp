@@ -2808,6 +2808,9 @@ void bhEne03_NG00(BH_PWORK* epw)
             if (plp->hp < 0) 
             {
                 plp->mode0 = 6;
+#ifdef TARGET_PC   /* dead of something else while held (poison, another enemy): bhControlPlayer gave the own motions back */
+                plp->mnwP = epw->mnwP;
+#endif
                 
                 if (plp->mode2 == 0) 
                 {
@@ -3059,6 +3062,9 @@ void bhEne03_NG01(BH_PWORK* epw)
             if (plp->hp < 0) 
             {
                 plp->mode0 = 6;
+#ifdef TARGET_PC   /* dead of something else while held (poison, another enemy): bhControlPlayer gave the own motions back */
+                plp->mnwP = epw->mnwP;
+#endif
                 
                 if (plp->mode2 == 2) 
                 {

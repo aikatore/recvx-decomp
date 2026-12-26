@@ -5283,6 +5283,9 @@ void bhEne09_NG01(BH_PWORK* epw)
                     
                     epw->flg |= 0x40000;
                     pl->mode0 = 6;
+#ifdef TARGET_PC   /* dead of something else while held (poison, another enemy): bhControlPlayer gave the own motions back */
+                    pl->mnwP = epw->mnwP;
+#endif
 
                     pl->mode3 = 4;
                 }

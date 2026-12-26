@@ -1100,7 +1100,11 @@ float AutoSaveLoadEasyDispMessage(float PosX, float PosY, unsigned char* ucpMsbT
     
     dmp = syMalloc(1024); 
     
+#ifndef TARGET_PC
     memcpy(dmp, smp, 1024); 
+#else   /* (the last messages are nearer to the table's end than that) */
+    memcpy(dmp, smp, ((SaveLoadMessage + sizeof(SaveLoadMessage)) - smp) < 1024 ? (SaveLoadMessage + sizeof(SaveLoadMessage)) - smp : 1024); 
+#endif
 
     nmp = (unsigned short*)dmp; 
 

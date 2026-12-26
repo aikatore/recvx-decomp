@@ -220,6 +220,15 @@ static void GetOneObjectMotion(BH_PWORK* ewP, int obj_no, int* ang)
         flp = 1;
     }
     
+#ifdef TARGET_PC   /* an entry without keys poses nothing (Motion.c bhSetMotion): the object as it is */
+    if (ewP->mnwP[ewP->mtn_no].md2P == NULL)
+    {
+        ang[0] = ewP->mlwP->objP[obj_no].ang[0];
+        ang[1] = ewP->mlwP->objP[obj_no].ang[1];
+        ang[2] = ewP->mlwP->objP[obj_no].ang[2];
+    }
+    else
+#endif
     if (ewP->mnwP[ewP->mtn_no].md2P[rutP[obj_no]].p[1] != NULL)
     { 
         mkaP =  ewP->mnwP[ewP->mtn_no].md2P[rutP[obj_no]].p[1]; 
