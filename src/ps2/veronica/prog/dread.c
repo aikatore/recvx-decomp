@@ -40,6 +40,11 @@ void bhReadPlayerData()
     mdlp = plp->mdl;
     
     plp->mdl_n = 0;
+#ifdef TARGET_PC
+    /* a model of this file without skin data keeps no other character's (Wesker's 4th after Claire's: a pointer into
+       what is now another file's data, a crash in npSkinConvSub) */
+    for (i = 0; i < 16; i++) plp->skp[i] = NULL;
+#endif
     
     while ((dt1 = *(unsigned int*)plmdlp) != -1)
     {

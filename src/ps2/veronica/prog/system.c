@@ -583,6 +583,16 @@ void bhSysCallGame()
     sys->gfrm_ct++;
 }
 
+#ifdef TARGET_PC
+/* A weapon file is on its way (WeaponSet; bhSysCallMonitor's 3). In the original only the inventory and events change
+   weapons; the weapon wheel and the quick knife do it in play, and the button of a screen opened before the file is
+   there would make the screen's own file request fail (one read at a time) and the weapon's file be taken for it, or
+   the inventory's request replace the weapon's. */
+#define PC_WEAPON_LOADING ((sys->mn_mode0 == 3) || (sys->mn_md0 == 3))
+#else
+#define PC_WEAPON_LOADING 0
+#endif
+
 // 99.69% matching
 void bhCheckSubTask()
 {
@@ -624,7 +634,7 @@ void bhCheckSubTask()
             
             BackColorFlag = 0;
         }
-        else if (((!(sys->st_flg & 0x4)) && (!(sys->cb_flg & 0x4)) && ((!(sys->pad_on & 0x80)) && ((sys->pad_ps & 0x4000))) || ((sys->cb_flg & 0x64010))) && (!(sys->cb_flg & 0x2000000)) && (PauseBtn == 0))  
+        else if (((!(sys->st_flg & 0x4)) && (!(sys->cb_flg & 0x4)) && ((!(sys->pad_on & 0x80)) && ((sys->pad_ps & 0x4000)) && (!PC_WEAPON_LOADING)) || ((sys->cb_flg & 0x64010))) && (!(sys->cb_flg & 0x2000000)) && (PauseBtn == 0))  
         { 
             AllStopEnemySe();
             
@@ -639,7 +649,7 @@ void bhCheckSubTask()
             
             BackColorFlag = 0;
         }
-        else if (((sys->gm_mode < 3) && (!(sys->st_flg & 0x4)) && (!(sys->cb_flg & 0x4)) && ((sys->pad_ps & 0x2000))) || ((sys->cb_flg & 0x10000)))
+        else if (((sys->gm_mode < 3) && (!(sys->st_flg & 0x4)) && (!(sys->cb_flg & 0x4)) && ((sys->pad_ps & 0x2000)) && (!PC_WEAPON_LOADING)) || ((sys->cb_flg & 0x10000)))
         {
             AllStopEnemySe();
             
@@ -656,7 +666,7 @@ void bhCheckSubTask()
             
             BackColorFlag = 0;
         }
-        else if ((!(sys->st_flg & 0x4)) && (!(sys->cb_flg & 0x4)) && ((sys->pad_ps & 0x8000)))
+        else if ((!(sys->st_flg & 0x4)) && (!(sys->cb_flg & 0x4)) && ((sys->pad_ps & 0x8000)) && (!PC_WEAPON_LOADING))
         { 
             AllStopEnemySe();
             
@@ -1916,6 +1926,14 @@ void bhSysCallMonitor()
                         sys->ply_hp[sys->ply_id] = plp->hp;
                         
                         sys->ply_id = sys->cng_pid;
+#ifdef TARGET_PC
+                        /* only Claire has a second costume (player file 14; there is no 15 to 17, and what lay in memory
+                           was read as one): the Battle Game's ends here if a warp into the story changes the character */
+                        if (sys->ply_id != 0)
+                        {
+                            sys->costume = 0;
+                        }
+#endif
                         
                         sys->mn_md1 = 4;
                     } 
