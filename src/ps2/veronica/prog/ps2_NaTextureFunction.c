@@ -383,6 +383,16 @@ Sint32	njSetTextureNum(Uint32 n)
     
     Ps2_current_texmemlist = PC_SLOT(NJS_TEXMEMLIST*, &Ps2_current_texlist->textures[n].texaddr, 0);
     
+#ifdef TARGET_PC
+    /* a released texture: the file view releases the status screen's and draws its window's plain back with them for one
+       more frame. Mostly the file's own picture has their entry by then, not if a lower one was free (Ps2TexLoad below
+       leaves a released one alone as well) */
+    if (Ps2_current_texmemlist->texinfo.texsurface.pSurface == NULL)
+    {
+        Ps2_current_gindex = 0;
+    }
+    else
+#endif
     Ps2_current_gindex = ((TIM2_PICTUREHEADER_EX*)(Ps2_current_texmemlist->texinfo.texsurface.pSurface))->Gindex; 
     
     Ps2TexLoad(Ps2_current_texmemlist);

@@ -647,6 +647,10 @@ void bhInitPlayer()
        rest of the game. The game's own code took NULL for Ninja's current matrix and went on; the port's code reading
        the player's matrix faulted (third person's aim bend, the gender-matched poses: the all-scenes sweep's RM_9300) */
     plp->mtx = (float(*)[16])plp->mtxbuf;
+
+    /* and the dual weapons' arms, for the same reason: an opening event that moves the player from its first step (a
+       continue in 5/62) keeps bhSetPlayer from running, and with dual weapons in hand PlyPchMain wrote to NULL */
+    PlyPchInit(plp);
 #endif
 
     sys->plmdlp = bhGetFreeMemory(131072, 32);

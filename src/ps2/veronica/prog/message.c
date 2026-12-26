@@ -33,6 +33,17 @@ void bhSetMessage(int mes_typ, int mes_idx)
     
     sys->mes_idx = mes_idx + 1;
     
+#ifdef TARGET_PC
+    /* 44 triggers of 15 rooms name a message their room does not have (some of them on: 5/69, 5/71, 5/82, 9/7): its text
+       would be read from anywhere and never end. An empty message instead */
+    if ((mes_typ == 0) && ((unsigned int)mes_idx >= (unsigned int)rom->mes_n))
+    {
+        static unsigned int pc_no_message = 0xFFFFFFFF;
+
+        sys->mes_dp = &pc_no_message;
+    }
+    else
+#endif
     sys->mes_dp = (unsigned int*)((unsigned char*)sys->mes_dp + sys->mes_dp[sys->mes_idx]);
     
     sys->mes_ct = 0;
