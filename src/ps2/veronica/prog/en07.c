@@ -2168,13 +2168,21 @@ void bhEne07_PlayerBloodEffect(BH_PWORK* epw, unsigned char size)
     bhEne_SetBloodEffect4(&pos, &v, 0, 10, size);
 }
 
+#ifdef TARGET_PC   /* Wesker (3: the Battle Game's, or a changed character) held as Chris, as en01's table has it; the tables read behind their end */
+#define PC_PLY_ROWS 4
+#else
+#define PC_PLY_ROWS 3
+#endif
 // 100% matching!
 void bhEne07_PlayerControl(BH_PWORK* epw)
 {
-    unsigned int ply_motion[3][3] = {
+    unsigned int ply_motion[PC_PLY_ROWS][3] = {
         {0x1E, 0x1F, 0x20},
         {0x21, 0x22, 0x23},
         {0x24, 0x25, 0x26}
+#ifdef TARGET_PC
+        , {0x21, 0x22, 0x23}
+#endif
     };
 
     switch (plp->mode2)

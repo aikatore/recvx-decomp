@@ -1291,11 +1291,18 @@ PARTS* filescreen[1] =
 
 #pragma mpwc_relax off
 
+#ifdef TARGET_PC   /* Wesker too (the Battle Game's): no item of his goes into the special slot; the original read what followed */
+short standard[4][2] = 
+#else
 short standard[3][2] = 
+#endif
 { 
 	{ 55,  50 }, 
 	{ 55,  -1 }, 
 	{ 138, -1 } 
+#ifdef TARGET_PC
+	, { -1, -1 } 
+#endif
 };
 short u_k = 200;
 short v_k = 116;

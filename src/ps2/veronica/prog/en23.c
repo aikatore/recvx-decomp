@@ -3589,20 +3589,31 @@ void bhEne23_InitChild(BH_PWORK* epw)
     }
 }
 
+#ifdef TARGET_PC   /* Wesker (3: the Battle Game's, or a changed character) held as Chris, as en01's table has it; the tables read behind their end */
+#define PC_PLY_ROWS 4
+#else
+#define PC_PLY_ROWS 3
+#endif
 // 100% matching!
 void bhEne23_PlayerControl(BH_PWORK* epw)
 {
-	int mtn[3][8] = 
+	int mtn[PC_PLY_ROWS][8] = 
 	{
 		{ 60, 61, 62, 63, 65, 64, 0, 0 },
 		{ 66, 67, 68, 69, 71, 70, 0, 0 },
 		{ 66, 67, 68, 69, 71, 70, 0, 0 }
+#ifdef TARGET_PC
+		, { 66, 67, 68, 69, 71, 70, 0, 0 }
+#endif
 	};
-	NJS_POINT3* trans[3][3] = 
+	NJS_POINT3* trans[PC_PLY_ROWS][3] = 
 	{
 		{ cler_042, cler_043, cler_045 },
   	    { cher_060, cher_061, cher_063 },
   	    { cher_060, cher_061, cher_063 }  
+#ifdef TARGET_PC
+  	    , { cher_060, cher_061, cher_063 }
+#endif
 	}; 
 
     if (plp->mode0 == 4) 

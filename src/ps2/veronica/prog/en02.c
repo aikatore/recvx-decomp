@@ -2657,20 +2657,31 @@ void bhEne02_SandEffectP(BH_PWORK* epw)
 
 #pragma divbyzerocheck on 
 
+#ifdef TARGET_PC   /* Wesker (3: the Battle Game's, or a changed character) held as Chris, as en01's table has it; the tables read behind their end */
+#define PC_PLY_ROWS 4
+#else
+#define PC_PLY_ROWS 3
+#endif
 // 100% matching!
 void bhEne02_PlayerControl(BH_PWORK* epw)
 {
-	int mtn[3][8] = 
+	int mtn[PC_PLY_ROWS][8] = 
 	{
 		{ 21, 22, 23, 24, 25, 26, 28, 27 },
 		{ 29, 30, 31, 32, 33, 34, 36, 35 },
 		{ 29, 30, 31, 32, 33, 34, 36, 35 }
+#ifdef TARGET_PC
+		, { 29, 30, 31, 32, 33, 34, 36, 35 }
+#endif
 	};
-	NJS_POINT3* trans[3][3] = 
+	NJS_POINT3* trans[PC_PLY_ROWS][3] = 
 	{
 		{ cler_042, cler_043, cler_045 },
 		{ cher_060, cher_061, cher_063 },
 		{ cher_060, cher_061, cher_063 }
+#ifdef TARGET_PC
+		, { cher_060, cher_061, cher_063 }
+#endif
 	};
 	
 	if (plp->mode0 == 4)

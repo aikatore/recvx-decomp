@@ -106,7 +106,11 @@ void bhEne55_CollCheck(BH_PWORK* epw)
 
     for (i = 0; i < sys->ewk_n; i++, epp++)
     {
+#ifdef TARGET_PC   /* a Monster Steve whose first step (bhEne17_Init, the axe in exp2) is still to come: the spawner's */
+        if ((epp->id == 17) && (epw->mode0 == 1) && (epp->exp2 != NULL))
+#else
         if ((epp->id == 17) && (epw->mode0 == 1))
+#endif
         {
 			owk = &((O_WRK*)epp->exp2)->mlwP->owP[1];
 

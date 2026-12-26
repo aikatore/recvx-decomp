@@ -663,7 +663,12 @@ void bhEne22_ChgDmgMode(BH_PWORK* epw)
     {
         if (EXP0_I(0x8) & 0x1000)
         {
+#ifdef TARGET_PC   /* the charge's light: made at its frame 11 (bhEne22_SparkEffect), none before, nor with every effect slot taken */
+            if ((PC_SLOT(O_WRK*, epw->exp0, 0x4C) != NULL)
+                && (PC_SLOT(O_WRK*, epw->exp0, 0x4C)->flg != 0)
+#else
             if ((PC_SLOT(O_WRK*, epw->exp0, 0x4C)->flg != 0)
+#endif
                 && (PC_SLOT(O_WRK*, epw->exp0, 0x4C)->id == 353)
                 && ((BH_PWORK*)PC_SLOT(O_WRK*, epw->exp0, 0x4C)->lkwkp == epw))
             {
@@ -1722,7 +1727,12 @@ void bhEne22_MV04(BH_PWORK* epw)
                 epw->mode2 = 2;
                 epw->mode3 = 0;
 
+#ifdef TARGET_PC   /* the charge's light: made at its frame 11 (bhEne22_SparkEffect), none before, nor with every effect slot taken */
+                if ((PC_SLOT(O_WRK*, epw->exp0, 0x4C) != NULL)
+                    && (PC_SLOT(O_WRK*, epw->exp0, 0x4C)->flg != 0)
+#else
                 if ((PC_SLOT(O_WRK*, epw->exp0, 0x4C)->flg != 0)
+#endif
                     && (PC_SLOT(O_WRK*, epw->exp0, 0x4C)->id == 353)
                     && ((BH_PWORK*)PC_SLOT(O_WRK*, epw->exp0, 0x4C)->lkwkp == epw))
                 {
