@@ -1378,6 +1378,14 @@ unsigned int bhArmsItemChange()
     
     sys->ply_wno[sys->ply_id] = v0;
     
+#ifdef TARGET_PC
+    /* a door's room load still waits for its fade (a warp out of RM_3180 just before its scene): queued as the monitor queues it,
+       not overwritten. The room was never loaded, a black screen for good (pc/tools/retry_check.sh) */
+    if ((*(int*)&sys->mn_mode0 != 0) && (sys->mn_setct < 8))
+    {
+        sys->mn_stack[sys->mn_setct++] = *(int*)&sys->mn_mode0;
+    }
+#endif
     *(int*)&sys->mn_mode0 = 3;
     
     return 1;
