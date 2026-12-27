@@ -26,6 +26,7 @@
 extern unsigned char pc_added[PC_ENE_SLOTS];   /* eneset.c */
 static int pc_room_records;   /* bhSetRoom sets up the room file's enemy records */
 int pc_screen_busy(void);   /* system.c */
+int pc_door_gameover(void);   /* gameover.c */
 #endif
 
 // 100% matching!
@@ -988,6 +989,13 @@ void bhSetDoorDemo(unsigned int attr, int stg_no, int rom_no, unsigned int pos_n
 {
     int etmf; 
 
+#ifdef TARGET_PC
+    if (pc_door_gameover() != 0)
+    {
+        return;
+    }
+    
+#endif
     if ((sys->sp_flg & 0x200)) 
     {
         etmf = 1;
