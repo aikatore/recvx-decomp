@@ -978,6 +978,9 @@ void bhDrawEffect()
     for (i = 0; i < sys->ef_fncn; i++)
     {
 #ifdef TARGET_PC
+        /* a slot freed and taken again by another effect's work after this frame's list was made (a scene skipped while its engine
+           fire was being started again: 5/1, 5/0's scene before): nothing to draw, retail jumped to address 0 */
+        if (sys->ef_fnc[i]->func == NULL) continue;
         pc_effect_tag(sys->ef_fnc[i]);   /* frame interpolation: effects with their own draw function too */
 #endif
         sys->ef_fnc[i]->func(sys->ef_fnc[i]);
