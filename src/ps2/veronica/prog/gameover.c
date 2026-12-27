@@ -63,6 +63,16 @@ const unsigned short cnt_mes[17] =
     0xFFFF
 };
 
+#ifdef TARGET_PC
+/* co-op "Game over: Both": the partner's game over starts ours while our player lives and walks on (coop_glue.c gameover_frame).
+   No door until the screen covers all: the next room was read over the memory of sys->gov_exp, and the screen went on writing
+   its picture's mesh into that room (crashes in bhSetMotion, bhMnbBinRealize; pc/tools/coop_gameover_door_check.sh) */
+int pc_door_gameover(void)
+{
+    return (coop_on != 0) && (sys->tk_flg & 0x4000) && (!(sys->ts_flg & 0x4000));
+}
+#endif
+
 // 100% matching!
 void bhControlGameOver()
 {

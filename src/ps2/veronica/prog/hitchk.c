@@ -10,6 +10,7 @@
 #ifdef TARGET_PC   /* prototypes of functions the original calls undeclared (a char result or float argument goes wrong on i686) */
 #include "../../../ps2/veronica/prog/effect.h"
 #include "../../../ps2/veronica/prog/message.h"
+int pc_door_gameover(void);   /* gameover.c */
 #endif
 
 // 99.40% matching
@@ -4717,7 +4718,7 @@ void bhCheckExmAtari(BH_PWORK* pp)
                     if ((!(sys->gm_flg & 0x1)) && (!(sys->gm_flg & 0x8))) 
                     {
 #ifdef TARGET_PC   /* native BioRand: a door the run locked stays shut and says why (pc/glue/doorlock_glue.c); 0 in any other game */
-                        if (pc_door_lock(i) != 0)
+                        if ((pc_door_gameover() != 0) || (pc_door_lock(i) != 0))
                         {
                             sys->cb_flg &= ~0x100;
                             return;
