@@ -49,7 +49,7 @@ void bhCPM2_act_scp()
         
         if (!(sys->pad_on & 0x100)) 
         {
-            ((SYS_WORK*)plp)->itm[95] &= ~0x40;
+            plp->at_flg &= ~0x40;
         }
         
         if ((!(sys->pad_on & 0x10)) && (plp->ct0 > 5)) 

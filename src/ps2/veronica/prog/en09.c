@@ -7472,16 +7472,16 @@ int bhEne09_SetMtn(BH_PWORK* epw)
         if (frm == 0)
         {
             obj->pos[0] = EXP0_F(0x0);
-            obj->pos[13] = EXP0_F(0x4);
-            obj->pos[26] = EXP0_F(0x8);
-            obj->pos[39] = EXP0_F(0xC);
+            obj[1].pos[0] = EXP0_F(0x4);
+            obj[2].pos[0] = EXP0_F(0x8);
+            obj[3].pos[0] = EXP0_F(0xC);
         }
         else
         {            
-            obj->pos[0] += (arm_len - obj->pos[39]) / 4.0f;
-            obj->pos[13] += (arm_len - obj->pos[39]) / 4.0f;
-            obj->pos[26] += (arm_len - obj->pos[39]) / 4.0f;
-            obj->pos[39] += (arm_len - obj->pos[39]) / 4.0f;
+            obj->pos[0] += (arm_len - obj[3].pos[0]) / 4.0f;
+            obj[1].pos[0] += (arm_len - obj[3].pos[0]) / 4.0f;
+            obj[2].pos[0] += (arm_len - obj[3].pos[0]) / 4.0f;
+            obj[3].pos[0] += (arm_len - obj[3].pos[0]) / 4.0f;
         }
     }
     
