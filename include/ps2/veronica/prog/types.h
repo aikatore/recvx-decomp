@@ -1983,7 +1983,11 @@ typedef struct BH_SCEWORK
     BH_PWORK* work;               // offset 0x8, size 0x4
     unsigned char* data;          // offset 0xC, size 0x4
     unsigned char* lstack[6];     // offset 0x10, size 0x18
+#if !defined(TARGET_PC) || defined(PC_ILP32)
     unsigned char* lcondition[6]; // offset 0x28, size 0x18
+#else
+    unsigned char* lcondition[16];   /* 7/22's script leaves its loops by jumps: loop counts on past 5 (10 seen), each entry one int of cnt on the PS2, two here (cnt, addpx..addaz) */
+#endif
     int cnt[4];                   // offset 0x40, size 0x10
     float addpx;                  // offset 0x50, size 0x4
     float addpy;                  // offset 0x54, size 0x4
