@@ -35,7 +35,11 @@ MWD_IF Ps2Func =
 // 100% matching!
 Sint32 mwPlyCalcWorkSofdec(Sint32 ftype, Sint32 max_bps, Sint32 max_sx, Sint32 max_sy, Sint32 nfb)
 {
-
+#ifdef TARGET_PC
+    /* PlayStartMovieEx takes a work of this size: the original returned whatever v0 held, on Windows x64 half an address (a crash or
+       no movie at all). The movie player has memory of its own (pc/src/movie) */
+    return 0;
+#endif
 }
 
 // 100% matching!

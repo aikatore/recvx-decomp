@@ -417,6 +417,10 @@ GDFS  gdFsOpen(const char *fname, GDFS_DIRREC gf_dirrec)
             }
         }
     }
+#ifdef TARGET_PC
+
+    return NULL;   /* no such file: both callers ask for it (the original returned whatever v0 held) */
+#endif
 }
 
 // 100% matching! 
